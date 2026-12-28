@@ -112,7 +112,7 @@ test('a label right above every node on the left says how the good is obtained',
     const { boxes } = lay(focus);
     for (const stack of new Set(boxes.filter((b) => b.stack).map((b) => b.stack))) {
       const [head, ...rest] = boxes.filter((b) => b.stack === stack);
-      const verb = stack.type === 'chance' ? 'Random' : stack.type === 'sources' ? 'Gather' : stack.makers.length ? 'Craft' : undefined; // uses, or the page of the building itself
+      const verb = stack.type === 'sources' ? 'Gather' : stack.makers.length ? 'Craft' : undefined; // uses, or the page of the building itself
       assert.equal(stack.verb, verb, `${focus.id}: ${stack.key}`);
       assert.deepEqual([head, ...rest].map((b) => b.part === 'head'), [Boolean(verb), ...rest.map(() => false)]);
       if (!verb) continue;
@@ -170,7 +170,7 @@ test('every ingredient that can be crafted, gathered or found by chance can be e
     for (let depth = 0; depth < 2; depth++) for (const row of look()) if (row.expandable) open.set(row.key, true); // opening a row shows more of them
     for (const row of look()) {
       const label = `${focus.id}: ${row.key}`;
-      const ways = [model.recipe(row.good) && 'ingredients', model.sources(row.good).length && 'sources', model.foundIn(row.good).some((d) => !d.main) && 'chance'].filter(Boolean);
+      const ways = [model.recipe(row.good) && 'ingredients', model.harvests(row.good).length && 'sources'].filter(Boolean);
       assert.equal(Boolean(row.expandable), ways.length > 0, label);
       if (open.has(row.key)) assert.deepEqual(row.up?.map((s) => s.type), ways, label);
     }
@@ -239,7 +239,8 @@ test('uses share one card, sorted by category', () => {
 
 test('a raw good shows where it is gathered', () => {
   const tree = buildTree(model, { kind: 'good', id: 'wood' });
-  assert.deepEqual(rows(tree.center.rows[0].up).map((r) => r.building), ['woodcutters-camp']);
+  const list = rows(tree.center.rows[0].up);
+  assert.deepEqual([list.at(-1).building, list.filter((r) => r.building).length], ['woodcutters-camp', 1], 'one building for all trees');
 });
 
 test('crafting and gathering the same good are separate nodes on one line', () => {
@@ -248,7 +249,7 @@ test('crafting and gathering the same good are separate nodes on one line', () =
     const layout = lay({ kind: 'good', id });
     const [make, gather] = layout.center.rows[0].up;
     assert.deepEqual(layout.center.rows[0].up.map((s) => s.type).slice(0, 2), ['ingredients', 'sources'], id);
-    assert.ok(rows([make]).every((r) => r.good) && rows([gather]).every((r) => r.building), id);
+    assert.ok(rows([make]).every((r) => r.good) && rows([gather]).every((r) => r.building || r.place), id);
     const [line, ...others] = layout.edges.filter((e) => e.key === `up:${id}`);
     assert.equal(others.length, 0, id);
     assert.ok(Math.abs(line.top + line.bottom) < 1, `${id}: together they are centred on the card`);
@@ -260,19 +261,24 @@ test('an ingredient opens into a node for each way to get it', () => {
   const tools = { kind: 'good', id: 'tools' };
   const key = 'up:tools/1:crystalized-dew';
   const dew = rows(buildTree(model, tools, { toggled: new Map([[key, true]]) }).center.rows[0].up).find((r) => r.key === key);
-  assert.deepEqual(dew.up.map((s) => s.type), ['ingredients', 'sources', 'chance']);
-  assert.deepEqual(rows([dew.up[1]]).map((r) => r.building), ['foresters-hut']);
+  assert.deepEqual(dew.up.map((s) => s.type), ['ingredients', 'sources']);
+  assert.equal(rows([dew.up[1]])[0].building, 'foresters-hut');
   const own = buildTree(model, { kind: 'building', id: 'alchemists-hut' }).center.rows.find((r) => r.good === 'crystalized-dew');
   assert.deepEqual(own.up.map((s) => s.type), ['ingredients'], 'a building shows only what it does itself');
 });
 
-test('a good that also turns up by chance gets a node with the places', () => {
+test('one node lists every place to gather a good, with the buildings that harvest it below', () => {
   for (const id of model.goods.keys()) {
-    const places = model.foundIn(id).filter((d) => !d.main);
     const up = lay({ kind: 'good', id }).center.rows[0].up ?? [];
-    const chance = up.filter((s) => s.type === 'chance');
-    assert.equal(chance.length, places.length ? 1 : 0, id);
-    if (places.length) assert.deepEqual(rows(chance).map((r) => r.place), places, id);
+    const gather = up.filter((s) => s.type === 'sources');
+    const [places, sources] = [model.foundIn(id), model.sources(id)];
+    assert.equal(gather.length, places.length || sources.length ? 1 : 0, id);
+    if (!gather.length) continue;
+    const list = rows(gather);
+    assert.deepEqual(new Set(list.filter((r) => r.place).map((r) => r.place.id)), new Set(places.map((d) => d.id)), id);
+    for (const s of sources) assert.ok(list.some((r) => r.building === s.building.id), `${id}: ${s.building.id}`);
+    assert.equal(new Set(list.map((r) => r.key)).size, list.length, `${id}: every row has its own key`);
+    assert.ok(list.at(-1).building, `${id}: places are followed by their buildings`);
   }
 });
 

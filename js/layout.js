@@ -1,7 +1,7 @@
 // Turns a focus into a tree of ingredient and use stacks, and gives everything a position. Pure: no DOM.
 
 export const SIZE = {
-  row: 46, slim: 30, boxPad: 9, title: 26, head: 26, headGap: 4, groupPad: 10, boxWidth: { up: 300, down: 224 }, maker: 25, join: 32, stackGap: 32, orGap: 44,
+  row: 46, slim: 28, split: 11, boxPad: 9, title: 26, head: 26, headGap: 4, groupPad: 10, boxWidth: { up: 300, down: 224 }, maker: 25, join: 32, stackGap: 32, orGap: 44,
   arrow: { row: 22, center: 16 }, gap: 104, lane: 20, corner: 14, // how far arrows stick out, and room between columns, plus one lane for each line that has to bend
   card: { w: 250, h: 236 }, centerRow: 66, centerWidth: 290, centerPad: { top: 64, bottom: 30 },
 };
@@ -45,7 +45,7 @@ function centerRows(model, focus) {
   return building.recipes.map((r) => ({ good: r.good, recipe: r, need: model.needs.get(r.need) }));
 }
 
-/** Where a good comes from: a stack for crafting it, one for gathering it and one for finding it by chance. */
+/** Where a good comes from: a stack for crafting it and one for gathering it. */
 function originsOf(model, row, key, focus, makers) {
   const recipe = model.recipe(row.good);
   let maker = recipe?.makers.find((m) => m.building.id === makers.get(row.good)) ?? recipe?.makers[0];
@@ -62,15 +62,17 @@ function originsOf(model, row, key, focus, makers) {
     }));
     stacks.push({ type: 'ingredients', key, good: row.good, verb: own ? undefined : 'Craft', maker, makers: own ? [] : recipe.makers, boxes });
   }
-  const sources = own ? [] : model.sources(row.good);
-  if (sources.length) {
-    const rows = sources.map(({ building, recipe: r }) => ({ key: `${key}/${building.id}`, building: building.id, stars: r.stars, note: r.note }));
+  const ways = own ? [] : model.harvests(row.good);
+  if (ways.length) {
+    const rows = ways.flatMap(({ places, makers, amount }, i) => {
+      const slim = places.length > 0; // places, with the buildings that harvest them below
+      const split = i > 0 && (slim || ways[i - 1].places.length > 0);
+      return [
+        ...places.map((place) => ({ key: `${key}/?${place.id}`, place, slim })),
+        ...makers.map(({ building, recipe: r, time }) => ({ key: `${key}/${building.id}${slim ? `@${i}` : ''}`, building: building.id, amount, time, stars: r.stars, note: slim ? undefined : r.note, slim })),
+      ].map((x, n) => ({ ...x, split: split && n === 0 }));
+    });
     stacks.push({ type: 'sources', key: `${key}|sources`, good: row.good, verb: 'Gather', makers: [], boxes: [{ join: maker ? 'OR' : null, rows }] });
-  }
-  const places = own ? [] : model.foundIn(row.good).filter((d) => !d.main);
-  if (places.length) {
-    const rows = places.map((place) => ({ key: `${key}/?${place.id}`, place }));
-    stacks.push({ type: 'chance', key: `${key}|chance`, good: row.good, verb: 'Random', makers: [], boxes: [{ join: stacks.length ? 'OR' : null, slim: true, rows }] });
   }
   return stacks;
 }
@@ -108,9 +110,14 @@ function measure(stack, side) {
   stack.boxes.forEach((box, i) => {
     if (i) y += box.join ? SIZE.join : 10;
     const top = SIZE.boxPad + (box.title ? SIZE.title : 0);
-    const line = box.slim ? SIZE.slim : SIZE.row;
-    const h = top + box.rows.length * line + SIZE.boxPad;
-    box.rows.forEach((row, n) => rowY.set(row, y + top + (n + 0.5) * line));
+    let h = top;
+    for (const row of box.rows) {
+      const line = row.slim ? SIZE.slim : SIZE.row;
+      if (row.split) h += SIZE.split;
+      rowY.set(row, y + h + line / 2);
+      h += line;
+    }
+    h += SIZE.boxPad;
     parts.push({ part: 'box', box, y, h });
     y += h;
   });

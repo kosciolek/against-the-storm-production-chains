@@ -62,15 +62,13 @@ export function createGraph({ model, nodes, edges, world }) {
     return `${rootToggles(row)}<div class="frame wood" style="--s:88px">${icon('good', good.id)}</div><h2 class="caps">${esc(good.name)}</h2><div class="label">${CATEGORY[good.category]}</div>`;
   }
 
-  const note = (recipe) => (recipe.note ? `<span class="note">${esc(recipe.note)}</span>` : '');
-
   function listHtml({ rows, focus: { kind, id } }) {
     const subject = kind === 'building' ? model.buildings.get(id) : model.species.get(id);
     const items = rows.map((row) => {
       const { amount, most, time, plant, harvest } = row.recipe ?? {};
       const work = time ?? plant + harvest; // a farm field takes work twice
       const sub = row.need?.service ? `${row.need.name} service` : row.recipe ? `${work ? `<span class="yields">${range(amount, most)} in ${clock(work)}</span>` : ''}${stars(row.recipe.stars)}` : '';
-      return `<div class="row" data-good="${row.good}" data-root="${row.good}"${color(row.good)}>${rootToggles(row)}<a href="${link('good', row.good)}" data-tip="good:${row.good}">${icon('good', row.good, amount && range(amount, most))}<span><span class="name">${esc(model.goods.get(row.good).name)}</span>${sub && `<span class="label">${sub}</span>`}${row.recipe?.note ? `<span class="label">${note(row.recipe)}</span>` : ''}</span></a></div>`;
+      return `<div class="row" data-good="${row.good}" data-root="${row.good}"${color(row.good)}>${rootToggles(row)}<a href="${link('good', row.good)}" data-tip="good:${row.good}">${icon('good', row.good, amount && range(amount, most))}<span><span class="name">${esc(model.goods.get(row.good).name)}</span>${sub && `<span class="label">${sub}</span>`}${row.recipe?.note ? `<span class="label note">${esc(row.recipe.note)}</span>` : ''}</span></a></div>`;
     });
     return `<header style="--s:42px">${icon(kind, id)}<h2 class="caps">${esc(subject.name)}</h2></header>${items.join('')}`;
   }
@@ -84,21 +82,30 @@ export function createGraph({ model, nodes, edges, world }) {
   }
 
   function boxHtml(box, side) {
-    return `${box.join ? `<div class="join ${box.join === 'OR' ? 'or' : ''}">${box.join}</div>` : ''}${box.title ? `<h3 class="caps">${box.title}</h3>` : ''}${box.rows.map((row) => (row.place ? placeHtml(row) : rowHtml(row, side))).join('')}`;
+    return `${box.join ? `<div class="join ${box.join === 'OR' ? 'or' : ''}">${box.join}</div>` : ''}${box.title ? `<h3 class="caps">${box.title}</h3>` : ''}${box.rows.map((row) => (row.place ? placeHtml(row) : row.building ? harvesterHtml(row) : rowHtml(row, side))).join('')}`;
   }
 
-  /** A place where the good turns up by chance, with the icon of what you harvest there. */
-  function placeHtml({ key, place }) {
+  /** A place to gather a good, with the icon of what you harvest there and the chance if it is not sure. */
+  function placeHtml({ key, place, split }) {
     const good = key.slice(0, key.lastIndexOf('/?')).split(/[:/]/).pop();
-    return `<div class="row slim" data-key="${esc(key)}"><a href="${link('good', place.good)}" data-tip="place:${good}:${place.id}">${icon('good', place.good)}<span class="name">${esc(place.name)}</span><span class="yields">${chances(place)}</span></a></div>`;
+    const amounts = place.versions.map((v) => v.amount);
+    const badge = place.main && Math.max(...amounts) > 1 ? range(Math.min(...amounts), Math.max(...amounts)) : null;
+    return `<div class="row slim${split ? ' split' : ''}" data-key="${esc(key)}"><a href="${link('good', place.good)}" data-tip="place:${good}:${place.id}">${icon('good', place.good, badge)}<span class="name">${esc(place.name)}</span>${place.main ? '' : `<span class="yields">${chances(place)}</span>`}</a></div>`;
+  }
+
+  /** A building that gathers a good: below its places, or on its own if it needs none. */
+  function harvesterHtml({ key, building: id, amount, time, stars: grade, note, slim, split }) {
+    const name = `<span class="name">${esc(model.buildings.get(id).name)}</span>`;
+    const work = `<span class="yields">${amount ? `${range(...amount)} in ` : ''}${clock(time)}</span>${stars(grade)}`;
+    const text = slim ? name + work : `<span>${name}<span class="label">${work}${note ? `<span class="note">${esc(note)}</span>` : ''}</span></span>`;
+    return `<div class="row${slim ? ' slim by' : ''}${split ? ' split' : ''}" data-key="${esc(key)}"><a href="${link('building', id)}" data-tip="building:${id}">${icon('building', id)}${text}</a></div>`;
   }
 
   function rowHtml(row, side) {
-    const [kind, id] = row.good ? ['good', row.good] : row.building ? ['building', row.building] : ['species', row.species];
-    const subject = { good: model.goods, building: model.buildings, species: model.species }[kind].get(id);
+    const [kind, id] = row.good ? ['good', row.good] : ['species', row.species];
+    const subject = { good: model.goods, species: model.species }[kind].get(id);
     let sub = '';
-    if (row.building) sub = `${stars(row.stars)}${note(row)}`;
-    else if (side === 'down' && row.good) sub = row.options === 1 ? '<span class="required">Always needed</span>' : `1 of ${row.options} options`;
+    if (side === 'down' && row.good) sub = row.options === 1 ? '<span class="required">Always needed</span>' : `1 of ${row.options} options`;
     return `<div class="row" data-key="${esc(row.key)}"${row.good ? ` data-good="${id}"${color(id)}` : ''}>${row.expandable ? toggle(side, row.key, row[side]) : ''}<a href="${link(kind, id)}" data-tip="${kind}:${id}">${icon(kind, id, row.amount)}<span><span class="name">${esc(subject.name)}</span>${sub && `<span class="label">${sub}</span>`}</span></a></div>`;
   }
 

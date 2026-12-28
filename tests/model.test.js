@@ -106,6 +106,29 @@ test('the pond decides how much a fishing hut catches', () => {
   for (const b of data.buildings) for (const r of b.recipes) assert.ok(r.most === undefined || (b.kind === 'camp' && r.most > r.amount), b.id);
 });
 
+test('ways to gather a good are grouped by building, the most useful first', () => {
+  const show = (id) => model.harvests(id).map((h) => [h.places.map((p) => p.name).join(', '), h.makers.map((m) => `${m.building.name} ${h.amount ? `${h.amount.join('-')} in ` : ''}${m.time}`).join(', ')]);
+  assert.deepEqual(show('leather'), [
+    ['Water Strider Molt', "Harvesters' Camp 1-2 in 8"],
+    ['Leech Broodmother, Slickshell Broodmother, Snake Nest', "Trappers' Camp 17, Small Trappers' Camp 25"],
+    ['Dead Leviathan', "Trappers' Camp 17"],
+    ['Abyssal Tree, Overgrown Abyssal Tree, Mushwood', "Woodcutters' Camp 7"],
+  ]);
+  assert.deepEqual(show('stone').slice(0, 2).map(([places]) => places), ['Basalt Tree', 'Overgrown Stone Node, Stone Node, Stone Node (Petrified Necropolis)']);
+  assert.deepEqual(show('vegetables').map(([places, makers]) => places || makers), ['Hallowed Small Farm 9-9 in 60', 'Homestead 6-6 in 60', 'Moss Broccoli Patch', 'Small Farm 3-3 in 60', 'Kelpwood']);
+  assert.deepEqual(model.harvests('planks'), []);
+  for (const id of model.goods.keys()) {
+    const all = model.harvests(id);
+    assert.ok(all.findIndex((h) => !h.amount) === -1 || all.slice(all.findIndex((h) => !h.amount)).every((h) => !h.amount), `${id}: sure ways come before chances`);
+    assert.deepEqual(new Set(all.flatMap((h) => h.places.map((p) => p.id))), new Set(model.foundIn(id).map((p) => p.id)), id);
+    for (const s of model.sources(id)) assert.ok(all.some((h) => h.amount && h.makers.some((m) => m.building === s.building)), `${id}: ${s.building.id}`);
+    for (const h of all) {
+      assert.ok(h.makers.length && h.makers.every((m) => m.time > 0), id);
+      for (const place of h.places) assert.deepEqual(new Set(place.versions.flatMap((v) => v.by)), new Set(h.makers.map((m) => m.building.id)), `${id}: ${place.name}`);
+    }
+  }
+});
+
 test('what a place always gives twice counts as its yield, not as a chance', () => {
   for (const d of data.deposits) assert.ok(!d.extra.some((x) => x.good === d.good && x.chance === 1), d.name);
   assert.equal(data.deposits.find((d) => d.name === 'Lush Tree').amount, 2);
@@ -141,7 +164,6 @@ test('waters say when a building collects them', () => {
     for (const id of ['rain-collector', 'advanced-rain-collector']) assert.equal(source(good, id).note, `only in ${season}`, id);
     const pump = source(good, 'geyser-pump');
     assert.deepEqual([pump.note, pump.stars], ['only from its geyser', undefined], 'and a pump has no grade');
-    assert.equal(model.sources(good).at(-1).building.id, 'geyser-pump');
   }
 });
 
