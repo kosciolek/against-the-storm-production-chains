@@ -163,10 +163,8 @@ body:has(.tracing)::before { opacity: 1; } /* darkens the storm so that every li
 .has-details #topbar { right: calc(var(--details) + 34px); }
 #title h1 { font-size: 23px; font-variant-caps: small-caps; letter-spacing: .07em; white-space: nowrap; }
 #title:hover h1 { color: var(--gold); }
-#hint { margin: 0 auto; white-space: nowrap; }
-@media (hover: none) { #hint { display: none; } } /* tracing needs a mouse */
 #to-map { margin-left: auto; }
-#open-codex, .focused #hint, body:not(.focused) #to-map { display: none; }
+#open-codex, body:not(.focused) #to-map { display: none; }
 
 /* ---- side panels ---- */
 #codex, #details { position: fixed; z-index: 6; top: 0; bottom: 0; }
@@ -279,9 +277,6 @@ a.inline:hover, .chip:hover, .places a:hover { color: var(--gold); }
 #open-details { position: fixed; z-index: 5; right: 24px; bottom: 26px; }
 
 /* ---- smaller screens ---- */
-@container bar (max-width: 720px) {
-  #hint { display: none; }
-}
 @container bar (max-width: 500px) {
   #title { display: none; }
 }
