@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { model } from './fixtures.js';
-import { buildTree, layoutTree, layoutMap, SIZE } from '../js/layout.js';
+import { buildTree, feeds, layoutTree, SIZE } from '../js/layout.js';
 
 const focuses = [
   ...[...model.goods.keys()].map((id) => ({ kind: 'good', id })),
@@ -9,7 +9,7 @@ const focuses = [
   ...[...model.species.keys()].map((id) => ({ kind: 'species', id })),
 ];
 const lay = (focus) => layoutTree(buildTree(model, focus));
-const rows = (stack) => stack.boxes.flatMap((b) => b.rows);
+const rows = (stacks) => stacks.flatMap((s) => s.boxes).flatMap((b) => b.rows);
 
 function assertNoOverlap(boxes, label) {
   for (let i = 0; i < boxes.length; i += 1) {
@@ -61,6 +61,63 @@ test('nothing overlaps, for any focus', () => {
   for (const focus of focuses) assertNoOverlap(lay(focus).boxes, `${focus.kind}/${focus.id}`);
 });
 
+test('separate recipes stay further apart than the cards within one', () => {
+  for (const focus of focuses) {
+    const boxes = lay(focus).boxes.filter((b) => b.stack);
+    for (const a of boxes) for (const b of boxes) {
+      if (a.stack === b.stack || a.x + a.w <= b.x || b.x + b.w <= a.x) continue;
+      const apart = Math.max(b.y - a.y - a.h, a.y - b.y - b.h);
+      assert.ok(apart >= 1.5 * SIZE.join, `${focus.id}: ${a.stack.key} is ${apart} from ${b.stack.key}`);
+    }
+  }
+});
+
+test('a label right above every node on the left says how the good is obtained', () => {
+  for (const focus of focuses) {
+    const { boxes, edges } = lay(focus);
+    for (const stack of new Set(boxes.filter((b) => b.stack).map((b) => b.stack))) {
+      const [head, ...rest] = boxes.filter((b) => b.stack === stack);
+      const verb = stack.type === 'sources' ? 'Gather' : stack.makers.length ? 'Craft' : undefined; // uses, or the page of the building itself
+      assert.equal(stack.verb, verb, `${focus.id}: ${stack.key}`);
+      assert.deepEqual([head, ...rest].map((b) => b.part === 'head'), [Boolean(verb), ...rest.map(() => false)]);
+      if (!verb) continue;
+      const cards = rest[0].y;
+      assert.ok(cards - head.y - head.h >= 0 && cards - head.y - head.h <= 8, `${focus.id}: ${stack.key}`);
+      const line = edges.find((e) => e.side === 'up' && Math.abs(e.top - cards) < 0.01 && e.x1 === rest[0].x + rest[0].w);
+      assert.ok(line, `${focus.id}: the bracket of ${stack.key} spans the cards, not the label`);
+      assert.ok(Math.abs(line.y1 - (line.top + line.bottom) / 2) < 0.01);
+    }
+  }
+});
+
+test('every node on the left has a backdrop, and nodes joined by OR share another one around them', () => {
+  const e = 1e-6; // rounding
+  const inside = (a, b) => a.x >= b.x - e && a.y >= b.y - e && a.x + a.w <= b.x + b.w + e && a.y + a.h <= b.y + b.h + e;
+  for (const focus of focuses) {
+    const { boxes, groups, bounds } = lay(focus);
+    const stacks = [...new Set(boxes.filter((b) => b.stack && b.side === 'up').map((b) => b.stack))];
+    const own = groups.filter((g) => !g.either);
+    const either = groups.filter((g) => g.either);
+    assert.deepEqual(new Set(own.map((g) => g.stacks[0])), new Set(stacks), focus.id);
+    assert.equal(own.length, stacks.length);
+    const second = stacks.filter((s) => s.boxes[0].join === 'OR');
+    assert.deepEqual(new Set(either.map((g) => g.stacks[1])), new Set(second), focus.id);
+    for (const g of either) assert.equal(g.stacks[1].key, `${g.stacks[0].key}|sources`);
+    for (const g of groups) {
+      const label = `${focus.id}: ${g.key}`;
+      assert.ok(inside(g, bounds), label);
+      for (const b of boxes) (g.stacks.includes(b.stack) ? assert.ok(inside(b, g), label) : assertNoOverlap([g, b], label));
+      for (const other of groups) {
+        if (other === g) continue;
+        if (g.either && g.stacks.includes(other.stacks[0])) { assert.ok(inside(other, g) && other.x > g.x && other.y > g.y, label); continue; }
+        if (other.either && other.stacks.includes(g.stacks[0])) continue;
+        assertNoOverlap([g, other], label);
+        if (g.x + g.w > other.x && other.x + other.w > g.x) assert.ok(Math.max(other.y - g.y - g.h, g.y - other.y - other.h) >= 24, `${label} is too close to ${other.key}`);
+      }
+    }
+  }
+});
+
 test('ingredients sit left of the centre and uses sit right of it', () => {
   const { boxes, center } = lay({ kind: 'good', id: 'flour' });
   for (const b of boxes) {
@@ -73,13 +130,65 @@ test('ingredients sit left of the centre and uses sit right of it', () => {
 test('a building centre lists its products and uses its own recipe amounts', () => {
   const tree = buildTree(model, { kind: 'building', id: 'crude-workstation' });
   const planks = tree.center.rows.find((r) => r.good === 'planks');
-  assert.equal(planks.up.maker.building.id, 'crude-workstation');
+  assert.equal(planks.up[0].maker.building.id, 'crude-workstation');
   assert.equal(rows(planks.up)[0].amount, 8);
+});
+
+test('uses share one card, sorted by category', () => {
+  const order = ['food', 'consumable', 'building', 'crafting', 'fuel', 'trade'];
+  const check = (stacks, label) => {
+    for (const { boxes } of stacks) {
+      const [goods, others] = [true, false].map((wanted) => boxes.filter((b) => b.rows.every((r) => Boolean(r.good) === wanted)));
+      assert.ok(goods.length <= 1 && goods.length + others.length === boxes.length, `${label}: ${boxes.length} cards`);
+      assert.ok(others.every((b) => b.title === 'Wanted by'), label);
+      const ranks = goods.flatMap((b) => b.rows).map((r) => order.indexOf(model.goods.get(r.good).category));
+      assert.deepEqual(ranks, [...ranks].sort((a, b) => a - b), label);
+      for (const r of goods.flatMap((b) => b.rows)) if (r.down) check(r.down, r.key);
+    }
+  };
+  for (const id of model.goods.keys()) {
+    const down = buildTree(model, { kind: 'good', id }).center.rows[0].down ?? [];
+    check(down, id);
+    assert.equal(rows(down).filter((r) => r.good).length, model.uses(id).length, `${id}: every use is listed`);
+  }
 });
 
 test('a raw good shows where it is gathered', () => {
   const tree = buildTree(model, { kind: 'good', id: 'wood' });
   assert.deepEqual(rows(tree.center.rows[0].up).map((r) => r.building), ['woodcutters-camp']);
+});
+
+test('crafting and gathering the same good are separate nodes, each with its own line', () => {
+  const both = [...model.goods.keys()].filter((id) => model.isRaw(id) && model.recipe(id));
+  for (const id of both) {
+    const layout = lay({ kind: 'good', id });
+    const [make, gather, ...rest] = layout.center.rows[0].up;
+    assert.deepEqual([make.type, gather.type, rest.length], ['ingredients', 'sources', 0], id);
+    assert.ok(rows([make]).every((r) => r.good) && rows([gather]).every((r) => r.building), id);
+    const lines = layout.edges.filter((e) => e.key === `up:${id}`);
+    assert.deepEqual(lines.map((e) => e.type), ['ingredients', 'sources'], id);
+    assert.ok(lines[0].bottom + SIZE.orGap <= lines[1].top + 0.01, `${id}: room between the two`);
+    assert.ok(Math.abs(lines[0].top + lines[1].bottom) < 1, `${id}: the pair is centred on the card`);
+  }
+});
+
+test('an ingredient that can also be gathered opens into both nodes', () => {
+  const tools = { kind: 'good', id: 'tools' };
+  const key = 'up:tools/1:crystalized-dew';
+  const dew = rows(buildTree(model, tools, { toggled: new Map([[key, true]]) }).center.rows[0].up).find((r) => r.key === key);
+  assert.deepEqual(dew.up.map((s) => s.type), ['ingredients', 'sources']);
+  assert.deepEqual(rows(dew.up.slice(1)).map((r) => r.building), ['foresters-hut']);
+  const own = buildTree(model, { kind: 'building', id: 'alchemists-hut' }).center.rows.find((r) => r.good === 'crystalized-dew');
+  assert.deepEqual(own.up.map((s) => s.type), ['ingredients'], 'a building shows only what it does itself');
+});
+
+test('a traced row lights only the line of its own node', () => {
+  const [make, gather] = ['ingredients', 'sources'].map((type) => ({ key: 'up:coal', type }));
+  assert.deepEqual([make, gather].map((e) => feeds(e, 'up:coal/0:wood')), [true, false]);
+  assert.deepEqual([make, gather].map((e) => feeds(e, 'up:coal/mine')), [false, true]);
+  assert.deepEqual([make, gather].map((e) => feeds(e, 'up:coal')), [true, true], 'the good itself has both');
+  assert.equal(feeds(make, 'up:coal-dust/0:wood'), false);
+  assert.equal(feeds({ key: 'down:coal', type: 'uses' }, 'down:coal/parts'), true);
 });
 
 test('the list of buildings above a box has room for a line each', () => {
@@ -89,20 +198,6 @@ test('the list of buildings above a box has room for a line each', () => {
   assert.equal(list.stack.makers.length, 5);
   assert.ok(list.h >= 5 * SIZE.maker);
   assert.ok(list.y + list.h <= box.y);
-});
-
-test('the map groups goods by their shortest route', () => {
-  const { nodes } = layoutMap(model);
-  const spans = [0, 1, 2].map((n) => nodes.filter((x) => model.steps(x.id).least === n).map((x) => x.x));
-  assert.deepEqual(spans.map((xs) => xs.length), [27, 25, 11]);
-  for (const n of [1, 2]) assert.ok(Math.min(...spans[n]) >= Math.max(...spans[n - 1]) + SIZE.tile.w + SIZE.tierGap, `a gap before ${n}`);
-});
-
-test('the map places every good once, ingredients on the left, without overlap', () => {
-  const map = layoutMap(model);
-  assert.equal(map.nodes.length, model.goods.size);
-  assertNoOverlap(map.nodes, 'map');
-  for (const e of map.edges) if (!model.isRaw(e.to)) assert.ok(map.at.get(e.from).x < map.at.get(e.to).x, `${e.from} -> ${e.to}`);
 });
 
 test('lines never cross or run on top of each other', () => {

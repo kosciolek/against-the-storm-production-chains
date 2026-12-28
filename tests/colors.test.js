@@ -19,10 +19,9 @@ test('distance is a perceptual difference: 0 for the same color, 100 from black 
   assert.equal(Math.round(distance('#000000', '#ffffff')), 100);
 });
 
-test('goods whose lines meet or start side by side are easy to tell apart', () => {
+test('goods whose lines meet are easy to tell apart', () => {
   const met = meetings(model);
   assert.ok(met.has('flour|meat'), 'both go into pie');
-  assert.ok(met.has('dye|planks'), 'neighbors on the map');
   for (const pair of pairs) if (met.has([...pair].sort().join('|'))) assert.ok(gap(pair) >= 13, `${pair} ${gap(pair).toFixed(1)}`);
 });
 

@@ -1,15 +1,13 @@
 // Gives every good its own line color and writes js/colors.js. Run: npm run colors
 //
 // 63 colors cannot all be far apart, so they are placed by need: goods whose lines meet at one good
-// or start side by side repel strongest, every other pair less, and the freedom that is left pulls each
-// toward its icon.
+// repel strongest, every other pair less, and the freedom that is left pulls each toward its icon.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { layoutMap } from '../js/layout.js';
 import { buildModel } from '../js/model.js';
 
-const STAGE = '#1a2128'; // the storm at its brightest, darkened as it is while tracing
+const STAGE = '#1a2128'; // the storm, darkened by the outline behind every line
 // Distance each pair is pushed toward. The push grows so steeply below it that the closest pairs decide.
 const ANY = 7.5;
 const MEET = 17;
@@ -36,16 +34,12 @@ export const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)
 
 // ---- placing the colors ---------------------------------------------------------------------------------
 
-/** Pairs most easily mixed up: ingredients of one good, whose lines meet there, and neighbors on the map. As 'a|b', sorted. */
+/** Pairs most easily mixed up: ingredients of one good, whose lines meet there. As 'a|b', sorted. */
 export function meetings(model) {
   const pairs = new Set();
   for (const id of model.goods.keys()) {
     const group = (model.recipe(id)?.slots.flat() ?? []).sort();
     group.forEach((a, i) => group.slice(i + 1).forEach((b) => pairs.add(`${a}|${b}`)));
-  }
-  const { nodes } = layoutMap(model);
-  for (const a of nodes) for (const b of nodes) {
-    if (a.id < b.id && Math.abs(a.x - b.x) <= a.w && Math.abs(a.y - b.y) <= a.h) pairs.add(`${a.id}|${b.id}`);
   }
   return pairs;
 }
@@ -63,7 +57,7 @@ function candidates() {
   return kept.map((k) => k.hex);
 }
 
-export function assign(model, seed = 20) { // of the 20 tried, 20 keeps the closest pairs furthest apart
+export function assign(model, seed = 20) { // try a few: some keep the closest pairs further apart
   const random = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
   const goods = [...model.goods.values()];
   const met = meetings(model);
@@ -73,7 +67,7 @@ export function assign(model, seed = 20) { // of the 20 tried, 20 keeps the clos
   const n = palette.length;
   const labs = palette.map((h) => oklab(linear(h)));
   const push = (d, want) => (want / Math.max(d, 0.5)) ** 8;
-  const near = new Float32Array(n * n); // cost of two goods that only share the map
+  const near = new Float32Array(n * n); // cost of two goods that never meet
   const close = new Float32Array(n * n); // cost of two goods that meet
   for (let i = 0; i < n; i += 1) for (let j = 0; j < n; j += 1) {
     const d = apart(labs[i], labs[j]);

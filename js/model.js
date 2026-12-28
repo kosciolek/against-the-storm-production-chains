@@ -47,14 +47,6 @@ export function buildModel(data) {
     };
   };
 
-  const walk = (id, next, seen = new Set()) => {
-    for (const other of next(id)) if (!seen.has(other)) walk(other, next, seen.add(other));
-    return seen;
-  };
-  // Chains stop at raw goods: meat can come from a Ranch, but you would normally just gather it.
-  const upstream = (id) => walk(id, (x) => (x !== id && isRaw(x) ? [] : recipe(x)?.slots.flat() ?? []));
-  const downstream = (id) => walk(id, (x) => (x !== id && isRaw(x) ? [] : (uses.get(x) ?? []).map((u) => u.good)));
-
   const wantedBy = (id) => data.needs.filter((n) => n.good === id).map((need) => ({
     need,
     species: data.species.filter((s) => s.needs.includes(need.id)),
@@ -77,7 +69,7 @@ export function buildModel(data) {
   };
 
   return {
-    data, goods, buildings, species, needs, recipe, isRaw, steps, crafting, upstream, downstream, wantedBy, foundIn, search,
+    data, goods, buildings, species, needs, recipe, isRaw, steps, crafting, wantedBy, foundIn, search,
     sources: (id) => sources.get(id) ?? [],
     uses: (id) => uses.get(id) ?? [],
   };

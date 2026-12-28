@@ -97,13 +97,6 @@ test('goods that are both gathered and made know their crafted steps', () => {
   for (const id of both) assert.deepEqual(Object.values(model.crafting(id)), [1, 1], id);
 });
 
-test('upstream and downstream follow the whole chain', () => {
-  assert.deepEqual([...model.upstream('planks')], ['wood']);
-  assert.ok(model.upstream('pie').has('grain'), 'through flour');
-  assert.ok(model.downstream('grain').has('pie'));
-  assert.ok(!model.downstream('grain').has('grain'));
-});
-
 test('species want goods directly and through services', () => {
   assert.deepEqual(model.wantedBy('pie').flatMap((w) => w.species.map((s) => s.id)).sort(), ['frog', 'human', 'lizard']);
   const ale = model.wantedBy('ale');

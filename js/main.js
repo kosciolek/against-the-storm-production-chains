@@ -1,5 +1,5 @@
 import { buildModel } from './model.js';
-import { SIZE, buildTree, layoutMap, layoutTree } from './layout.js';
+import { SIZE, buildTree, layoutTree } from './layout.js';
 import { createViewport } from './viewport.js';
 import { createGraph } from './graph.js';
 import { createCodex } from './codex.js';
@@ -15,7 +15,6 @@ async function start() {
   const response = await fetch('data/game.json');
   if (!response.ok) throw new Error(`data/game.json: ${response.status}`);
   const model = buildModel(await response.json());
-  const map = layoutMap(model);
   const stage = $('#stage');
   const world = $('#world');
   const details = $('#details');
@@ -33,7 +32,7 @@ async function start() {
     };
   });
   const graph = createGraph({ model, nodes: $('#nodes'), edges: $('#edges'), world });
-  const codex = createCodex({ model, tabs: $('#tabs'), viewAll: $('#view-all'), list: $('#list'), input: $('#search input') });
+  const codex = createCodex({ model, tabs: $('#tabs'), list: $('#list'), input: $('#search input') });
   const panel = createDetails({ model, body: $('#details-body') });
   const tooltip = createTooltip({ model, el: $('#tooltip'), viewport });
 
@@ -43,14 +42,11 @@ async function start() {
   }
   /** Centres on what was opened, with its neighbours beside it if they fit. `whole` shows the entire tree instead. */
   function fit({ glide = true, whole = false } = {}) {
-    if (!state.focus) {
-      const b = map.bounds;
-      return viewport.fit({ x: b.x - 20, y: b.y - 20, w: b.w + 40, h: b.h + 40 }, { ceiling: 1.25, floor: narrow.matches && !whole ? 0.55 : 0.2, anchor: { x: b.x, y: 0 }, glide });
-    }
-    if (whole) return viewport.fit(state.layout.bounds, { glide });
+    if (!state.focus) return;
+    if (whole) { viewport.fit(state.layout.bounds, { glide }); return; }
     const { x, y, w, h } = state.layout.center;
-    const beside = SIZE.boxWidth + SIZE.gap + 20;
-    return viewport.fit({ x: x - beside, y, w: w + 2 * beside, h }, { floor: narrow.matches ? 0.55 : 0.75, glide });
+    const beside = SIZE.boxWidth.up + SIZE.gap + 20;
+    viewport.fit({ x: x - beside, y, w: w + 2 * beside, h }, { floor: narrow.matches ? 0.55 : 0.75, glide });
   }
 
   function showDetails() {
@@ -69,7 +65,7 @@ async function start() {
     tooltip.hide();
     showDetails();
     codex.show(focus);
-    if (focus) { panel.show(focus); draw(true); } else graph.showMap(map);
+    if (focus) { panel.show(focus); draw(true); } else graph.clear();
     graph.trace(null);
     fit({ glide: false });
     const subject = focus && known[focus.kind].get(focus.id).name;
@@ -83,8 +79,13 @@ async function start() {
       const { toggle: key, open } = toggle.dataset;
       state.toggled.set(key, !open);
       draw(false);
-      const edge = !open && state.layout.edges.find((x) => x.key === key);
-      if (edge) viewport.reveal({ x: Math.min(edge.x1, edge.x2) - (edge.side === 'up' ? 224 : 0), y: edge.top, w: 224 + Math.abs(edge.x1 - edge.x2), h: edge.bottom - edge.top });
+      const lines = open ? [] : state.layout.edges.filter((x) => x.key === key);
+      if (lines.length) {
+        const [{ side, x1, x2 }] = lines;
+        const y = Math.min(...lines.map((x) => x.top)) - (side === 'up' ? SIZE.head + SIZE.headGap : 0);
+        const w = SIZE.boxWidth[side];
+        viewport.reveal({ x: Math.min(x1, x2) - (side === 'up' ? w : 0), y, w: w + Math.abs(x1 - x2), h: Math.max(...lines.map((x) => x.bottom)) - y });
+      }
       $(`[data-toggle="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
     }
     if (maker) {
@@ -94,6 +95,7 @@ async function start() {
     }
   });
   stage.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && !viewport.dragging) graph.trace(e.target); });
+  stage.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') graph.trace(null); });
   stage.addEventListener('focusin', (e) => graph.trace(e.target));
   $('#zoom').addEventListener('click', (e) => {
     const how = e.target.closest('[data-zoom]')?.dataset.zoom;

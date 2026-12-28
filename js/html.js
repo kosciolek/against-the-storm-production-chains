@@ -17,14 +17,8 @@ export const CATEGORY = {
   food: 'Food', consumable: 'Consumable Items', building: 'Building Materials',
   crafting: 'Crafting Resources', fuel: 'Fuel & Exploration', trade: 'Trade Goods',
 };
-const SOURCE = { camp: 'Gathered', farm: 'Farmed', mine: 'Mined', water: 'Rainwater' };
 export const KIND = { workshop: 'Production building', camp: 'Gathering camp', farm: 'Farm', mine: 'Mine', water: 'Rainwater building', service: 'Service building' };
 
-export function originLabel(model, id) {
-  const kinds = new Set(model.sources(id).map((s) => SOURCE[s.building.kind]));
-  if (kinds.size) return [...kinds].join(' · ');
-  return model.recipe(id) ? makersLabel(model, id) : 'Found in glades';
-}
 export function makersLabel(model, id) {
   const { makers } = model.recipe(id);
   return makers.length === 1 ? makers[0].building.name : `${makers.length} buildings`;

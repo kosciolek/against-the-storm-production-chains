@@ -1,6 +1,6 @@
 // One tooltip for every element with data-tip="kind:id[:id]".
 
-import { CATEGORY, KIND, clock, esc, makersLabel, originLabel, percent, src, stars, stepsLabel } from './html.js';
+import { CATEGORY, KIND, clock, esc, makersLabel, percent, src, stars, stepsLabel } from './html.js';
 
 export function createTooltip({ model, el, viewport }) {
   let target = null;
@@ -12,7 +12,7 @@ export function createTooltip({ model, el, viewport }) {
       const good = model.goods.get(id);
       const recipe = model.recipe(id);
       const raw = model.isRaw(id);
-      const how = [raw && originLabel(model, id)];
+      const how = [raw && 'Gathered'];
       if (recipe) {
         const { least, most } = model.crafting(id);
         const steps = `${stepsLabel({ least, most })} ${most === 1 ? 'step' : 'steps'}${least < most ? ', depending on the ingredients' : ''}`;
@@ -34,7 +34,7 @@ export function createTooltip({ model, el, viewport }) {
     },
     maker(good, id) {
       const m = model.recipe(good).makers.find((x) => x.building.id === id);
-      return `<h3 class="caps">${esc(m.building.name)}</h3><div class="label">${m.amount} ${goodName(good)} in ${clock(m.time)}</div><ul><li>${stars(m.stars)}</li><li>Click to show its amounts</li></ul>`;
+      return `<h3 class="caps">${esc(m.building.name)}</h3><div class="label">${m.amount} ${goodName(good)} in ${clock(m.time)}</div><ul><li>${stars(m.stars)}</li></ul>`;
     },
     slot(all) {
       return `<h3 class="caps">Any one of</h3><ul>${all.split(',').map((x) => x.split('.')).map(([n, id]) => line('good', id, `${n} ${goodName(id)}`)).join('')}</ul>`;
@@ -43,11 +43,6 @@ export function createTooltip({ model, el, viewport }) {
 
   const place = (rect) => {
     const { offsetWidth: w, offsetHeight: h } = el;
-    if (target.matches('.tile')) { // on the map, stay clear of the lines being traced
-      el.style.left = `${innerWidth - w - 40}px`;
-      el.style.top = `${innerHeight - h - 30}px`;
-      return;
-    }
     const room = { right: innerWidth - rect.right, left: rect.left };
     const x = room.right > w + 24 ? rect.right + 16 : room.left > w + 24 ? rect.left - w - 16 : Math.max(10, (innerWidth - w) / 2);
     const beside = room.right > w + 24 || room.left > w + 24;
