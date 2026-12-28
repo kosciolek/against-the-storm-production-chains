@@ -1,0 +1,9 @@
+{
+  // Cloudflare hosting: static files only, no worker code. Publish with: npm run deploy
+  "name": "againstthestorm",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "." },
+  "routes": [{ "pattern": "againstthestorm.blueredyellow.win", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

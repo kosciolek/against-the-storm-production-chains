@@ -20,6 +20,10 @@ npm start     # http://127.0.0.1:8123
 npm test
 ```
 
+## Publish
+
+Cloudflare serves the site as static files (`wrangler.jsonc`; `.assetsignore` lists what is public). To publish by hand, run `npm run deploy`. The old github.io address only redirects here (`CNAME`).
+
 ## Update after a game patch
 
 `tools/extract.py` reads your own copy of the game (it never changes it) and rewrites `data/game.json` and the images in `assets/`. `npm run colors` then gives every good its line color. With [uv](https://docs.astral.sh/uv/):

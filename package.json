@@ -5,6 +5,7 @@
   "scripts": {
     "test": "node --test",
     "colors": "node tools/colors.js",
-    "start": "node tools/serve.js"
+    "start": "node tools/serve.js",
+    "deploy": "npx wrangler deploy"
   }
 }
