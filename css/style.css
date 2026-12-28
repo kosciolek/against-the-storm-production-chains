@@ -76,7 +76,7 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
   .has-details #stage { clip-path: inset(0 calc(var(--details) - 12px) 0 calc(var(--codex) - 12px)); }
 }
 #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
-#world.glide { transition: transform .38s cubic-bezier(.2, .7, .2, 1); }
+#world.glide { transition: transform .3s cubic-bezier(.2, .7, .2, 1); }
 #edges { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
 #edges path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .node { position: absolute; left: 0; top: 0; }
@@ -287,10 +287,15 @@ body:not(.focused) #zoom { display: none; }
   #open-details { right: 14px; bottom: 28px; }
   .side-panel.right { padding: 28px 6px 12px 22px; }
   .recipe, .grid { zoom: .82; }
+  .has-details #zoom { bottom: calc(58vh + 6px); bottom: calc(58dvh + 6px); }
   .about { padding: 14px 44px 14px 18px; gap: 20px; }
   #zoom { left: 14px; bottom: 16px; }
   #zoom [data-zoom="in"], #zoom [data-zoom="out"] { display: none; }
 }
+/* The recipe rows have a fixed size, so they shrink with the panel. */
+@media (max-width: 411px) { .recipe, .grid { zoom: .74; } }
+@media (max-width: 374px) { .recipe, .grid { zoom: .69; } }
+@media (max-width: 359px) { .recipe, .grid { zoom: .6; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }

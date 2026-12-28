@@ -55,6 +55,11 @@ async function start() {
     const spare = 20; // backdrops and arrows may reach into the margin of the view
     const beside = Math.max(SIZE.boxWidth.up + SIZE.gap, ...first.flatMap((b) => [x - b.x, b.x + b.w - x - w])) - spare;
     const wide = { x: x - beside, y, w: w + 2 * beside, h };
+    const left = { ...wide, w: w + beside };
+    if (!narrow.matches && viewport.scaleFor(wide) < zoom.least && viewport.scaleFor(left) >= zoom.least) { // no room for both sides
+      viewport.fit(left, { ceiling: zoom.floor, glide });
+      return;
+    }
     const reach = Math.max(h / 2, ...first.flatMap((b) => [-b.y, b.y + b.h]));
     const tall = { ...wide, y: -reach, h: 2 * reach }; // the neighbours from top to bottom, if there is room
     viewport.fit(viewport.scaleFor(tall) >= zoom.column ? tall : wide, { ...zoom, glide });
@@ -91,14 +96,16 @@ async function start() {
   function flip(toggles) {
     const open = toggles.some((t) => t.dataset.open);
     const keys = toggles.map((t) => t.dataset.toggle);
+    const from = state.layout.spots.get(keys[0]);
     for (const key of keys) state.toggled.set(key, !open);
     memory.save(state.focus, state.toggled);
     draw(false);
     const lines = open ? [] : state.layout.edges.filter((x) => keys.includes(x.key));
-    if (!lines.length) return;
+    const to = state.layout.spots.get(keys[0]);
+    if (!lines.length) { viewport.follow(from, to, to); return; }
     const [left, right] = [Math.min(...lines.map((x) => Math.min(x.outer, x.x2))), Math.max(...lines.map((x) => Math.max(x.outer, x.x2)))];
     const [top, bottom] = [Math.min(...lines.map((x) => x.top)), Math.max(...lines.map((x) => x.bottom))];
-    viewport.reveal({ x: left, y: top, w: right - left, h: bottom - top });
+    viewport.follow(from, to, { x: left, y: top, w: right - left, h: bottom - top });
   }
 
   $('#nodes').addEventListener('click', (e) => {
@@ -116,6 +123,7 @@ async function start() {
       if (toggles.length) flip(toggles);
       if (key && !e.detail) $(`.row[data-key="${CSS.escape(key)}"] > a`)?.focus({ preventScroll: true }); // came from the keyboard
     }
+    if (!e.detail) tooltip.hide(); // from the keyboard: the popup of the focused row would cover what moves there
     if (maker) {
       const [good, building] = maker.dataset.maker.split(':');
       state.makers.set(good, building);
@@ -130,7 +138,7 @@ async function start() {
     if (how === 'fit') fit({ whole: true });
     else if (how) viewport.zoom(how === 'in' ? 1.3 : 1 / 1.3);
   });
-  const setDetails = (open) => { state.detailsOpen = open; showDetails(); fit(); };
+  const setDetails = (open) => { state.detailsOpen = open; showDetails(); if (!viewport.touched) fit(); };
   $('#close-details').addEventListener('click', () => setDetails(false));
   $('#open-details').addEventListener('click', () => setDetails(true));
   $('#open-codex').addEventListener('click', () => document.body.classList.toggle('codex-open'));
@@ -147,7 +155,7 @@ async function start() {
   });
   addEventListener('hashchange', route);
   let resizing;
-  addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => fit(), 120); });
+  addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { if (!viewport.touched || !viewport.sees(state.layout.bounds)) fit(); }, 120); });
 
   $('#credit').innerHTML = `Unofficial fan project. Art and data © Eremite Games. ${model.data.version ? `Game version ${model.data.version}. ` : ''}<a href="${REPOSITORY}">Source</a>`;
   route();

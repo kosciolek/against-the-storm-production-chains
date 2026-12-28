@@ -46,6 +46,7 @@ export function createTooltip({ model, el, viewport }) {
   };
 
   const place = (rect) => {
+    el.style.left = el.style.top = '0'; // near the right edge it would be measured too narrow
     const { offsetWidth: w, offsetHeight: h } = el;
     const room = { right: innerWidth - rect.right, left: rect.left };
     const x = room.right > w + 24 ? rect.right + 16 : room.left > w + 24 ? rect.left - w - 16 : Math.max(10, (innerWidth - w) / 2);

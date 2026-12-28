@@ -127,7 +127,7 @@ function measure(stack, side) {
   const rows = stack.boxes.flatMap((b) => b.rows);
   const back = settle(rows.flatMap((row) => behind(row, side, rowY.get(row) - half)));
   const own = { from: -SIZE.groupPad, to: SIZE.boxWidth[side] + SIZE.arrow.row, top: -half - lead - SIZE.groupPad, bottom: half + SIZE.groupPad };
-  return { stack, parts, half, lead, back, shape: [own, ...shapeOf(back, SIZE.boxWidth[side])] };
+  return { stack, parts, rowY, half, lead, back, shape: [own, ...shapeOf(back, SIZE.boxWidth[side])] };
 }
 
 /**
@@ -209,6 +209,7 @@ export function layoutTree({ center }) {
   const h = card ? SIZE.card.h : SIZE.centerPad.top + center.rows.length * SIZE.centerRow + SIZE.centerPad.bottom;
   const main = { x: -w / 2, y: -h / 2, w, h, side: 'center', part: card ? 'card' : 'list', focus: center.focus, rows: center.rows };
   boxes.push(main);
+  const spots = new Map(); // row key -> where the row is
   const rowAt = (i) => (card ? 0 : -h / 2 + SIZE.centerPad.top + (i + 0.5) * SIZE.centerRow);
 
   const place = (node, x, y, side) => {
@@ -217,6 +218,10 @@ export function layoutTree({ center }) {
     const top = y - node.half;
     for (const p of node.parts) boxes.push({ ...p, x: left, y: top + p.y, w, side, stack: node.stack });
     groups.push({ key: `${node.stack.key}|group`, stacks: [node.stack], ...around(left, w, top - node.lead, y + node.half, SIZE.groupPad) });
+    for (const [row, at] of node.rowY) {
+      const line = row.slim ? SIZE.slim : SIZE.row;
+      spots.set(row.key, { x: left, y: top + at - line / 2, w, h: line });
+    }
     connect(node.back, side === 'up' ? left : left + w, y, side, (row) => row.key);
   };
   const connect = ({ sections, reach }, near, y, side, keyOf, arrow = SIZE.arrow.row) => {
@@ -235,10 +240,11 @@ export function layoutTree({ center }) {
     }
   };
   for (const side of ['up', 'down']) {
+    center.rows.forEach((row, i) => spots.set(row[`${side}Key`], card ? main : { x: main.x, y: rowAt(i) - SIZE.centerRow / 2, w, h: SIZE.centerRow }));
     const back = settle(center.rows.flatMap((row, i) => behind(row, side, rowAt(i))));
     connect(back, side === 'up' ? main.x : main.x + w, 0, side, (row) => row[`${side}Key`], SIZE.arrow.center);
   }
-  return { center: main, boxes, groups, edges, bounds: bounds([...boxes, ...groups]) };
+  return { center: main, boxes, groups, edges, spots, bounds: bounds([...boxes, ...groups]) };
 }
 
 const around = (x, w, top, bottom, pad) => ({ x: x - pad, y: top - pad, w: w + 2 * pad, h: bottom - top + 2 * pad });
