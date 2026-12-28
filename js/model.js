@@ -32,21 +32,6 @@ export function buildModel(data) {
   const recipe = (id) => recipes.get(id) ?? null;
   const isRaw = (id) => sources.has(id) || !recipes.has(id);
 
-  // Crafting steps, by the shortest and the longest choice of ingredients. Gathered goods take none.
-  const known = new Map();
-  const steps = (id) => {
-    if (!known.has(id)) known.set(id, isRaw(id) ? { least: 0, most: 0 } : crafting(id));
-    return known.get(id);
-  };
-  /** The steps when you do craft it, also for goods you could gather. */
-  const crafting = (id) => {
-    const slots = recipe(id).slots.map((slot) => slot.map(steps));
-    return {
-      least: 1 + Math.max(...slots.map((slot) => Math.min(...slot.map((x) => x.least)))),
-      most: 1 + Math.max(...slots.flat().map((x) => x.most)),
-    };
-  };
-
   const wantedBy = (id) => data.needs.filter((n) => n.good === id).map((need) => ({
     need,
     species: data.species.filter((s) => s.needs.includes(need.id)),
@@ -90,7 +75,7 @@ export function buildModel(data) {
   };
 
   return {
-    data, goods, buildings, species, needs, recipe, isRaw, steps, crafting, wantedBy, foundIn, search,
+    data, goods, buildings, species, needs, recipe, isRaw, wantedBy, foundIn, search,
     sources: (id) => sources.get(id) ?? [],
     uses: (id) => uses.get(id) ?? [],
   };

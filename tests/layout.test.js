@@ -120,6 +120,30 @@ test('every node has a backdrop, and nodes joined by OR share another one around
   }
 });
 
+test('every ingredient that can be crafted, gathered or found by chance can be expanded to show all of it', () => {
+  for (const focus of focuses) {
+    const open = new Map();
+    const look = () => { const found = []; const walk = (row, own) => { if (row.good && !own) found.push(row); for (const s of row.up ?? []) for (const r of rows([s])) walk(r); }; for (const row of buildTree(model, focus, { toggled: open }).center.rows) walk(row, true); return found; };
+    for (const row of look()) if (row.expandable) open.set(row.key, true);
+    for (const row of look()) {
+      const label = `${focus.id}: ${row.key}`;
+      const ways = [model.recipe(row.good) && 'ingredients', model.sources(row.good).length && 'sources', model.foundIn(row.good).some((d) => !d.main) && 'chance'].filter(Boolean);
+      assert.equal(Boolean(row.expandable), ways.length > 0, label);
+      if (row.up) assert.deepEqual(row.up.map((s) => s.type), ways, label);
+    }
+  }
+});
+
+test('nodes joined by OR stand close together, however much lies behind them', () => {
+  for (const focus of focuses) {
+    const { groups } = lay(focus);
+    for (const either of groups.filter((g) => g.either)) {
+      const own = either.stacks.map((s) => groups.find((g) => !g.either && g.stacks[0] === s));
+      own.slice(1).forEach((g, i) => assert.ok(Math.abs(g.y - own[i].y - own[i].h - SIZE.orGap) < 0.01, `${focus.id}: ${either.key} has ${g.y - own[i].y - own[i].h} between its nodes`));
+    }
+  }
+});
+
 test('columns stand well apart, and lines bend in the open space between them', () => {
   for (const focus of focuses) {
     const { groups, edges, center } = lay(focus);
@@ -190,17 +214,17 @@ test('crafting and gathering the same good are separate nodes, each with its own
   }
 });
 
-test('an ingredient that can also be gathered opens into both nodes', () => {
+test('an ingredient opens into a node for each way to get it', () => {
   const tools = { kind: 'good', id: 'tools' };
   const key = 'up:tools/1:crystalized-dew';
   const dew = rows(buildTree(model, tools, { toggled: new Map([[key, true]]) }).center.rows[0].up).find((r) => r.key === key);
-  assert.deepEqual(dew.up.map((s) => s.type), ['ingredients', 'sources']);
-  assert.deepEqual(rows(dew.up.slice(1)).map((r) => r.building), ['foresters-hut']);
+  assert.deepEqual(dew.up.map((s) => s.type), ['ingredients', 'sources', 'chance']);
+  assert.deepEqual(rows([dew.up[1]]).map((r) => r.building), ['foresters-hut']);
   const own = buildTree(model, { kind: 'building', id: 'alchemists-hut' }).center.rows.find((r) => r.good === 'crystalized-dew');
   assert.deepEqual(own.up.map((s) => s.type), ['ingredients'], 'a building shows only what it does itself');
 });
 
-test('a good that also turns up by chance gets a node with the places, on its own page only', () => {
+test('a good that also turns up by chance gets a node with the places', () => {
   for (const id of model.goods.keys()) {
     const places = model.foundIn(id).filter((d) => !d.main);
     const up = lay({ kind: 'good', id }).center.rows[0].up ?? [];
@@ -208,7 +232,6 @@ test('a good that also turns up by chance gets a node with the places, on its ow
     assert.equal(chance.length, places.length ? 1 : 0, id);
     if (places.length) assert.deepEqual(rows(chance).map((r) => r.place), places, id);
   }
-  for (const focus of focuses) for (const box of lay(focus).boxes) if (box.stack?.type === 'chance') assert.ok(focus.kind === 'good' && box.stack.good === focus.id, `${focus.id}: ${box.stack.key}`);
 });
 
 test('a traced row lights only the line of its own node', () => {

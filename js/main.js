@@ -6,13 +6,12 @@ import { createCodex } from './codex.js';
 import { createDetails } from './details.js';
 import { createMemory } from './memory.js';
 import { createTooltip } from './tooltip.js';
-import { startRain } from './rain.js';
 
 const REPOSITORY = 'https://github.com/kosciolek/against-the-storm-production-chains';
 const $ = (selector) => document.querySelector(selector);
 const narrow = matchMedia('(max-width: 860px)');
 
-const MAIN_PAGE = '#/good/clay';
+const MAIN_PAGE = '#/good/leather';
 
 async function start() {
   const response = await fetch('data/game.json');
@@ -153,7 +152,6 @@ async function start() {
 
   $('#credit').innerHTML = `Unofficial fan project. Art and data © Eremite Games. Game version ${model.data.version}. <a href="${REPOSITORY}">Source</a>`;
   route();
-  startRain($('#rain'));
 }
 
 start().catch((error) => {

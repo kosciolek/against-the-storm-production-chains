@@ -65,7 +65,9 @@ export function createGraph({ model, nodes, edges, world }) {
   function listHtml({ rows, focus: { kind, id } }) {
     const subject = kind === 'building' ? model.buildings.get(id) : model.species.get(id);
     const items = rows.map((row) => {
-      const sub = row.need?.service ? `${row.need.name} service` : row.recipe ? stars(row.recipe.stars) : '';
+      const { amount, time, plant, harvest } = row.recipe ?? {};
+      const work = time ?? plant + harvest; // a farm field takes work twice
+      const sub = row.need?.service ? `${row.need.name} service` : row.recipe ? `${work ? `<span class="yields">${amount} in ${clock(work)}</span>` : ''}${stars(row.recipe.stars)}` : '';
       return `<div class="row" data-good="${row.good}" data-root="${row.good}"${color(row.good)}>${rootToggles(row)}<a href="${link('good', row.good)}" data-tip="good:${row.good}">${icon('good', row.good, row.recipe?.amount)}<span><span class="name">${esc(model.goods.get(row.good).name)}</span>${sub && `<span class="label">${sub}</span>`}</span></a></div>`;
     });
     return `<header style="--s:42px">${icon(kind, id)}<h2 class="caps">${esc(subject.name)}</h2></header>${items.join('')}`;
@@ -80,7 +82,7 @@ export function createGraph({ model, nodes, edges, world }) {
   }
 
   function boxHtml(box, side) {
-    return `${box.join ? `<div class="join ${box.join === 'OR' ? 'or' : ''}"${box.lift ? ` style="margin-top:${-box.lift}px"` : ''}>${box.join}</div>` : ''}${box.title ? `<h3 class="caps">${box.title}</h3>` : ''}${box.rows.map((row) => (row.place ? placeHtml(row) : rowHtml(row, side))).join('')}`;
+    return `${box.join ? `<div class="join ${box.join === 'OR' ? 'or' : ''}">${box.join}</div>` : ''}${box.title ? `<h3 class="caps">${box.title}</h3>` : ''}${box.rows.map((row) => (row.place ? placeHtml(row) : rowHtml(row, side))).join('')}`;
   }
 
   /** A place where the good turns up by chance, with the icon of what you harvest there. */

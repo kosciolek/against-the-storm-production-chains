@@ -45,7 +45,7 @@ function centerRows(model, focus) {
   return building.recipes.map((r) => ({ good: r.good, recipe: r, need: model.needs.get(r.need) }));
 }
 
-/** Where a good comes from: a stack for crafting it, one for gathering it, and on its own page one for finding it by chance. */
+/** Where a good comes from: a stack for crafting it, one for gathering it and one for finding it by chance. */
 function originsOf(model, row, key, focus, makers) {
   const recipe = model.recipe(row.good);
   let maker = recipe?.makers.find((m) => m.building.id === makers.get(row.good)) ?? recipe?.makers[0];
@@ -62,12 +62,12 @@ function originsOf(model, row, key, focus, makers) {
     }));
     stacks.push({ type: 'ingredients', key, good: row.good, verb: own ? undefined : 'Craft', maker, makers: own ? [] : recipe.makers, boxes });
   }
-  const sources = focus?.kind === 'good' || (maker && !own) ? model.sources(row.good) : [];
+  const sources = own ? [] : model.sources(row.good);
   if (sources.length) {
     const rows = sources.map(({ building, recipe: r }) => ({ key: `${key}/${building.id}`, building: building.id, stars: r.stars }));
     stacks.push({ type: 'sources', key: `${key}|sources`, good: row.good, verb: 'Gather', makers: [], boxes: [{ join: maker ? 'OR' : null, rows }] });
   }
-  const places = focus?.kind === 'good' ? model.foundIn(row.good).filter((d) => !d.main) : [];
+  const places = own ? [] : model.foundIn(row.good).filter((d) => !d.main);
   if (places.length) {
     const rows = places.map((place) => ({ key: `${key}/?${place.id}`, place }));
     stacks.push({ type: 'chance', key: `${key}|chance`, good: row.good, verb: 'Random', makers: [], boxes: [{ join: stacks.length ? 'OR' : null, slim: true, rows }] });
@@ -126,8 +126,21 @@ function measure(stack, side) {
   const lead = stack.verb ? SIZE.head + SIZE.headGap : 0;
   if (lead) parts.unshift({ part: 'head', y: -lead, h: SIZE.head });
   const rows = stack.boxes.flatMap((b) => b.rows);
-  const kids = spread(rows.flatMap((row) => behind(row, side, rowY.get(row) - half)));
-  return { stack, parts, half, lead, rowY, kids, ...extent(kids, half + lead + SIZE.groupPad, half + SIZE.groupPad) };
+  const back = settle(rows.flatMap((row) => behind(row, side, rowY.get(row) - half)));
+  const own = { from: -SIZE.groupPad, to: SIZE.boxWidth[side] + SIZE.arrow.row, top: -half - lead - SIZE.groupPad, bottom: half + SIZE.groupPad };
+  return { stack, parts, half, lead, back, shape: [own, ...shapeOf(back, SIZE.boxWidth[side])] };
+}
+
+/**
+ * What a node takes up, as rectangles: itself first, then the lines and nodes behind it. `from` and `to` count outwards from
+ * the side of the node that faces the centre, `top` and `bottom` from its middle.
+ */
+function shapeOf({ kids, trunks, reach }, width) {
+  if (!kids.length) return [];
+  const all = [...trunks.values()];
+  const lines = { from: width + SIZE.gap / 2 - SIZE.lane, to: width + reach - SIZE.gap / 2 + SIZE.lane, top: Math.min(...all.map((t) => t.top)), bottom: Math.max(...all.map((t) => t.bottom)), lines: true };
+  const nodes = kids.flatMap((kid) => kid.shape.map((s) => ({ ...s, from: s.from + width + reach, to: s.to + width + reach, top: s.top + kid.y, bottom: s.bottom + kid.y })));
+  return [lines, ...nodes];
 }
 
 /** The stacks behind a row. Together, with their labels, they want to be centred on the row's line, at the height `at`. */
@@ -139,22 +152,29 @@ function behind(row, side, at) {
     const want = top + above(i) + node.half;
     top = want + node.half;
     const paired = nodes.length > 1; // the backdrop around everything an OR joins
-    const [first, last] = [paired && i === 0, paired && i === nodes.length - 1].map((edge) => (edge ? SIZE.groupPad : 0));
-    return { row, at, want, node, top: node.top + first, bottom: node.bottom + last };
+    const [side, first, last] = [paired, paired && i === 0, paired && i === nodes.length - 1].map((more) => (more ? SIZE.groupPad : 0));
+    const [own, ...rest] = node.shape;
+    return { row, at, want, node, shape: [{ from: own.from - side, to: own.to, top: own.top - first, bottom: own.bottom + last }, ...rest] };
   });
 }
 
-/** Moves siblings apart until none overlap, keeping the group centred on where they want to be. */
-function spread(kids) {
-  let floor = -Infinity;
-  for (const [i, kid] of kids.entries()) {
-    const gap = kids[i - 1]?.row === kid.row ? SIZE.orGap : SIZE.stackGap;
-    kid.y = Math.max(kid.want, floor + gap + kid.top);
-    floor = kid.y + kid.bottom;
-  }
+/** Puts siblings where they want to be, moved apart where they or anything behind them would overlap, and routes their lines. */
+function settle(kids) {
+  kids.forEach((kid, i) => {
+    kid.y = kid.want;
+    for (const above of kids.slice(0, i)) {
+      above.shape.forEach((a, m) => kid.shape.forEach((b, n) => {
+        if (a.from >= b.to || b.from >= a.to) return; // side by side
+        const joined = m === 0 && n === 0 && above.row === kid.row;
+        const gap = joined ? SIZE.orGap : a.lines || b.lines ? SIZE.stackGap / 2 : SIZE.stackGap;
+        kid.y = Math.max(kid.y, above.y + a.bottom + gap - b.top);
+      }));
+    }
+  });
   const drift = kids.reduce((sum, k) => sum + k.want - k.y, 0) / (kids.length || 1);
   for (const kid of kids) kid.y += drift;
-  return kids;
+  const trunks = route(kids);
+  return { kids, trunks, reach: SIZE.gap + SIZE.lane * Math.max(0, ...[...trunks.values()].map((t) => t.lane)) };
 }
 
 /**
@@ -184,11 +204,6 @@ function route(kids) {
   return trunks;
 }
 
-const extent = (kids, top, bottom) => ({
-  top: Math.max(top, ...kids.map((k) => k.top - k.y)),
-  bottom: Math.max(bottom, ...kids.map((k) => k.bottom + k.y)),
-});
-
 export function layoutTree({ center }) {
   const boxes = [];
   const groups = []; // backdrops: one behind each node, and one around those that an OR joins
@@ -206,19 +221,13 @@ export function layoutTree({ center }) {
     const top = y - node.half;
     for (const p of node.parts) boxes.push({ ...p, x: left, y: top + p.y, w, side, stack: node.stack });
     groups.push({ key: `${node.stack.key}|group`, stacks: [node.stack], ...around(left, w, top - node.lead, y + node.half, SIZE.groupPad) });
-    connect(node.kids, side === 'up' ? left : left + w, y, side, (kid) => kid.row.key);
+    connect(node.back, side === 'up' ? left : left + w, y, side, (kid) => kid.row.key);
   };
-  const connect = (kids, near, y, side, keyOf, arrow = SIZE.arrow.row) => {
+  const connect = ({ kids, trunks, reach }, near, y, side, keyOf, arrow = SIZE.arrow.row) => {
     const out = side === 'up' ? -1 : 1;
-    const trunks = route(kids);
-    const far = near + out * (SIZE.gap + SIZE.lane * Math.max(0, ...[...trunks.values()].map((t) => t.lane)));
+    const far = near + out * reach;
     for (const kid of kids) {
       const joined = kids.filter((k) => k.row === kid.row);
-      const before = joined[joined.indexOf(kid) - 1];
-      if (before) { // what lies behind the nodes can push them further apart than usual, and the OR stays in the middle
-        const room = kid.y - kid.node.half - kid.node.lead - before.y - before.node.half - 2 * SIZE.groupPad;
-        kid.node.stack.boxes[0].lift = Math.round((room - SIZE.orGap) / 2);
-      }
       if (side === 'up' && joined.length > 1 && joined[0] === kid) {
         const last = joined.at(-1);
         groups.push({
@@ -235,8 +244,8 @@ export function layoutTree({ center }) {
     }
   };
   for (const side of ['up', 'down']) {
-    const kids = spread(center.rows.flatMap((row, i) => behind(row, side, rowAt(i))));
-    connect(kids, side === 'up' ? main.x : main.x + w, 0, side, (kid) => kid.row[`${side}Key`], SIZE.arrow.center);
+    const back = settle(center.rows.flatMap((row, i) => behind(row, side, rowAt(i))));
+    connect(back, side === 'up' ? main.x : main.x + w, 0, side, (kid) => kid.row[`${side}Key`], SIZE.arrow.center);
   }
   return { center: main, boxes, groups, edges, bounds: bounds([...boxes, ...groups]) };
 }

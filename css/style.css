@@ -69,7 +69,6 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .arrow.right { background-image: url(../assets/ui/arrow-right.webp); }
 
 /* ---- stage ---- */
-#rain { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #stage { position: fixed; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
 /* Big trees must not show through the gaps around the side panels. */
 @media (min-width: 861px) {
@@ -144,6 +143,7 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .center-list .row { height: 66px; --s: 50px; }
 .center-list .row > a { height: 62px; gap: 14px; }
 .center-list .row .name { font-size: 17px; }
+.center-list .row .yields { font-size: 13.5px; text-transform: none; color: var(--ink); margin-right: 3px; }
 .center-list .toggle.up { left: -48px; }
 .center-list .toggle.down { right: -48px; }
 
@@ -286,6 +286,5 @@ body:not(.focused) #zoom { display: none; }
   #zoom [data-zoom="in"], #zoom [data-zoom="out"] { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #rain { display: none; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }

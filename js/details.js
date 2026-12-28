@@ -1,6 +1,6 @@
 // Right panel: everything about the focused good, building or species, in the game's recipe rows.
 
-import { CATEGORY, KIND, chances, clock, esc, icon, link, perMinute, percent, src, stars, stepsLabel } from './html.js';
+import { CATEGORY, KIND, chances, clock, esc, icon, link, perMinute, percent, src, stars } from './html.js';
 
 const GIVES = { camp: 'Gathers', farm: 'Grows', mine: 'Mines', water: 'Collects' };
 
@@ -40,12 +40,6 @@ export function createDetails({ model, body }) {
   const buildingTitle = (b) => `<a href="${link('building', b.id)}" data-tip="building:${b.id}">${esc(b.name)}</a>`;
   const RATE_NOTE = 'Rates are for one worker, before carrying time and bonuses.';
 
-  const steps = (id) => {
-    const range = model.crafting(id);
-    if (model.isRaw(id)) return `None if gathered, ${stepsLabel(range)} if made`;
-    return `${stepsLabel(range)}${range.least < range.most ? ', depending on the ingredients' : ''}`;
-  };
-
   function good(id) {
     const item = model.goods.get(id);
     const recipe = model.recipe(id);
@@ -53,10 +47,10 @@ export function createDetails({ model, body }) {
     const wanted = model.wantedBy(id);
     const found = model.foundIn(id);
     return about('good', item, CATEGORY[item.category], item.text)
-      + facts([recipe && ['Steps', steps(id)], item.burn && ['Fuel', `Burns for ${item.burn} s in a Hearth`]])
+      + facts([item.burn && ['Fuel', `Burns for ${item.burn} s in a Hearth`]])
       + section('Made in', made, RATE_NOTE)
       + section('Gathered in', model.sources(id).length && `<div class="grid">${model.sources(id).map((s) => yieldCard(s.recipe, buildingTitle(s.building))).join('')}</div>`)
-      + section('Found in', found.length && `<ul class="found">${found.map((d) => `<li data-tip="place:${id}:${d.id}">${esc(d.name)}<span>${chances(d)}</span></li>`).join('')}</ul>`, `The chance per harvest.${recipe && !model.isRaw(id) ? ' Not counted as a step above.' : ''}`)
+      + section('Found in', found.length && `<ul class="found">${found.map((d) => `<li data-tip="place:${id}:${d.id}">${esc(d.name)}<span>${chances(d)}</span></li>`).join('')}</ul>`)
       + wanted.map((w) => section(w.need.service ? `Wanted for ${esc(w.need.name)}` : 'Wanted by',
         `<div class="chips">${w.species.map((s) => chip('species', s)).join('')}</div>${w.buildings.length ? `<p style="margin:14px 0 10px;text-align:center" class="label">Served in</p><div class="chips">${w.buildings.map((b) => chip('building', b)).join('')}</div>` : ''}`)).join('');
   }

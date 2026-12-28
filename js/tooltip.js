@@ -1,6 +1,6 @@
 // One tooltip for every element with data-tip="kind:id[:id]".
 
-import { CATEGORY, KIND, chances, clock, esc, makersLabel, percent, src, stars, stepsLabel } from './html.js';
+import { CATEGORY, KIND, chances, clock, esc, makersLabel, percent, src, stars } from './html.js';
 
 export function createTooltip({ model, el, viewport }) {
   let target = null;
@@ -13,11 +13,7 @@ export function createTooltip({ model, el, viewport }) {
       const recipe = model.recipe(id);
       const raw = model.isRaw(id);
       const how = [raw && 'Gathered'];
-      if (recipe) {
-        const { least, most } = model.crafting(id);
-        const steps = `${stepsLabel({ least, most })} ${most === 1 ? 'step' : 'steps'}${least < most ? ', depending on the ingredients' : ''}`;
-        how.push(...(raw ? [`Or made in ${makersLabel(model, id)}, ${steps}`] : [`Made in ${makersLabel(model, id)}`, steps]));
-      }
+      if (recipe) how.push(`${raw ? 'Or made' : 'Made'} in ${makersLabel(model, id)}`);
       const found = raw ? [] : model.foundIn(id);
       if (found.length) how.push(`Or found: ${found.map((d) => `${esc(d.name)} (${chances(d)})`).join(', ')}`);
       const uses = model.uses(id).length;

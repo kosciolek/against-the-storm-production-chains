@@ -24,4 +24,3 @@ export function makersLabel(model, id) {
   const { makers } = model.recipe(id);
   return makers.length === 1 ? makers[0].building.name : `${makers.length} buildings`;
 }
-export const stepsLabel = ({ least, most }) => (least === most ? String(least) : `${least} to ${most}`);
