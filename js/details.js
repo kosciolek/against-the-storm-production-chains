@@ -43,13 +43,12 @@ export function createDetails({ model, body }) {
   function good(id) {
     const item = model.goods.get(id);
     const recipe = model.recipe(id);
-    const swaps = recipe?.slots.some((s) => s.length > 1);
     const made = recipe?.makers.map((m) => recipeRow(id, m, `<a href="${link('building', m.building.id)}" data-tip="building:${m.building.id}"><img src="${src('building', m.building.id)}" alt="">${esc(m.building.name)}</a>`)).join('');
     const wanted = model.wantedBy(id);
     const found = model.foundIn(id);
     return about('good', item, CATEGORY[item.category], item.text)
       + facts([item.burn && ['Fuel', `Burns for ${item.burn} s in a Hearth`]])
-      + section('Made in', made, `${swaps ? 'Click a round slot to see its other options. ' : ''}${RATE_NOTE}`)
+      + section('Made in', made, RATE_NOTE)
       + section('Comes from', model.sources(id).length && `<div class="grid">${model.sources(id).map((s) => yieldCard(s.recipe, buildingTitle(s.building))).join('')}</div>`)
       + section('Found in', found.length && `<ul class="found">${found.map((d) => `<li>${esc(d.name)}<span>${percent(d.chance)}</span></li>`).join('')}</ul>`, 'Deposits and trees, with the chance per harvest.')
       + wanted.map((w) => section(w.need.service ? `Wanted for ${esc(w.need.name)}` : 'Wanted by',
