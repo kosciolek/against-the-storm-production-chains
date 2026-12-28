@@ -8,8 +8,16 @@ const focuses = [
   ...[...model.buildings.keys()].map((id) => ({ kind: 'building', id })),
   ...[...model.species.keys()].map((id) => ({ kind: 'species', id })),
 ];
-const lay = (focus) => layoutTree(buildTree(model, focus));
+const lay = (focus, toggled) => layoutTree(buildTree(model, focus, { toggled }));
 const rows = (stacks) => stacks.flatMap((s) => s.boxes).flatMap((b) => b.rows);
+
+/** Every page as it opens, and with all rows near the centre opened by hand. */
+const layouts = focuses.flatMap((focus) => {
+  const toggled = new Map();
+  const open = (row, side, depth) => { if (row.expandable) toggled.set(row.key, true); if (depth) for (const r of rows(row[side] ?? [])) open(r, side, depth - 1); };
+  for (let pass = 0; pass < 2; pass++) for (const row of buildTree(model, focus, { toggled }).center.rows) for (const side of ['up', 'down']) open(row, side, 2);
+  return [{ id: focus.id, ...lay(focus) }, { id: `${focus.id}, expanded`, ...lay(focus, toggled) }];
+});
 
 function assertNoOverlap(boxes, label) {
   for (let i = 0; i < boxes.length; i += 1) {
@@ -44,6 +52,32 @@ test('a good opens by itself only once, at its shallowest place', () => {
   walk(tree.center.rows[0].up);
   assert.equal(new Set(opened).size, opened.length);
   assert.ok(opened.includes('barrels'));
+  for (const focus of focuses) {
+    const { center } = buildTree(model, focus);
+    for (const side of ['up', 'down']) {
+      const seen = new Set(center.rows.map((r) => r.good));
+      for (let level = center.rows; level.length;) { // everything reached at this depth and not above opens here
+        const next = level.flatMap((r) => rows(r[side] ?? [])).filter((r) => r.good && r.expandable && !model.isRaw(r.good));
+        const fresh = new Set(next.map((r) => r.good).filter((g) => !seen.has(g)));
+        for (const good of fresh) assert.ok(next.some((r) => r.good === good && r[side]), `${focus.id}: ${good} opens at its shallowest place`);
+        fresh.forEach((g) => seen.add(g));
+        level = level.flatMap((r) => rows(r[side] ?? []));
+      }
+    }
+  }
+});
+
+test('collapsing a good by hand does not open it somewhere else', () => {
+  const open = (focus, toggled) => {
+    const keys = [];
+    const walk = (row, side, root) => { if (row[side]) { if (!root) keys.push(row.key); rows(row[side]).forEach((r) => walk(r, side)); } };
+    for (const row of buildTree(model, focus, { toggled }).center.rows) { walk(row, 'up', true); walk(row, 'down', true); }
+    return keys;
+  };
+  for (const focus of focuses) {
+    const before = new Set(open(focus));
+    for (const key of before) assert.deepEqual(open(focus, new Map([[key, false]])).filter((k) => !before.has(k)), [], `${focus.id}: collapsing ${key}`);
+  }
 });
 
 test('a branch can be folded, and a raw good unfolded, by hand', () => {
@@ -58,16 +92,17 @@ test('a branch can be folded, and a raw good unfolded, by hand', () => {
 });
 
 test('nothing overlaps, for any focus', () => {
-  for (const focus of focuses) assertNoOverlap(lay(focus).boxes, `${focus.kind}/${focus.id}`);
+  for (const { id, boxes } of layouts) assertNoOverlap(boxes, id);
 });
 
 test('separate recipes stay further apart than the cards within one', () => {
-  for (const focus of focuses) {
-    const boxes = lay(focus).boxes.filter((b) => b.stack);
+  for (const layout of layouts) {
+    const { id } = layout;
+    const boxes = layout.boxes.filter((b) => b.stack);
     for (const a of boxes) for (const b of boxes) {
       if (a.stack === b.stack || a.x + a.w <= b.x || b.x + b.w <= a.x) continue;
       const apart = Math.max(b.y - a.y - a.h, a.y - b.y - b.h);
-      assert.ok(apart >= 1.5 * SIZE.join, `${focus.id}: ${a.stack.key} is ${apart} from ${b.stack.key}`);
+      assert.ok(apart >= 1.5 * SIZE.join, `${id}: ${a.stack.key} is ${apart} from ${b.stack.key}`);
     }
   }
 });
@@ -88,16 +123,15 @@ test('a label right above every node on the left says how the good is obtained',
 });
 
 test('nodes joined by OR share one colored edge and one line, and every other node has its own', () => {
-  for (const focus of focuses) {
-    const { boxes, groups, edges } = lay(focus);
+  for (const { id, boxes, groups, edges } of layouts) {
     const joined = new Set(groups.filter((g) => g.either).flatMap((g) => g.stacks));
     const outer = groups.filter((g) => g.either || !joined.has(g.stacks[0]));
-    assert.equal(edges.length, outer.length, focus.id);
-    assert.equal(new Set(edges.map((e) => e.key)).size, edges.length, `${focus.id}: one line for each row`);
+    assert.equal(edges.length, outer.length, id);
+    assert.equal(new Set(edges.map((e) => e.key)).size, edges.length, `${id}: one line for each row`);
     for (const g of outer) { // the colored edge is the whole side of the backdrop that faces the centre
       const up = boxes.find((b) => b.stack === g.stacks[0]).side === 'up';
       const near = up ? g.x + g.w : g.x;
-      assert.ok(edges.some((e) => [e.x1 - near, e.outer - (up ? g.x : g.x + g.w), e.top - g.y, e.bottom - g.y - g.h].every((d) => Math.abs(d) < 0.01)), `${focus.id}: ${g.key}`);
+      assert.ok(edges.some((e) => [e.x1 - near, e.outer - (up ? g.x : g.x + g.w), e.top - g.y, e.bottom - g.y - g.h].every((d) => Math.abs(d) < 0.01)), `${id}: ${g.key}`);
     }
   }
 });
@@ -105,18 +139,17 @@ test('nodes joined by OR share one colored edge and one line, and every other no
 test('every node has a backdrop, and nodes joined by OR share another one around them', () => {
   const e = 1e-6; // rounding
   const inside = (a, b) => a.x >= b.x - e && a.y >= b.y - e && a.x + a.w <= b.x + b.w + e && a.y + a.h <= b.y + b.h + e;
-  for (const focus of focuses) {
-    const { boxes, groups, bounds } = lay(focus);
+  for (const { id, boxes, groups, bounds } of layouts) {
     const stacks = [...new Set(boxes.filter((b) => b.stack).map((b) => b.stack))];
     const own = groups.filter((g) => !g.either);
     const either = groups.filter((g) => g.either);
-    assert.deepEqual(new Set(own.map((g) => g.stacks[0])), new Set(stacks), focus.id);
+    assert.deepEqual(new Set(own.map((g) => g.stacks[0])), new Set(stacks), id);
     assert.equal(own.length, stacks.length);
     const second = stacks.filter((s) => s.boxes[0].join === 'OR');
-    assert.deepEqual(either.flatMap((g) => g.stacks.slice(1)).map((s) => s.key).sort(), second.map((s) => s.key).sort(), focus.id);
+    assert.deepEqual(either.flatMap((g) => g.stacks.slice(1)).map((s) => s.key).sort(), second.map((s) => s.key).sort(), id);
     for (const g of either) assert.equal(new Set(g.stacks.map((s) => s.key.split('|')[0])).size, 1);
     for (const g of groups) {
-      const label = `${focus.id}: ${g.key}`;
+      const label = `${id}: ${g.key}`;
       assert.ok(inside(g, bounds), label);
       for (const b of boxes) (g.stacks.includes(b.stack) ? assert.ok(inside(b, g), label) : assertNoOverlap([g, b], label));
       for (const other of groups) {
@@ -134,29 +167,28 @@ test('every ingredient that can be crafted, gathered or found by chance can be e
   for (const focus of focuses) {
     const open = new Map();
     const look = () => { const found = []; const walk = (row, own) => { if (row.good && !own) found.push(row); for (const s of row.up ?? []) for (const r of rows([s])) walk(r); }; for (const row of buildTree(model, focus, { toggled: open }).center.rows) walk(row, true); return found; };
-    for (const row of look()) if (row.expandable) open.set(row.key, true);
+    for (let depth = 0; depth < 2; depth++) for (const row of look()) if (row.expandable) open.set(row.key, true); // opening a row shows more of them
     for (const row of look()) {
       const label = `${focus.id}: ${row.key}`;
       const ways = [model.recipe(row.good) && 'ingredients', model.sources(row.good).length && 'sources', model.foundIn(row.good).some((d) => !d.main) && 'chance'].filter(Boolean);
       assert.equal(Boolean(row.expandable), ways.length > 0, label);
-      if (row.up) assert.deepEqual(row.up.map((s) => s.type), ways, label);
+      if (open.has(row.key)) assert.deepEqual(row.up?.map((s) => s.type), ways, label);
     }
   }
 });
 
 test('nodes joined by OR stand close together, however much lies behind them', () => {
-  for (const focus of focuses) {
-    const { groups } = lay(focus);
+  assert.equal(SIZE.orGap, 44);
+  for (const { id, groups } of layouts) {
     for (const either of groups.filter((g) => g.either)) {
       const own = either.stacks.map((s) => groups.find((g) => !g.either && g.stacks[0] === s));
-      own.slice(1).forEach((g, i) => assert.ok(Math.abs(g.y - own[i].y - own[i].h - SIZE.orGap) < 0.01, `${focus.id}: ${either.key} has ${g.y - own[i].y - own[i].h} between its nodes`));
+      own.slice(1).forEach((g, i) => assert.ok(Math.abs(g.y - own[i].y - own[i].h - SIZE.orGap) < 0.01, `${id}: ${either.key} has ${g.y - own[i].y - own[i].h} between its nodes`));
     }
   }
 });
 
 test('columns stand well apart, and lines bend in the open space between them', () => {
-  for (const focus of focuses) {
-    const { groups, edges, center } = lay(focus);
+  for (const { id, groups, edges, center } of layouts) {
     const solid = [center, ...groups];
     for (const e of edges) {
       const [from, to] = [Math.min(e.x1, e.x2), Math.max(e.x1, e.x2)]; // the edges on both sides of the gap
@@ -164,8 +196,8 @@ test('columns stand well apart, and lines bend in the open space between them', 
       const left = Math.max(...beside.filter((b) => b.x + b.w / 2 < from && b.x + b.w < to).map((b) => b.x + b.w));
       const right = Math.min(...beside.filter((b) => b.x + b.w / 2 > to && b.x > from).map((b) => b.x));
       assert.ok(Number.isFinite(right - left), e.key);
-      assert.ok(right - left >= 60, `${focus.id}: only ${right - left} free beside ${e.key}`);
-      assert.ok(e.mid - left >= 20 && right - e.mid >= 20, `${focus.id}: ${e.key} bends too close to a node`);
+      assert.ok(right - left >= 60, `${id}: only ${right - left} free beside ${e.key}`);
+      assert.ok(e.mid - left >= 20 && right - e.mid >= 20, `${id}: ${e.key} bends too close to a node`);
     }
   }
 });
@@ -254,9 +286,9 @@ test('the list of buildings above a box has room for a line each', () => {
 });
 
 test('a line runs straight if it can, and bends with a full curve if not', () => {
-  for (const focus of focuses) {
-    for (const e of lay(focus).edges) {
-      const label = `${focus.id}: ${e.key}`;
+  for (const { id, edges } of layouts) {
+    for (const e of edges) {
+      const label = `${id}: ${e.key}`;
       const step = Math.abs(e.y1 - e.y2);
       assert.ok(step < 0.01 || step >= 18, `${label} has a step of ${step}`);
       if (e.y2 > e.top + 14 && e.y2 < e.bottom - 14) assert.equal(step, 0, `${label} could be straight`);
@@ -266,19 +298,18 @@ test('a line runs straight if it can, and bends with a full curve if not', () =>
 });
 
 test('lines that run side by side have room between them', () => {
-  for (const focus of focuses) {
-    const bent = lay(focus).edges.filter((e) => e.y1 !== e.y2);
+  for (const { id, edges } of layouts) {
+    const bent = edges.filter((e) => e.y1 !== e.y2);
     for (const a of bent) for (const b of bent) {
       if (a.mid === b.mid) continue;
       const beside = Math.min(Math.max(a.y1, a.y2), Math.max(b.y1, b.y2)) > Math.max(Math.min(a.y1, a.y2), Math.min(b.y1, b.y2));
-      if (beside) assert.ok(Math.abs(a.mid - b.mid) >= 18, `${focus.id}: ${a.key} and ${b.key} are ${Math.abs(a.mid - b.mid)} apart`);
+      if (beside) assert.ok(Math.abs(a.mid - b.mid) >= 18, `${id}: ${a.key} and ${b.key} are ${Math.abs(a.mid - b.mid)} apart`);
     }
   }
 });
 
 test('lines never cross or run on top of each other', () => {
-  for (const focus of focuses) {
-    const { edges } = lay(focus);
+  for (const { id, edges } of layouts) {
     const vertical = (e) => ({ x: e.mid, from: Math.min(e.y1, e.y2), to: Math.max(e.y1, e.y2) });
     for (const e of edges) {
       const flat = [[e.x1, e.mid, e.y1], [e.mid, e.x2, e.y2]].map(([a, b, y]) => ({ from: Math.min(a, b), to: Math.max(a, b), y }));
@@ -287,8 +318,8 @@ test('lines never cross or run on top of each other', () => {
         const v = vertical(other);
         const mine = vertical(e);
         const bent = v.from < v.to && mine.from < mine.to;
-        assert.ok(v.x !== mine.x || (bent ? v.to + 10 <= mine.from || mine.to + 10 <= v.from : v.to <= mine.from || mine.to <= v.from), `${focus.id}: ${e.key} runs along ${other.key}`);
-        for (const h of flat) assert.ok(!(h.from < v.x && v.x < h.to && v.from < h.y && h.y < v.to), `${focus.id}: ${e.key} crosses ${other.key}`);
+        assert.ok(v.x !== mine.x || (bent ? v.to + 10 <= mine.from || mine.to + 10 <= v.from : v.to <= mine.from || mine.to <= v.from), `${id}: ${e.key} runs along ${other.key}`);
+        for (const h of flat) assert.ok(!(h.from < v.x && v.x < h.to && v.from < h.y && h.y < v.to), `${id}: ${e.key} crosses ${other.key}`);
       }
     }
   }

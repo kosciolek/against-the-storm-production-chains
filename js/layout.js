@@ -28,8 +28,8 @@ export function buildTree(model, focus, { toggled = new Map(), makers = new Map(
         const auto = root || (!model.isRaw(row.good) && !opened.has(row.good));
         const open = stacks.length > 0 && (toggled.get(key) ?? auto);
         row[side] = open ? stacks : null;
-        if (!open) continue;
         if (auto) opened.add(row.good);
+        if (!open && !auto) continue; // what was closed by hand counts as open, so that it does not open somewhere else instead
         for (const stack of stacks) for (const box of stack.boxes) for (const child of box.rows) if (child.good) next.push({ row: child, key: child.key });
       }
       level = next;
@@ -58,13 +58,13 @@ function originsOf(model, row, key, focus, makers) {
   if (maker) {
     const boxes = recipe.slots.map((slot, i) => ({
       join: i ? '+' : null,
-      rows: slot.map((good) => ({ key: `${key}/${i}:${good}`, good, amount: maker.amounts[i][good], options: slot.length })),
+      rows: slot.map((good) => ({ key: `${key}/${i}:${good}`, good, amount: maker.amounts[i][good] })),
     }));
     stacks.push({ type: 'ingredients', key, good: row.good, verb: own ? undefined : 'Craft', maker, makers: own ? [] : recipe.makers, boxes });
   }
   const sources = own ? [] : model.sources(row.good);
   if (sources.length) {
-    const rows = sources.map(({ building, recipe: r }) => ({ key: `${key}/${building.id}`, building: building.id, stars: r.stars, only: r.only }));
+    const rows = sources.map(({ building, recipe: r }) => ({ key: `${key}/${building.id}`, building: building.id, stars: r.stars, note: r.note }));
     stacks.push({ type: 'sources', key: `${key}|sources`, good: row.good, verb: 'Gather', makers: [], boxes: [{ join: maker ? 'OR' : null, rows }] });
   }
   const places = own ? [] : model.foundIn(row.good).filter((d) => !d.main);

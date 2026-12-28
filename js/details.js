@@ -34,7 +34,7 @@ export function createDetails({ model, body }) {
   function yieldCard(recipe, title, showGood) {
     const bits = recipe.plant != null
       ? [`per field`, `${recipe.plant} s to plant`, `${recipe.harvest} s to harvest`]
-      : [`every ${recipe.time} s`, recipe.most && 'larger ponds give more', recipe.only && `only ${esc(recipe.only)}`, ...(recipe.extra ?? []).map((x) => `${percent(x.chance)} chance of ${name(x.good)}`)];
+      : [`every ${recipe.time} s`, recipe.most && `${recipe.most} from ${esc(recipe.mostFrom)}`, recipe.note && esc(recipe.note), ...(recipe.extra ?? []).map((x) => `${percent(x.chance)} chance of ${name(x.good)}`)];
     return `<article class="frame leather"><header>${title}${stars(recipe.stars)}</header><div class="yield">${showGood ? `<a href="${link('good', recipe.good)}" data-tip="good:${recipe.good}">${icon('good', recipe.good, range(recipe.amount, recipe.most))}</a>` : icon('good', recipe.good, range(recipe.amount, recipe.most))}<span>${bits.filter(Boolean).join('<br>')}</span></div></article>`;
   }
   const buildingTitle = (b) => `<a href="${link('building', b.id)}" data-tip="building:${b.id}">${esc(b.name)}</a>`;

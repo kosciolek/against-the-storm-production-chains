@@ -574,21 +574,21 @@
      "amount": 4,
      "time": 20,
      "stars": 2,
-     "only": "in Drizzle"
+     "note": "only in Drizzle"
     },
     {
      "good": "clearance-water",
      "amount": 4,
      "time": 20,
      "stars": 2,
-     "only": "in Clearance"
+     "note": "only in Clearance"
     },
     {
      "good": "storm-water",
      "amount": 4,
      "time": 20,
      "stars": 2,
-     "only": "in Storm"
+     "note": "only in Storm"
     }
    ]
   },
@@ -3580,21 +3580,24 @@
      "amount": 1,
      "time": 15,
      "stars": 2,
-     "most": 2
+     "most": 2,
+     "mostFrom": "Thunderfish Pond (Large)"
     },
     {
      "good": "scales",
      "amount": 1,
      "time": 8,
      "stars": 2,
-     "most": 2
+     "most": 2,
+     "mostFrom": "Copperfin Trout Pond (Large)"
     },
     {
      "good": "algae",
      "amount": 1,
      "time": 8,
      "stars": 2,
-     "most": 2
+     "most": 2,
+     "mostFrom": "Algae Pond (Large)"
     }
    ]
   },
@@ -4737,19 +4740,19 @@
      "good": "clearance-water",
      "amount": 2,
      "time": 10,
-     "only": "from its geyser"
+     "note": "only from its geyser"
     },
     {
      "good": "drizzle-water",
      "amount": 2,
      "time": 10,
-     "only": "from its geyser"
+     "note": "only from its geyser"
     },
     {
      "good": "storm-water",
      "amount": 2,
      "time": 10,
-     "only": "from its geyser"
+     "note": "only from its geyser"
     }
    ]
   },
@@ -5186,7 +5189,9 @@
      "good": "leather",
      "amount": 1,
      "time": 8,
-     "stars": 2
+     "stars": 2,
+     "most": 2,
+     "mostFrom": "Water Strider Molt (Large)"
     }
    ]
   },
@@ -6464,21 +6469,21 @@
      "amount": 2,
      "time": 20,
      "stars": 1,
-     "only": "in Drizzle"
+     "note": "only in Drizzle"
     },
     {
      "good": "clearance-water",
      "amount": 2,
      "time": 20,
      "stars": 1,
-     "only": "in Clearance"
+     "note": "only in Clearance"
     },
     {
      "good": "storm-water",
      "amount": 2,
      "time": 20,
      "stars": 1,
-     "only": "in Storm"
+     "note": "only in Storm"
     }
    ]
   },
@@ -7648,7 +7653,9 @@
      "good": "sea-marrow",
      "amount": 1,
      "time": 8,
-     "stars": 2
+     "stars": 2,
+     "most": 2,
+     "mostFrom": "Sea Marrow Node (Large)"
     }
    ]
   },
@@ -8508,14 +8515,16 @@
      "good": "wood",
      "amount": 1,
      "time": 7,
-     "stars": 1
+     "stars": 1,
+     "most": 2,
+     "mostFrom": "Lush Tree"
     },
     {
      "good": "stone",
      "amount": 1,
      "time": 7,
      "stars": 1,
-     "only": "from Basalt Trees"
+     "note": "from Basalt Trees"
     }
    ]
   },
@@ -9526,16 +9535,11 @@
    "name": "Lush Tree",
    "kind": "tree",
    "good": "wood",
-   "amount": 1,
+   "amount": 2,
    "by": [
     "woodcutters-camp"
    ],
    "extra": [
-    {
-     "good": "wood",
-     "amount": 1,
-     "chance": 1
-    },
     {
      "good": "resin",
      "amount": 1,
@@ -9862,16 +9866,11 @@
    "name": "Sea Marrow Node (Large)",
    "kind": "deposit",
    "good": "sea-marrow",
-   "amount": 1,
+   "amount": 2,
    "by": [
     "stonecutters-camp"
    ],
    "extra": [
-    {
-     "good": "sea-marrow",
-     "amount": 1,
-     "chance": 1
-    },
     {
      "good": "stone",
      "amount": 1,
@@ -10183,16 +10182,11 @@
    "name": "Water Strider Molt (Large)",
    "kind": "deposit",
    "good": "leather",
-   "amount": 1,
+   "amount": 2,
    "by": [
     "harvesters-camp"
    ],
    "extra": [
-    {
-     "good": "leather",
-     "amount": 1,
-     "chance": 1
-    },
     {
      "good": "meat",
      "amount": 1,

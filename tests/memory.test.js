@@ -22,14 +22,40 @@ test('what was opened or closed is remembered for each page on its own', () => {
 });
 
 test('a changed copy does not change what is remembered until it is saved', () => {
-  const memory = createMemory(() => fake());
+  const storage = fake();
+  const memory = createMemory(() => storage);
   memory.load(pie).set('up:pie', false);
   assert.equal(memory.load(pie).size, 0);
+  const mine = new Map([['up:pie', true]]);
+  memory.save(pie, mine);
+  mine.set('up:pie', false);
+  memory.load(pie).set('up:pie/1:meat', true);
+  assert.deepEqual([...memory.load(pie)], [['up:pie', true]]);
+});
+
+test('two open tabs keep each other\'s pages', () => {
+  const storage = fake();
+  const [one, two] = [createMemory(() => storage), createMemory(() => storage)];
+  const tea = { kind: 'good', id: 'tea' };
+  one.save(pie, new Map([['up:pie', false]]));
+  two.save(tea, new Map([['up:tea', false]]));
+  for (const memory of [one, two, createMemory(() => storage)]) assert.deepEqual([memory.load(pie).size, memory.load(tea).size], [1, 1]);
+});
+
+test('what could not be stored is kept, and stored once there is room', () => {
+  const storage = fake();
+  let full = true;
+  const memory = createMemory(() => ({ ...storage, setItem: (k, v) => { if (full) throw new Error('full'); storage.setItem(k, v); } }));
+  memory.save(pie, new Map([['up:pie', false]]));
+  full = false;
+  memory.save({ kind: 'good', id: 'tea' }, new Map([['up:tea', false]]));
+  assert.equal(createMemory(() => storage).load(pie).get('up:pie'), false);
 });
 
 test('broken or blocked storage never breaks the page', () => {
   for (const bad of ['{', 'null', '7', '[]', '{"good/pie":5}', '{"good/pie":{"up:pie":"no"}}']) {
-    const memory = createMemory(() => fake({ 'production-chains/expanded': bad }));
+    const storage = fake({ 'production-chains/expanded': bad });
+    const memory = createMemory(() => storage);
     assert.equal(memory.load(pie).size, 0, bad);
     memory.save(pie, new Map([['up:pie', false]]));
     assert.equal(memory.load(pie).get('up:pie'), false, bad);

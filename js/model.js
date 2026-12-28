@@ -49,7 +49,7 @@ export function buildModel(data) {
       const drops = d.extra.filter((x) => x.good === id);
       if (!main && !drops.length) continue;
       let [, name, size = null] = d.name.match(/^(.*?)(?: \((Small|Large)\))?$/);
-      if (d.only) [name, size] = [`${name} (${d.only})`, null]; // there only with this map modifier
+      if (d.only) name += ` (${d.only})`; // there only with this map modifier
       const chance = main ? 1 : Math.round((1 - drops.reduce((none, x) => none * (1 - x.chance), 1)) * 1000) / 1000;
       const key = fold(name).replace(/[^a-z0-9]+/g, '-');
       const place = places.get(key) ?? { id: key, name, good: d.good, main, least: 1, most: 0, versions: [] };
@@ -60,7 +60,7 @@ export function buildModel(data) {
     }
     for (const place of places.values()) {
       const sizes = new Set(place.versions.map((v) => v.size));
-      if (sizes.size === 1 && !sizes.has(null)) place.name += ` (${[...sizes][0]})`;
+      if (sizes.size === 1 && !sizes.has(null) && !place.name.endsWith(')')) place.name += ` (${[...sizes][0]})`;
       place.versions.sort((a, b) => (b.size ?? '').localeCompare(a.size ?? '')); // small, then large
     }
     return [...places.values()].sort((a, b) => b.main - a.main || b.most - a.most || b.least - a.least || a.name.localeCompare(b.name));

@@ -45,26 +45,18 @@ DLC = {1: "Keepers of the Stone", 2: "Nightwatchers"}
 
 # name on disk -> sprite path id is looked up by sprite name, so patches that shuffle ids do not matter
 UI = {
-    "panel-side": "Popup_RightPanel_BG", "tex-green": "BG_Green_03", "tex-black": "BG_Black_01",
-    "tab": "Popup_TabPanel", "section": "Popup_SeperationBGPattern", "recipe": "Popup_ProductionPanelBG",
-    "leather": "Skin BG Small 3", "slot": "FRAME_Tex_Square_Big_1", "slot-empty": "FRAME_Tex_Square_Small_BG_1",
-    "swap": "FRAME_Swap", "circle": "FRAME_Circle_Thick BG", "highlight": "Popup_Highlight",
-    "highlight-circle": "Popup_Highlight_Circle", "btn": "Button_Default", "btn-hover": "Button Default MouseOver",
-    "btn-down": "Button Default Pressed", "btn-gray": "Button_Gray", "btn-green": "Button_Green",
-    "arrow-left": "HUD_Button_Arrow_Left", "arrow-right": "HUD_Button_Arrow_Right",
-    "arrow-up": "HUD_Button_Arrow_UP", "arrow-down": "HUD_Button_Arrow_Down", "close": "Popup_Icon_CloseButton",
-    "input": "HUD_InputField", "tooltip": "Popup_Tooltips BG", "window": "Popup_BG_Big8",
-    "frame-wood": "Popup_Frame_Wood3", "box": "Popup_Seperation0", "box-dark": "Popup_Seperation0_95Alpha",
-    "name-plate": "HUD_BG for text", "marker-blue": "Popup_Marker_Blue", "marker-green": "Popup_Marker_Green",
-    "marker-magenta": "Popup_Marker_Magneta", "marker-white": "Popup_Marker_White", "scroll-thumb": "Popup_Scrollbar_Vertical",
-    "scroll-track": "Popup_ScrollbarBG_Vertical", "star-0": "Grade_0_TEXT", "star-1": "Grade_1_TEXT",
-    "star-2": "Grade_2_TEXT", "star-3": "Grade_3", "info": "Hud_Info", "magnifier": "Popup_Magnifer Icon 2x",
-    "tab-goods": "HUD_Tab_storage_icon", "tab-recipes": "Icons_Recipes", "tab-species": "HUD_Icon_Villigers",
-    "circle-button": "HUD_Checkmark_BG 1",
+    "panel-side": "Popup_RightPanel_BG", "tex-green": "BG_Green_03", "tab": "Popup_TabPanel",
+    "section": "Popup_SeperationBGPattern", "recipe": "Popup_ProductionPanelBG", "leather": "Skin BG Small 3",
+    "slot-empty": "FRAME_Tex_Square_Small_BG_1", "swap": "FRAME_Swap", "btn": "Button_Default",
+    "btn-hover": "Button Default MouseOver", "btn-down": "Button Default Pressed", "arrow-left": "HUD_Button_Arrow_Left",
+    "arrow-right": "HUD_Button_Arrow_Right", "close": "Popup_Icon_CloseButton", "input": "HUD_InputField",
+    "tooltip": "Popup_Tooltips BG", "window": "Popup_BG_Big8", "frame-wood": "Popup_Frame_Wood3", "box": "Popup_Seperation0",
+    "scroll-thumb": "Popup_Scrollbar_Vertical", "star-0": "Grade_0_TEXT", "star-1": "Grade_1_TEXT", "star-2": "Grade_2_TEXT",
+    "star-3": "Grade_3", "magnifier": "Popup_Magnifer Icon 2x", "circle-button": "HUD_Checkmark_BG 1",
 }
 
 
-TEXTURES = {"tex-green", "tex-black", "leather"}  # noisy and opaque: lossy is fine
+TEXTURES = {"tex-green", "leather"}  # noisy and opaque: lossy is fine
 ELSEWHERE = {"storm": ("sharedassets4.assets", "Sprite", "Intro_BG"), "cursor": ("globalgamemanagers.assets", "Texture2D", "Default Cursor")}
 
 
@@ -230,7 +222,7 @@ def main(folder):
                     recipes.append({"need": r["servedNeed"]["m_PathID"], "good": good, "consumed": bool(r["isGoodConsumed"]), "stars": stars(r)})
                 elif c == "RainCatcherRecipeModel":
                     recipes.append({"good": good_id[g.get(r["water"])["good"]["m_PathID"]], "amount": r["amount"], "time": num(r["productionTime"]),
-                                    "stars": stars(r), "only": f"in {SEASONS[len(recipes)]}"})  # one recipe per season
+                                    "stars": stars(r), "note": f"only in {SEASONS[len(recipes)]}"})  # one recipe per season
                 elif c == "FarmRecipeModel":
                     recipes.append({"good": ref(r["producedGood"]), "amount": r["producedGood"]["amount"], "stars": stars(r),
                                     "plant": num(r["plantingTime"]), "harvest": num(r["harvestTime"])})
@@ -241,7 +233,7 @@ def main(folder):
                     recipes.append({**entry_r, **({"extra": extra} if extra else {})})
             if cls == "ExtractorModel":
                 recipes = [{"good": good_id[w["good"]["m_PathID"]], "amount": b["producedAmount"],
-                            "time": num(b["productionTime"]), "only": "from its geyser"} for w in g.by["WaterModel"]]
+                            "time": num(b["productionTime"]), "note": "only from its geyser"} for w in g.by["WaterModel"]]
             entry["recipes"] = recipes
             out["buildings"].append(entry)
             built[cls].append(entry)
@@ -298,23 +290,25 @@ def main(folder):
             if kind == "tree":  # some trees are not made of wood
                 for b in built[harvesters]:
                     if all(r["good"] != main_good for r in b["recipes"]):
-                        b["recipes"].append({**b["recipes"][0], "good": main_good, "amount": amount, "only": f"from {name}s"})
+                        b["recipes"].append({**b["recipes"][0], "good": main_good, "amount": amount, "note": f"from {name}s"})
             grade = g.get(d["minGradeToCollect"]) if "minGradeToCollect" in d else None
             level = grade["level"] if grade else 0
             by = [b["id"] for b in built[harvesters] if kind == "tree" or any(r["good"] == main_good and r["stars"] >= level for r in b["recipes"])]
             extra = d["displayExtraProducts" if kind == "ore" else "extraProduction"]
-            entry = {"name": name, "kind": kind, "good": main_good, "amount": amount, "by": by,
+            sure = [x for x in extra if ref(x) == main_good and x["chance"] == 1]  # always there, so part of the yield
+            entry = {"name": name, "kind": kind, "good": main_good, "amount": amount + sum(x["amount"] for x in sure), "by": by,
                      **({"only": modifiers[d["_id"]]} if d["_id"] in modifiers else {}),
-                     "extra": [{"good": ref(x), "amount": x["amount"], "chance": num(x["chance"])} for x in extra if ref(x)]}
+                     "extra": [{"good": ref(x), "amount": x["amount"], "chance": num(x["chance"])} for x in extra if ref(x) and x not in sure]}
             charges = seen.setdefault(json.dumps(entry, sort_keys=True), (entry, set()))[1]
             charges.update([d["charges"]] if "charges" in d else [])
     out["deposits"] = [{**e, "charges": sorted(c)} for e, c in seen.values()]
-    for b in built["FishingHutModel"]:  # the pond decides how much a catch is
+    for b in [*built["FishingHutModel"], *built["GathererHutModel"], *built["CampModel"]]:  # the place decides how much a harvest is
         for r in b["recipes"]:
-            catches = [d["amount"] for d in out["deposits"] if d["good"] == r["good"] and b["id"] in d["by"]]
-            r["amount"] = min(catches)
-            if max(catches) > r["amount"]:
-                r["most"] = max(catches)
+            places = [d for d in out["deposits"] if d["good"] == r["good"] and b["id"] in d["by"]]
+            r["amount"] = min(d["amount"] for d in places)
+            best = [d for d in places if d["amount"] > r["amount"]]
+            if best:
+                r["most"], r["mostFrom"] = max(d["amount"] for d in best), " or ".join(d["name"] for d in best)
 
     # ---- goods: only those that take part in production ---------------------------
     used = {x["good"] for b in out["buildings"] for r in b["recipes"] for x in [r, *r.get("extra", []), *(i for s in r.get("slots", []) for i in s)]}
@@ -370,7 +364,8 @@ def main(folder):
     if os.path.exists(log):
         with open(log, encoding="utf8", errors="ignore") as f:
             found = re.search(r"^Version: (\S+)", f.read(200000), re.M)
-            out["version"] = found.group(1) if found else None
+            if found:
+                out["version"] = found.group(1)
     os.makedirs(os.path.join(ROOT, "data"), exist_ok=True)
     with open(os.path.join(ROOT, "data", "game.json"), "w", encoding="utf8", newline="\n") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)

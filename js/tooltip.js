@@ -21,7 +21,7 @@ export function createTooltip({ model, el, viewport }) {
     },
     building(id) {
       const b = model.buildings.get(id);
-      const items = b.recipes.map((r) => line('good', r.good, r.need ? `${esc(model.needs.get(r.need).name)}` : goodName(r.good), stars(r.stars)));
+      const items = b.recipes.map((r) => line('good', r.good, r.need ? `${esc(model.needs.get(r.need).name)}` : `${goodName(r.good)}${r.note ? ` (${esc(r.note)})` : ''}`, stars(r.stars)));
       return `<h3 class="caps">${esc(b.name)}</h3><div class="label">${KIND[b.kind]}</div><ul>${items.join('')}</ul>`;
     },
     species(id) {
@@ -34,7 +34,7 @@ export function createTooltip({ model, el, viewport }) {
         <ul>${drops.map((x) => line('good', x.good, `${x.amount > 1 ? `${x.amount} ` : ''}${goodName(x.good)}`, `<b>${percent(x.chance)}</b>`)).join('')}</ul>`);
       const amounts = place.versions.map((v) => v.amount);
       const most = Math.max(...amounts);
-      return `<h3 class="caps">${esc(place.name)}</h3><p>Each harvest gives ${most > 1 ? `${range(Math.min(...amounts), most)} ` : ''}${goodName(place.good)}, and by chance also:</p>${versions.join('')}`;
+      return `<h3 class="caps">${esc(place.name)}</h3><p>Each harvest gives ${most > 1 ? `${range(Math.min(...amounts), most)} ` : ''}${goodName(place.good)}${place.versions.some((v) => v.drops.length) ? ', plus' : ''}:</p>${versions.join('')}`;
     },
     maker(good, id) {
       const m = model.recipe(good).makers.find((x) => x.building.id === id);

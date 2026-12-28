@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { data, model, root } from './fixtures.js';
 
+const source = (good, building) => model.sources(good).find((s) => s.building.id === building)?.recipe;
 const ids = (list) => list.map((x) => x.good ?? x.id).sort();
 
 test('the favicon is a square PNG with transparency', () => {
@@ -25,10 +26,15 @@ test('ids are unique and every reference resolves', () => {
     assert.equal(new Set(data[kind].map((x) => x.id)).size, data[kind].length, kind);
   }
   for (const b of data.buildings) {
-    for (const r of b.recipes) {
-      assert.ok(model.goods.has(r.good), `${b.id}: ${r.good}`);
-      for (const slot of r.slots ?? []) for (const x of slot) assert.ok(model.goods.has(x.good), `${b.id}: ${x.good}`);
-    }
+    const goods = [...b.cost, ...b.recipes, ...b.recipes.flatMap((r) => [...(r.extra ?? []), ...(r.slots ?? []).flat()])].map((x) => x.good);
+    for (const id of b.engineWater ? [...goods, b.engineWater] : goods) assert.ok(model.goods.has(id), `${b.id}: ${id}`);
+    for (const r of b.recipes) assert.ok(!r.need || model.needs.has(r.need), `${b.id}: ${r.need}`);
+  }
+  for (const n of data.needs) assert.ok(model.goods.has(n.good), n.id);
+  for (const s of data.species) for (const n of s.needs) assert.ok(model.needs.has(n), `${s.id}: ${n}`);
+  for (const d of data.deposits) {
+    for (const x of [d, ...d.extra]) assert.ok(model.goods.has(x.good), `${d.name}: ${x.good}`);
+    for (const id of d.by) assert.ok(model.buildings.has(id), `${d.name}: ${id}`);
   }
 });
 
@@ -51,6 +57,8 @@ test('all makers of a good share one slot pattern', () => {
   for (const id of model.goods.keys()) {
     const recipe = model.recipe(id);
     for (const maker of recipe?.makers ?? []) {
+      const pattern = (slots) => slots.map((slot) => [...slot].sort().join()).sort();
+      assert.deepEqual(pattern(maker.recipe.slots.map((slot) => slot.map((x) => x.good))), pattern(recipe.slots), `${maker.building.id} ${id}`);
       recipe.slots.forEach((slot, i) => assert.deepEqual(Object.keys(maker.amounts[i]).sort(), [...slot].sort(), `${maker.building.id} ${id}`));
     }
   }
@@ -90,7 +98,6 @@ test('sentences in descriptions are separated by a space', () => {
   for (const good of data.goods) assert.doesNotMatch(good.text, /[.!?][A-Z]/, good.id);
 });
 
-const source = (good, building) => model.sources(good).find((s) => s.building.id === building)?.recipe;
 
 test('the pond decides how much a fishing hut catches', () => {
   const catches = (id) => Object.fromEntries(model.buildings.get(id).recipes.map((r) => [r.good, [r.amount, r.most ?? r.amount]]));
@@ -99,13 +106,23 @@ test('the pond decides how much a fishing hut catches', () => {
   for (const b of data.buildings) for (const r of b.recipes) assert.ok(r.most === undefined || (b.kind === 'camp' && r.most > r.amount), b.id);
 });
 
+test('what a place always gives twice counts as its yield, not as a chance', () => {
+  for (const d of data.deposits) assert.ok(!d.extra.some((x) => x.good === d.good && x.chance === 1), d.name);
+  assert.equal(data.deposits.find((d) => d.name === 'Lush Tree').amount, 2);
+  for (const [good, camp, from] of [['wood', 'woodcutters-camp', 'Lush Tree'], ['leather', 'harvesters-camp', 'Water Strider Molt (Large)'], ['sea-marrow', 'stonecutters-camp', 'Sea Marrow Node (Large)']]) {
+    const { amount, most, mostFrom } = source(good, camp);
+    assert.deepEqual([amount, most, mostFrom], [1, 2, from]);
+  }
+  assert.equal(source('fish', 'fishing-hut').mostFrom, 'Thunderfish Pond (Large)');
+});
+
 test('deposits count only if they are on a map you can settle on', () => {
   const names = (good) => model.foundIn(good).map((d) => d.name);
   assert.ok(!data.deposits.some((d) => d.name === 'Deep Pond'), 'only an effect creates it');
   for (const good of ['meat', 'eggs']) assert.ok(!names(good).some((n) => /Wormtongue/.test(n)), good);
   assert.ok(names('insects').includes('Wormtongue Nest'));
   const stone = model.foundIn('meat').find((d) => /Stone Node/.test(d.name));
-  assert.deepEqual([stone.name, stone.least, stone.most], ['Stone Node (Petrified Necropolis)', 0.3, 0.3], 'a modifier of the map adds it');
+  assert.deepEqual([stone.name, stone.least, stone.most, stone.versions.map((v) => v.size)], ['Stone Node (Petrified Necropolis)', 0.3, 0.3, ['Small']], 'a modifier of the map adds it');
   assert.deepEqual(model.foundIn('roots').filter((d) => /^Stone Node/.test(d.name)).map((d) => [d.name, d.least, d.most]), [['Stone Node', 0.2, 0.3]]);
 });
 
@@ -116,14 +133,14 @@ test('specializations that give comfort instead of more yield are marked', () =>
 
 test('woodcutters get stone from the trees that are made of it', () => {
   const [stone, wood] = [source('stone', 'woodcutters-camp'), source('wood', 'woodcutters-camp')];
-  assert.deepEqual([stone.amount, stone.time, stone.only, wood.only], [1, wood.time, 'from Basalt Trees', undefined]);
+  assert.deepEqual([stone.amount, stone.time, stone.note, wood.note], [1, wood.time, 'from Basalt Trees', undefined], 'not "only": Crimsonreach Trees have a chance of it');
 });
 
 test('waters say when a building collects them', () => {
   for (const [good, season] of [['drizzle-water', 'Drizzle'], ['clearance-water', 'Clearance'], ['storm-water', 'Storm']]) {
-    for (const id of ['rain-collector', 'advanced-rain-collector']) assert.equal(source(good, id).only, `in ${season}`, id);
+    for (const id of ['rain-collector', 'advanced-rain-collector']) assert.equal(source(good, id).note, `only in ${season}`, id);
     const pump = source(good, 'geyser-pump');
-    assert.deepEqual([pump.only, pump.stars], ['from its geyser', undefined], 'and a pump has no grade');
+    assert.deepEqual([pump.note, pump.stars], ['only from its geyser', undefined], 'and a pump has no grade');
     assert.equal(model.sources(good).at(-1).building.id, 'geyser-pump');
   }
 });
@@ -148,6 +165,7 @@ test('small and large versions of a place are one entry with a range of chances'
 
 test('search ranks a prefix match above a match inside the name', () => {
   assert.equal(model.search('pla')[0].id, 'planks');
+  assert.equal(model.search('rain')[0].id, 'rain-collector', 'not Training Gear, which is a good and comes first in the data');
   assert.deepEqual(ids(model.search('  ')), []);
   assert.ok(model.search('druid').some((x) => x.id === 'druids-hut'));
 });

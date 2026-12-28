@@ -149,7 +149,7 @@ async function start() {
   let resizing;
   addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => fit(), 120); });
 
-  $('#credit').innerHTML = `Unofficial fan project. Art and data © Eremite Games. Game version ${model.data.version}. <a href="${REPOSITORY}">Source</a>`;
+  $('#credit').innerHTML = `Unofficial fan project. Art and data © Eremite Games. ${model.data.version ? `Game version ${model.data.version}. ` : ''}<a href="${REPOSITORY}">Source</a>`;
   route();
 }
 
