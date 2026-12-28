@@ -68,6 +68,8 @@ export function createTooltip({ model, el, viewport }) {
   document.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') show(e.target.closest?.('[data-tip]')); });
   document.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) show(e.target.closest('[data-tip]')); });
   document.addEventListener('focusout', (e) => { if (target?.contains(e.target) && !target.matches(':hover')) hide(); });
+  // The places in the panel lead nowhere, so a tap opens their popup.
+  document.addEventListener('click', (e) => { const el = e.target.closest?.('button[data-tip^="place:"]'); if (el) show(el); });
   // Buttons act in place, so their popup stays; links lead elsewhere and the stage starts to move.
   document.addEventListener('pointerdown', (e) => { if (!e.target.closest?.('button[data-tip]')) hide(); }, { capture: true, passive: true });
   for (const type of ['wheel', 'scroll']) document.addEventListener(type, hide, { capture: true, passive: true });

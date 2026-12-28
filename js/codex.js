@@ -12,8 +12,10 @@ export function createCodex({ model, tabs, list, input }) {
   const entry = (kind, item, label) => `<a class="entry ${kind}" href="${link(kind, item.id)}" data-tip="${kind}:${item.id}" aria-current="${current?.kind === kind && current.id === item.id}">${icon(kind, item.id)}<span>${esc(item.name)}${label ?? ''}</span></a>`;
   const group = (title, kind, items) => (items.length ? `<h3 class="caps">${esc(title)}</h3><div class="pair">${items.map((x) => entry(kind, x)).join('')}</div>` : '');
 
+  tabs.innerHTML = Object.entries(TABS).map(([id, name]) => `<button type="button" class="tab" data-tab="${id}"><span class="label">${name}</span></button>`).join('');
+
   function render() {
-    tabs.innerHTML = Object.entries(TABS).map(([id, name]) => `<button type="button" class="tab" data-tab="${id}" aria-pressed="${id === tab}"><span class="label">${name}</span></button>`).join('');
+    for (const el of tabs.children) el.setAttribute('aria-pressed', el.dataset.tab === tab);
     const query = input.value.trim();
     const focused = list.contains(document.activeElement) && document.activeElement.getAttribute('href');
     list.innerHTML = query ? results(query) : { good: goods, building: buildings, species }[tab]();
@@ -55,20 +57,21 @@ export function createCodex({ model, tabs, list, input }) {
     render();
     list.scrollTop = 0;
   });
-  input.addEventListener('input', () => {
+  input.addEventListener('input', (e) => {
     render();
+    if (e.inputType?.startsWith('delete')) return; // still changing the query
     const found = input.value.trim() ? list.querySelectorAll('.entry') : [];
     if (found.length === 1 && found[0].getAttribute('aria-current') !== 'true') found[0].click(); // the only match opens by itself
   });
   input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') list.querySelector('.entry')?.click();
+    if (e.key === 'Enter' && input.value.trim()) list.querySelector('.entry')?.click();
     if (e.key === 'ArrowDown') { e.preventDefault(); go(list.querySelector('.entry')); }
     if (e.key === 'Escape') { input.value = ''; render(); input.blur(); e.stopPropagation(); }
   });
 
   list.addEventListener('keydown', (e) => {
     const from = e.target.closest('.entry');
-    if (!from || !/^Arrow/.test(e.key)) return;
+    if (!from || !/^Arrow/.test(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
     const next = neighbour(from, e.key);
     if (next) go(next);
@@ -77,7 +80,7 @@ export function createCodex({ model, tabs, list, input }) {
 
   return {
     show(focus) {
-      if (focus && focus.kind !== current?.kind) tab = focus.kind;
+      if (focus.kind !== current?.kind) tab = focus.kind;
       current = focus;
       render();
       list.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' });

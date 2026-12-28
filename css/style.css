@@ -69,7 +69,7 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .arrow.right { background-image: url(../assets/ui/arrow-right.webp); }
 
 /* ---- stage ---- */
-#stage { position: fixed; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+#stage { position: fixed; inset: 0; overflow: hidden; overflow: clip; touch-action: none; user-select: none; -webkit-user-select: none; }
 /* Big trees must not show through the gaps around the side panels. */
 @media (min-width: 861px) {
   #stage { clip-path: inset(0 0 0 calc(var(--codex) - 12px)); }
@@ -251,7 +251,9 @@ a.inline:hover, .chip:hover, .places a:hover { color: var(--gold); }
 #tooltip .version { margin-top: 7px; }
 #tooltip li b { margin-left: auto; padding-left: 14px; font: 500 13px/1 var(--label); }
 .found { list-style: none; margin: 0; padding: 0 18px; columns: 2; column-gap: 26px; font-size: 14.5px; }
-.found li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; break-inside: avoid; }
+.found li { break-inside: avoid; }
+.found button { display: flex; justify-content: space-between; gap: 8px; width: 100%; padding: 2px 0; font: inherit; color: inherit; text-align: left; }
+.found button:hover { color: var(--gold); }
 .found span { white-space: nowrap; color: var(--ink-dim); font-family: var(--label); }
 
 /* ---- floating bits ---- */
@@ -277,8 +279,8 @@ body:not(.focused) #zoom { display: none; }
 }
 @media (max-width: 1080px) {
   :root { --codex: 0px; }
-  #codex { width: 344px; max-width: 94vw; transform: translateX(-105%); transition: transform .25s; z-index: 8; }
-  .codex-open #codex { transform: none; }
+  #codex { width: 344px; max-width: 94vw; transform: translateX(-105%); visibility: hidden; transition: transform .25s, visibility 0s .25s; z-index: 8; }
+  .codex-open #codex { transform: none; visibility: visible; transition: transform .25s; }
   #open-codex { display: block; }
 }
 @media (max-width: 860px) {
@@ -287,6 +289,7 @@ body:not(.focused) #zoom { display: none; }
   #open-details { right: 14px; bottom: 28px; }
   .side-panel.right { padding: 28px 6px 12px 22px; }
   .recipe, .grid { zoom: .82; }
+  .toggle::after { content: ""; position: absolute; inset: -6px; }
   .has-details #zoom { bottom: calc(58vh + 6px); bottom: calc(58dvh + 6px); }
   .about { padding: 14px 44px 14px 18px; gap: 20px; }
   #zoom { left: 14px; bottom: 16px; }

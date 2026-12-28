@@ -42,6 +42,10 @@ export function createGraph({ model, nodes, edges, world }) {
       }
       else put(`${b.stack.key}|${b.stack.boxes.indexOf(b.box)}`, 'frame box', boxHtml(b.box, b.side), b, seen);
     }
+    const center = elements.get('center');
+    center.tabIndex = -1; // takes the focus when a page opens with the keyboard
+    center.setAttribute('role', 'group');
+    center.setAttribute('aria-label', center.querySelector('h2').textContent);
     for (const [key, el] of elements) if (!seen.has(key)) { el.remove(); elements.delete(key); }
     // The outlines go below all lines, as one shape, so that lines meet without seams.
     const paths = layout.edges.map(elbow);
@@ -50,12 +54,12 @@ export function createGraph({ model, nodes, edges, world }) {
     lines = [...edges.querySelectorAll('.edge')].map((line, i) => ({ line, back: backs[i] }));
   }
 
-  const toggle = (side, key, open) => {
+  const toggle = (side, key, open, good) => {
     const outward = side === 'up' ? 'left' : 'right';
-    const label = `${open ? 'Hide' : 'Show'} ${side === 'up' ? 'ingredients' : 'uses'}`;
+    const label = `${open ? 'Hide' : 'Show'} ${side === 'up' ? 'how to get' : 'uses of'} ${esc(model.goods.get(good).name)}`;
     return `<button type="button" class="arrow toggle ${side} ${open ? (outward === 'left' ? 'right' : 'left') : outward}" data-toggle="${esc(key)}" data-open="${open ? 1 : ''}" aria-expanded="${Boolean(open)}" aria-label="${label}" title="${label}"></button>`;
   };
-  const rootToggles = (row) => (row.upExpandable ? toggle('up', row.upKey, row.up) : '') + (row.downExpandable ? toggle('down', row.downKey, row.down) : '');
+  const rootToggles = (row) => (row.upExpandable ? toggle('up', row.upKey, row.up, row.good) : '') + (row.downExpandable ? toggle('down', row.downKey, row.down, row.good) : '');
 
   function cardHtml(row) {
     const good = model.goods.get(row.good);
@@ -106,7 +110,7 @@ export function createGraph({ model, nodes, edges, world }) {
     const subject = { good: model.goods, species: model.species }[kind].get(id);
     let sub = '';
     if (side === 'down' && row.good) sub = row.options === 1 ? '<span class="required">Always needed</span>' : `1 of ${row.options} options`;
-    return `<div class="row" data-key="${esc(row.key)}"${row.good ? ` data-good="${id}"${color(id)}` : ''}>${row.expandable ? toggle(side, row.key, row[side]) : ''}<a href="${link(kind, id)}" data-tip="${kind}:${id}">${icon(kind, id, row.amount)}<span><span class="name">${esc(subject.name)}</span>${sub && `<span class="label">${sub}</span>`}</span></a></div>`;
+    return `<div class="row" data-key="${esc(row.key)}"${row.good ? ` data-good="${id}"${color(id)}` : ''}>${row.expandable ? toggle(side, row.key, row[side], id) : ''}<a href="${link(kind, id)}" data-tip="${kind}:${id}">${icon(kind, id, row.amount)}<span><span class="name">${esc(subject.name)}</span>${sub && `<span class="label">${sub}</span>`}</span></a></div>`;
   }
 
   /** Lights the route from a hovered row back to the centre, each line in the color of the good that travels to that row. */

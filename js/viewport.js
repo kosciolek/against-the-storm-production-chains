@@ -60,6 +60,12 @@ export function createViewport(stage, world, insets) {
     /** Whether the stage is held. */
     get dragging() { return pointers.size > 0; },
     get touched() { return touched; },
+    /** Where an element is in the tree, even while the view still glides. */
+    spot(el) {
+      const [r, origin] = [el.getBoundingClientRect(), world.getBoundingClientRect()];
+      const { a: k } = new DOMMatrix(getComputedStyle(world).transform);
+      return { x: (r.x - origin.x) / k, y: (r.y - origin.y) / k, w: r.width / k, h: r.height / k };
+    },
     /** Whether any of `box` is in view. */
     sees(box) { const a = area(); return view.x + (box.x + box.w) * view.k > a.x && view.x + box.x * view.k < a.x + a.w && view.y + (box.y + box.h) * view.k > a.y && view.y + box.y * view.k < a.y + a.h; },
     /** The zoom at which `box` just fits. */

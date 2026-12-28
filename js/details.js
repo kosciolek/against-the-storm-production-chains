@@ -15,7 +15,7 @@ export function createDetails({ model, body }) {
 
   function slot(good, index, amounts) {
     const options = Object.keys(amounts);
-    if (options.length === 1) return `<a class="slot" href="${link('good', options[0])}" data-tip="good:${options[0]}">${icon('good', options[0], amounts[options[0]])}</a>`;
+    if (options.length === 1) return `<a class="slot" href="${link('good', options[0])}" data-tip="good:${options[0]}" aria-label="${amounts[options[0]]} ${name(options[0])}">${icon('good', options[0], amounts[options[0]])}</a>`;
     const shown = picks.get(`${good}/${index}`) ?? options[0];
     const all = options.map((x) => `${amounts[x]}.${x}`).join(',');
     return `<button type="button" class="slot swap" data-swap="${good}/${index}/${options.join(',')}" data-tip="slot:${all}" aria-label="Any one of ${options.map((x) => `${amounts[x]} ${name(x)}`).join(', ')}. Show the next one.">${icon('good', shown, amounts[shown])}</button>`;
@@ -26,7 +26,7 @@ export function createDetails({ model, body }) {
     const empty = '<span class="slot none"></span><i></i>'.repeat(3 - slots.length);
     return `<article class="frame recipe"><header>${title}<span class="time">${clock(maker.time)}</span>${stars(maker.stars)}</header>
       <div class="slots">${empty}${slots.join('<i>+</i>')}<i>=</i></div>
-      <a class="product" href="${link('good', good)}" data-tip="good:${good}">${icon('good', good, maker.amount)}</a>
+      <a class="product" href="${link('good', good)}" data-tip="good:${good}" aria-label="${maker.amount} ${name(good)}">${icon('good', good, maker.amount)}</a>
       <div class="rate"><b>${perMinute(maker.amount, maker.time)}</b><span class="label">per minute</span></div></article>`;
   }
 
@@ -35,7 +35,7 @@ export function createDetails({ model, body }) {
     const bits = recipe.plant != null
       ? [`per field`, `${recipe.plant} s to plant`, `${recipe.harvest} s to harvest`]
       : [`every ${recipe.time} s`, recipe.most && `${recipe.most} from ${esc(recipe.mostFrom)}`, recipe.note && esc(recipe.note), ...(recipe.extra ?? []).map((x) => `${percent(x.chance)} chance of ${name(x.good)}`)];
-    return `<article class="frame leather"><header>${title}${stars(recipe.stars)}</header><div class="yield">${showGood ? `<a href="${link('good', recipe.good)}" data-tip="good:${recipe.good}">${icon('good', recipe.good, range(recipe.amount, recipe.most))}</a>` : icon('good', recipe.good, range(recipe.amount, recipe.most))}<span>${bits.filter(Boolean).join('<br>')}</span></div></article>`;
+    return `<article class="frame leather"><header>${title}${stars(recipe.stars)}</header><div class="yield">${showGood ? `<a href="${link('good', recipe.good)}" data-tip="good:${recipe.good}" aria-label="${range(recipe.amount, recipe.most)} ${name(recipe.good)}">${icon('good', recipe.good, range(recipe.amount, recipe.most))}</a>` : icon('good', recipe.good, range(recipe.amount, recipe.most))}<span>${bits.filter(Boolean).join('<br>')}</span></div></article>`;
   }
   const buildingTitle = (b) => `<a href="${link('building', b.id)}" data-tip="building:${b.id}">${esc(b.name)}</a>`;
   const RATE_NOTE = 'Rates are for one worker, before carrying time and bonuses.';
@@ -50,7 +50,7 @@ export function createDetails({ model, body }) {
       + facts([item.burn && ['Fuel', `Burns for ${item.burn} s in a Hearth`]])
       + section('Made in', made, RATE_NOTE)
       + section('Gathered in', model.sources(id).length && `<div class="grid">${model.sources(id).map((s) => yieldCard(s.recipe, buildingTitle(s.building))).join('')}</div>`)
-      + section('Found in', found.length && `<ul class="found">${found.map((d) => `<li data-tip="place:${id}:${d.id}">${esc(d.name)}<span>${chances(d)}</span></li>`).join('')}</ul>`)
+      + section('Found in', found.length && `<ul class="found">${found.map((d) => `<li><button type="button" data-tip="place:${id}:${d.id}">${esc(d.name)}<span>${chances(d)}</span></button></li>`).join('')}</ul>`)
       + wanted.map((w) => section(w.need.service ? `Wanted for ${esc(w.need.name)}` : 'Wanted by',
         `<div class="chips">${w.species.map((s) => chip('species', s)).join('')}</div>${w.buildings.length ? `<p style="margin:14px 0 10px;text-align:center" class="label">Served in</p><div class="chips">${w.buildings.map((b) => chip('building', b)).join('')}</div>` : ''}`)).join('');
   }
@@ -64,7 +64,7 @@ export function createDetails({ model, body }) {
     const raw = b.recipes.filter((r) => !r.slots && !r.need).map((r) => yieldCard(r, `<a href="${link('good', r.good)}">${name(r.good)}</a>`, true)).join('');
     const services = b.recipes.filter((r) => r.need).map((r) => {
       const need = model.needs.get(r.need);
-      return `<article class="frame leather"><header><a href="${link('good', r.good)}">${esc(need.name)}</a>${stars(r.stars)}</header><div class="yield"><a href="${link('good', r.good)}" data-tip="good:${r.good}">${icon('good', r.good)}</a><span class="eq">=</span>${icon('need', need.id)}</div></article>`;
+      return `<article class="frame leather"><header><a href="${link('good', r.good)}">${esc(need.name)}</a>${stars(r.stars)}</header><div class="yield"><a href="${link('good', r.good)}" data-tip="good:${r.good}" aria-label="${name(r.good)}">${icon('good', r.good)}</a><span class="eq">=</span>${icon('need', need.id)}</div></article>`;
     }).join('');
     /** Species with a specialization for this building: some of them work better here, others only like it here. */
     const experts = (comfort, note) => {
@@ -88,7 +88,7 @@ export function createDetails({ model, body }) {
     const s = model.species.get(id);
     const needs = s.needs.map((n) => model.needs.get(n));
     const goods = (list) => `<div class="chips">${list.map((n) => chip('good', model.goods.get(n.good))).join('')}</div>`;
-    const services = needs.filter((n) => n.service).map((n) => `<article class="frame leather"><header><a href="${link('good', n.good)}">${esc(n.name)}</a></header><div class="yield"><a href="${link('good', n.good)}" data-tip="good:${n.good}">${icon('good', n.good)}</a><span class="places">${model.wantedBy(n.good).flatMap((w) => w.buildings).map((b) => `<a href="${link('building', b.id)}" data-tip="building:${b.id}">${esc(b.name)}</a>`).join(', ')}</span></div></article>`).join('');
+    const services = needs.filter((n) => n.service).map((n) => `<article class="frame leather"><header><a href="${link('good', n.good)}">${esc(n.name)}</a></header><div class="yield"><a href="${link('good', n.good)}" data-tip="good:${n.good}" aria-label="${name(n.good)}">${icon('good', n.good)}</a><span class="places">${model.wantedBy(n.good).flatMap((w) => w.buildings).map((b) => `<a href="${link('building', b.id)}" data-tip="building:${b.id}">${esc(b.name)}</a>`).join(', ')}</span></div></article>`).join('');
     return about('species', s, 'Species', [s.note, s.dlc && `Needs the ${s.dlc} expansion.`].filter(Boolean).join(' '))
       + facts([['Specializations', esc(s.specializations.map((t) => `${t} (${model.data.comfort.includes(t) ? 'comfortable' : 'proficient'})`).join(', '))]])
       + section('Food', goods(needs.filter((n) => !n.service && model.goods.get(n.good).category === 'food')))

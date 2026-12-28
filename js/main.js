@@ -10,6 +10,7 @@ import { createTooltip } from './tooltip.js';
 const REPOSITORY = 'https://github.com/kosciolek/against-the-storm-production-chains';
 const $ = (selector) => document.querySelector(selector);
 const narrow = matchMedia('(max-width: 860px)');
+const drawer = matchMedia('(max-width: 1080px)'); // the list slides in over the tree
 
 const MAIN_PAGE = '#/good/leather';
 
@@ -22,15 +23,17 @@ async function start() {
   const details = $('#details');
   const known = { good: model.goods, building: model.buildings, species: model.species };
   const state = { focus: null, toggled: new Map(), makers: new Map(), detailsOpen: !narrow.matches, layout: null };
+  let byKey = false; // whether a link was followed with the keyboard, so that the focus has to move to the new page
+  let tabbed = false; // whether the last thing pressed was Tab
 
   const memory = createMemory(() => localStorage);
 
   const viewport = createViewport(stage, world, () => {
     const pad = narrow.matches ? 14 : 44;
     const open = !details.hidden;
-    const codex = innerWidth > 1080 ? $('#codex').offsetWidth : 0;
+    const codex = drawer.matches ? 0 : $('#codex').offsetWidth;
     return {
-      top: (innerWidth > 1080 ? 0 : 52) + pad, left: codex + pad,
+      top: (drawer.matches ? 52 : 0) + pad, left: codex + pad,
       right: pad + (open && !narrow.matches ? details.offsetWidth : 0),
       bottom: pad + (open && narrow.matches ? details.offsetHeight : 0),
     };
@@ -46,7 +49,6 @@ async function start() {
   }
   /** Centres on what was opened, with its neighbours beside it if they fit. `whole` shows the entire tree instead. */
   function fit({ glide = true, whole = false } = {}) {
-    if (!state.focus) return;
     if (whole) { viewport.fit(state.layout.bounds, { glide }); return; }
     const { x, y, w, h } = state.layout.center;
     const zoom = narrow.matches ? { floor: 0.55, least: 0.55, column: 0.55 } : { floor: 0.75, least: 0.57, column: 0.66 };
@@ -66,13 +68,18 @@ async function start() {
   }
 
   function showDetails() {
-    details.hidden = !state.focus || !state.detailsOpen;
-    $('#open-details').hidden = !state.focus || state.detailsOpen;
+    details.hidden = !state.detailsOpen;
+    $('#open-details').hidden = state.detailsOpen;
     document.body.classList.toggle('has-details', !details.hidden);
   }
 
+  function showCodex(open) {
+    document.body.classList.toggle('codex-open', open);
+    $('#open-codex').setAttribute('aria-expanded', open);
+  }
+
   function route() {
-    const [, kind, id] = location.hash.split('/');
+    const [, kind, id] = /^#\/(good|building|species)\/([^/]+)$/.exec(location.hash) ?? [];
     if (!known[kind]?.has(id)) { // no address, or an unknown one
       history.replaceState(null, '', MAIN_PAGE);
       route();
@@ -89,6 +96,8 @@ async function start() {
     draw(true);
     graph.trace(null);
     fit({ glide: false });
+    if (byKey) $('.card, .center-list').focus({ preventScroll: true });
+    byKey = false;
     document.title = `ATStorm - ${known[kind].get(id).name}`;
   }
 
@@ -119,9 +128,9 @@ async function start() {
       if (!row) return;
       e.preventDefault(); // the browser would open a new window
       const toggles = [...row.querySelectorAll('.toggle')];
-      const { key } = row.dataset;
+      const { key, root } = row.dataset;
       if (toggles.length) flip(toggles);
-      if (key && !e.detail) $(`.row[data-key="${CSS.escape(key)}"] > a`)?.focus({ preventScroll: true }); // came from the keyboard
+      if (!e.detail) $(`.row[data-${key ? 'key' : 'root'}="${CSS.escape(key ?? root)}"] > a`)?.focus({ preventScroll: true }); // came from the keyboard
     }
     if (!e.detail) tooltip.hide(); // from the keyboard: the popup of the focused row would cover what moves there
     if (maker) {
@@ -132,26 +141,41 @@ async function start() {
   });
   stage.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && !viewport.dragging) graph.trace(e.target); });
   stage.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') graph.trace(null); });
-  stage.addEventListener('focusin', (e) => graph.trace(e.target));
+  stage.addEventListener('focusin', (e) => {
+    graph.trace(e.target);
+    if (!tabbed) return;
+    const spot = viewport.spot(e.target.closest('.row, .maker') ?? e.target);
+    viewport.follow(spot, spot, spot);
+  });
+  stage.addEventListener('focusout', (e) => { if (!stage.contains(e.relatedTarget)) graph.trace(null); });
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a');
+    if (a && !e.detail && !e.ctrlKey && !e.metaKey && !e.shiftKey && a.hash !== location.hash && (drawer.matches || !a.closest('#codex'))) byKey = true;
+  });
   $('#zoom').addEventListener('click', (e) => {
     const how = e.target.closest('[data-zoom]')?.dataset.zoom;
     if (how === 'fit') fit({ whole: true });
     else if (how) viewport.zoom(how === 'in' ? 1.3 : 1 / 1.3);
   });
-  const setDetails = (open) => { state.detailsOpen = open; showDetails(); if (!viewport.touched) fit(); };
+  const setDetails = (open) => { state.detailsOpen = open; showDetails(); if (!viewport.touched) fit(); $(open ? '#close-details' : '#open-details').focus({ preventScroll: true }); };
   $('#close-details').addEventListener('click', () => setDetails(false));
   $('#open-details').addEventListener('click', () => setDetails(true));
-  $('#open-codex').addEventListener('click', () => document.body.classList.toggle('codex-open'));
-  stage.addEventListener('pointerdown', () => document.body.classList.remove('codex-open'));
+  $('#open-codex').addEventListener('click', () => showCodex(!document.body.classList.contains('codex-open')));
+  stage.addEventListener('pointerdown', () => showCodex(false));
   $('#codex').addEventListener('click', (e) => {
     if (!e.target.closest('a')) return;
-    document.body.classList.remove('codex-open');
-    if (innerWidth <= 1080) $('#search input').blur(); // the list is a drawer: close the keyboard with it
+    showCodex(false);
+    if (drawer.matches) $('#search input').blur(); // the list is a drawer: close the keyboard with it
   });
+  document.addEventListener('pointerdown', () => { tabbed = false; }, { capture: true, passive: true });
   document.addEventListener('keydown', (e) => {
-    if (e.key === '/') { e.preventDefault(); document.body.classList.add('codex-open'); $('#search input').focus(); $('#search input').select(); }
-    if (e.target.matches('input')) return;
-    if (e.key === 'Escape') location.hash = MAIN_PAGE;
+    tabbed = e.key === 'Tab';
+    if (e.key === '/') { e.preventDefault(); showCodex(true); $('#search input').focus(); $('#search input').select(); }
+    if (e.target.matches('input') || e.key !== 'Escape') return;
+    if (drawer.matches && document.body.classList.contains('codex-open')) {
+      showCodex(false);
+      $('#open-codex').focus();
+    } else location.hash = MAIN_PAGE;
   });
   addEventListener('hashchange', route);
   let resizing;
