@@ -1,9 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { data, model, root } from './fixtures.js';
 
 const ids = (list) => list.map((x) => x.good ?? x.id).sort();
+
+test('the favicon is a square PNG with transparency', () => {
+  const html = readFileSync(new URL('index.html', root), 'utf8');
+  const [, href] = html.match(/<link rel="icon"[^>]* href="([^"]+)"/);
+  const png = readFileSync(new URL(href, root));
+  assert.equal(png.toString('latin1', 1, 4), 'PNG', href);
+  assert.equal(png.readUInt32BE(16), png.readUInt32BE(20), 'square');
+  assert.equal(png[25], 6, 'color type 6: RGB with alpha');
+});
 
 test('every good, building and species has its icon on disk', () => {
   for (const kind of ['goods', 'buildings', 'species']) {
