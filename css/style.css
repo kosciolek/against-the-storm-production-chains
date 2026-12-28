@@ -146,6 +146,7 @@ body:has(.tracing)::before { opacity: 1; } /* darkens the storm so that every li
 /* the map */
 .tile { display: flex; flex-direction: column; align-items: center; padding-top: 8px; text-align: center; transition: opacity .15s; }
 .tile .icon { --s: 50px; transition: box-shadow .15s; }
+.tile.both .icon::after { content: ''; position: absolute; top: -9px; right: -10px; width: 21px; height: 22px; background: url(../assets/ui/tab-recipes.webp) center / contain no-repeat; filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 2px #000) drop-shadow(0 1px 2px #000); }
 .tile .name { margin-top: 6px; padding: 0 3px; font-size: 13px; line-height: 1.05; text-shadow: 0 0 4px #000, 0 1px 3px #000, 0 0 8px #000; }
 .tile:hover .icon, .tile.self .icon { box-shadow: 0 0 0 1px #000, 0 0 0 4px var(--good), 0 0 20px 6px color-mix(in srgb, var(--good) 60%, transparent); }
 .tile.lit .icon { box-shadow: 0 0 0 1px #000, 0 0 0 4px var(--good); }

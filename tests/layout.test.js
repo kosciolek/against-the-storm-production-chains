@@ -91,7 +91,14 @@ test('the list of buildings above a box has room for a line each', () => {
   assert.ok(list.y + list.h <= box.y);
 });
 
-test('the map places every good once, in tier order, without overlap', () => {
+test('the map groups goods by their shortest route', () => {
+  const { nodes } = layoutMap(model);
+  const spans = [0, 1, 2].map((n) => nodes.filter((x) => model.steps(x.id).least === n).map((x) => x.x));
+  assert.deepEqual(spans.map((xs) => xs.length), [27, 25, 11]);
+  for (const n of [1, 2]) assert.ok(Math.min(...spans[n]) >= Math.max(...spans[n - 1]) + SIZE.tile.w + SIZE.tierGap, `a gap before ${n}`);
+});
+
+test('the map places every good once, ingredients on the left, without overlap', () => {
   const map = layoutMap(model);
   assert.equal(map.nodes.length, model.goods.size);
   assertNoOverlap(map.nodes, 'map');

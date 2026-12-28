@@ -23,7 +23,10 @@ export const KIND = { workshop: 'Production building', camp: 'Gathering camp', f
 export function originLabel(model, id) {
   const kinds = new Set(model.sources(id).map((s) => SOURCE[s.building.kind]));
   if (kinds.size) return [...kinds].join(' · ');
-  const makers = model.recipe(id)?.makers ?? [];
-  if (!makers.length) return 'Found in glades';
+  return model.recipe(id) ? makersLabel(model, id) : 'Found in glades';
+}
+export function makersLabel(model, id) {
+  const { makers } = model.recipe(id);
   return makers.length === 1 ? makers[0].building.name : `${makers.length} buildings`;
 }
+export const stepsLabel = ({ least, most }) => (least === most ? String(least) : `${least} to ${most}`);

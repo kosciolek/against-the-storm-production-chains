@@ -120,7 +120,7 @@ export function createGraph({ model, nodes, edges, world }) {
       const seen = new Set();
       for (const n of layout.nodes) {
         const good = model.goods.get(n.id);
-        put(n.id, 'tile-holder', `<a class="tile" href="${link('good', n.id)}" data-good="${n.id}" data-tip="good:${n.id}"${color(n.id)}>${icon('good', n.id)}<span class="name">${esc(good.name)}</span></a>`, n, seen);
+        put(n.id, 'tile-holder', `<a class="tile${model.isRaw(n.id) && model.recipe(n.id) ? ' both' : ''}" href="${link('good', n.id)}" data-good="${n.id}" data-tip="good:${n.id}"${color(n.id)}>${icon('good', n.id)}<span class="name">${esc(good.name)}</span></a>`, n, seen);
       }
       edges.innerHTML = layout.edges.map((e) => `<path class="link" data-from="${e.from}" data-to="${e.to}"${color(e.from)} d="${curve(layout.at.get(e.from), layout.at.get(e.to))}"/>`).join('');
     }

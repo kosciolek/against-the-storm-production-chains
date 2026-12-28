@@ -179,10 +179,23 @@ export function bounds(boxes) {
 
 // ---- the map of all goods ---------------------------------------------------------------------
 
+/** Goods grouped by their shortest route. Inside a group, a good stands right of the ingredients it shares the group with. */
+function mapColumns(model) {
+  const depths = new Map();
+  const depth = (id) => {
+    const inGroup = (x) => model.steps(x).least === model.steps(id).least;
+    if (!depths.has(id)) depths.set(id, model.isRaw(id) ? 0 : 1 + Math.max(-1, ...model.recipe(id).slots.flat().filter(inGroup).map(depth)));
+    return depths.get(id);
+  };
+  const groups = [];
+  for (const id of model.goods.keys()) ((groups[model.steps(id).least] ??= [])[depth(id)] ??= []).push(id);
+  return groups.flat();
+}
+
 export function layoutMap(model) {
   const edges = [...model.goods.keys()].flatMap((to) => (model.recipe(to)?.slots.flat() ?? []).map((from) => ({ from, to })));
-  const columns = [];
-  for (const good of model.goods.values()) (columns[model.tier(good.id)] ??= []).push(good.id);
+  const columns = mapColumns(model);
+  const columnOf = new Map(columns.flatMap((column) => column.map((id) => [id, column])));
 
   // Order each column by where its neighbours sit, sweeping back and forth to shorten the lines.
   const rank = new Map();
@@ -190,7 +203,7 @@ export function layoutMap(model) {
   columns.forEach(reindex);
   const neighbours = (id, forward) => edges.flatMap((e) => (forward ? (e.to === id ? [e.from] : []) : e.from === id ? [e.to] : []));
   const pull = (id, forward) => {
-    const list = neighbours(id, forward).filter((x) => model.tier(x) !== model.tier(id));
+    const list = neighbours(id, forward).filter((x) => columnOf.get(x) !== columnOf.get(id));
     return list.length ? list.reduce((s, x) => s + rank.get(x), 0) / list.length : rank.get(id);
   };
   for (let sweep = 0; sweep < 6; sweep += 1) {
@@ -205,11 +218,12 @@ export function layoutMap(model) {
   const nodes = [];
   const { w, h } = SIZE.tile;
   let x = 0;
-  columns.forEach((column, tier) => {
+  columns.forEach((column, c) => {
     const across = Math.ceil(column.length / SIZE.tileRows);
     const rows = Math.ceil(column.length / across);
-    column.forEach((id, i) => nodes.push({ id, tier, x: x + (i % across) * w, y: (Math.floor(i / across) - rows / 2) * h, w, h }));
-    x += across * w + SIZE.tierGap;
+    column.forEach((id, i) => nodes.push({ id, x: x + (i % across) * w, y: (Math.floor(i / across) - rows / 2) * h, w, h }));
+    const next = columns[c + 1];
+    x += across * w + (next && model.steps(next[0]).least > model.steps(column[0]).least ? SIZE.tierGap : 0);
   });
   return { nodes, edges, at: new Map(nodes.map((n) => [n.id, n])), bounds: bounds(nodes) };
 }

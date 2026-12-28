@@ -4,7 +4,7 @@ An interactive reference for the production chains of [Against the Storm](https:
 
 **Open it: https://againstthestorm.blueredyellow.win/**
 
-- **Map:** every good, in columns from raw to finished. Point at one to trace what goes into it and what is made from it. Every good has its own color, and a line has the color of the good it carries.
+- **Map:** every good, from raw to finished, in three groups: gathered, made in one step, and made in two. A good stands where its shortest route puts it; its popup gives the range when other ingredients take longer. A book marks goods you can both gather and make. Point at one to trace what goes into it and what is made from it. Every good has its own color, and a line has the color of the good it carries.
 - **Goods:** click a good to see its whole chain: ingredients on the left, uses on the right. Goods in one box are alternatives; you need one from every box joined by `+`. The list above a box names the buildings that make the good; click one to see its amounts. Arrows fold and unfold a branch.
 - **Buildings and species** open the same way.
 - **Shortcuts:** `/` searches, `Esc` or "View all" returns to the map, drag and scroll to move around. Every view has its own link.

@@ -45,7 +45,7 @@ export function meetings(model) {
   }
   const { nodes } = layoutMap(model);
   for (const a of nodes) for (const b of nodes) {
-    if (a.id < b.id && a.tier === b.tier && Math.abs(a.x - b.x) <= a.w && Math.abs(a.y - b.y) <= a.h) pairs.add(`${a.id}|${b.id}`);
+    if (a.id < b.id && Math.abs(a.x - b.x) <= a.w && Math.abs(a.y - b.y) <= a.h) pairs.add(`${a.id}|${b.id}`);
   }
   return pairs;
 }
@@ -63,7 +63,7 @@ function candidates() {
   return kept.map((k) => k.hex);
 }
 
-export function assign(model, seed = 17) { // of the 20 tried, 17 keeps the closest pairs furthest apart
+export function assign(model, seed = 20) { // of the 20 tried, 20 keeps the closest pairs furthest apart
   const random = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
   const goods = [...model.goods.values()];
   const met = meetings(model);

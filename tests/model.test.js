@@ -70,14 +70,31 @@ test('raw goods have sources, crafted goods do not', () => {
   assert.deepEqual(model.sources('planks'), []);
 });
 
-test('tier is the longest path from raw goods', () => {
-  assert.equal(model.tier('wood'), 0);
-  assert.equal(model.tier('meat'), 0, 'gathered, even though the Ranch also makes it');
-  assert.equal(model.tier('planks'), 1);
+test('steps run from the shortest route to the longest', () => {
+  const range = (id) => Object.values(model.steps(id));
+  assert.deepEqual(range('wood'), [0, 0]);
+  assert.deepEqual(range('meat'), [0, 0], 'gathered, even though the Ranch also makes it');
+  assert.deepEqual(range('planks'), [1, 1]);
+  assert.deepEqual(range('tools'), [1, 3], 'wood or planks, dew or copper bars');
+  assert.deepEqual(range('pack-of-luxury-goods'), [2, 6], 'incense is the short way');
   for (const id of model.goods.keys()) {
     if (model.isRaw(id)) continue;
-    for (const slot of model.recipe(id).slots) for (const x of slot) assert.ok(model.tier(x) < model.tier(id), `${x} -> ${id}`);
+    const { least, most } = model.steps(id);
+    for (const slot of model.recipe(id).slots) {
+      assert.ok(slot.some((x) => model.steps(x).least < least), `${id}: every slot has an option on the shortest route`);
+      for (const x of slot) assert.ok(model.steps(x).most < most, `${x} -> ${id}`);
+    }
   }
+});
+
+test('oil as one of several fuels does not add a step', () => {
+  for (const id of ['copper-bars', 'pottery', 'jerky', 'incense', 'purging-fire']) assert.equal(model.steps(id).least, 1, id);
+});
+
+test('goods that are both gathered and made know their crafted steps', () => {
+  const both = [...model.goods.keys()].filter((id) => model.isRaw(id) && model.recipe(id));
+  assert.deepEqual(both.sort(), ['clay', 'coal', 'crystalized-dew', 'eggs', 'herbs', 'leather', 'meat', 'mushrooms', 'reed', 'resin']);
+  for (const id of both) assert.deepEqual(Object.values(model.crafting(id)), [1, 1], id);
 });
 
 test('upstream and downstream follow the whole chain', () => {

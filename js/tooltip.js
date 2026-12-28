@@ -1,6 +1,6 @@
 // One tooltip for every element with data-tip="kind:id[:id]".
 
-import { CATEGORY, KIND, clock, esc, originLabel, src, stars } from './html.js';
+import { CATEGORY, KIND, clock, esc, makersLabel, originLabel, percent, src, stars, stepsLabel } from './html.js';
 
 export function createTooltip({ model, el, viewport }) {
   let target = null;
@@ -11,10 +11,17 @@ export function createTooltip({ model, el, viewport }) {
     good(id) {
       const good = model.goods.get(id);
       const recipe = model.recipe(id);
-      const raw = model.sources(id).length > 0;
-      const how = raw ? originLabel(model, id) : recipe ? `Made in ${originLabel(model, id)}` : 'Found in glades';
+      const raw = model.isRaw(id);
+      const how = [raw && originLabel(model, id)];
+      if (recipe) {
+        const { least, most } = model.crafting(id);
+        const steps = `${stepsLabel({ least, most })} ${most === 1 ? 'step' : 'steps'}${least < most ? ', depending on the ingredients' : ''}`;
+        how.push(...(raw ? [`Or made in ${makersLabel(model, id)}, ${steps}`] : [`Made in ${makersLabel(model, id)}`, steps]));
+      }
+      const found = raw ? [] : model.foundIn(id);
+      if (found.length) how.push(`Or found: ${found.map((d) => `${esc(d.name)} (${percent(d.chance)})`).join(', ')}`);
       const uses = model.uses(id).length;
-      return `<h3 class="caps">${esc(good.name)}</h3><div class="label">${CATEGORY[good.category]}</div><p>${esc(good.text)}</p><ul><li>${how}</li>${uses ? `<li>Used in ${uses} ${uses === 1 ? 'recipe' : 'recipes'}</li>` : ''}</ul>`;
+      return `<h3 class="caps">${esc(good.name)}</h3><div class="label">${CATEGORY[good.category]}</div><p>${esc(good.text)}</p><ul>${how.filter(Boolean).map((x) => `<li>${x}</li>`).join('')}${uses ? `<li>Used in ${uses} ${uses === 1 ? 'recipe' : 'recipes'}</li>` : ''}</ul>`;
     },
     building(id) {
       const b = model.buildings.get(id);
