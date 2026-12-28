@@ -1,0 +1,66 @@
+// One tooltip for every element with data-tip="kind:id[:id]".
+
+import { CATEGORY, KIND, clock, esc, originLabel, src, stars } from './html.js';
+
+export function createTooltip({ model, el, viewport }) {
+  let target = null;
+  const line = (kind, id, text, after = '') => `<li><img src="${src(kind, id)}" alt=""><span>${text}</span>${after}</li>`;
+  const goodName = (id) => esc(model.goods.get(id).name);
+
+  const content = {
+    good(id) {
+      const good = model.goods.get(id);
+      const recipe = model.recipe(id);
+      const raw = model.sources(id).length > 0;
+      const how = raw ? originLabel(model, id) : recipe ? `Made in ${originLabel(model, id)}` : 'Found in glades';
+      const uses = model.uses(id).length;
+      return `<h3 class="caps">${esc(good.name)}</h3><div class="label">${CATEGORY[good.category]}</div><p>${esc(good.text)}</p><ul><li>${how}</li>${uses ? `<li>Used in ${uses} ${uses === 1 ? 'recipe' : 'recipes'}</li>` : ''}</ul>`;
+    },
+    building(id) {
+      const b = model.buildings.get(id);
+      const items = b.recipes.map((r) => line('good', r.good, r.need ? `${esc(model.needs.get(r.need).name)}` : goodName(r.good), stars(r.stars)));
+      return `<h3 class="caps">${esc(b.name)}</h3><div class="label">${KIND[b.kind]}</div><ul>${items.join('')}</ul>`;
+    },
+    species(id) {
+      const s = model.species.get(id);
+      return `<h3 class="caps">${esc(s.name)}</h3><div class="label">Wants</div><ul>${s.needs.map((n) => model.needs.get(n)).map((n) => line('good', n.good, n.service ? `${esc(n.name)} (${goodName(n.good)})` : esc(n.name))).join('')}</ul>`;
+    },
+    maker(good, id) {
+      const m = model.recipe(good).makers.find((x) => x.building.id === id);
+      return `<h3 class="caps">${esc(m.building.name)}</h3><div class="label">${m.amount} ${goodName(good)} in ${clock(m.time)}</div><ul><li>${stars(m.stars)}</li><li>Click to show its amounts</li></ul>`;
+    },
+    slot(all) {
+      return `<h3 class="caps">Any one of</h3><ul>${all.split(',').map((x) => x.split('.')).map(([n, id]) => line('good', id, `${n} ${goodName(id)}`)).join('')}</ul>`;
+    },
+  };
+
+  const place = (rect) => {
+    const { offsetWidth: w, offsetHeight: h } = el;
+    if (target.matches('.tile')) { // on the map, stay clear of the lines being traced
+      el.style.left = `${innerWidth - w - 40}px`;
+      el.style.top = `${innerHeight - h - 30}px`;
+      return;
+    }
+    const room = { right: innerWidth - rect.right, left: rect.left };
+    const x = room.right > w + 24 ? rect.right + 16 : room.left > w + 24 ? rect.left - w - 16 : Math.max(10, (innerWidth - w) / 2);
+    const beside = room.right > w + 24 || room.left > w + 24;
+    const y = beside ? rect.top + rect.height / 2 - h / 2 : rect.top - h - 14 > 8 ? rect.top - h - 14 : rect.bottom + 14;
+    el.style.left = `${x}px`;
+    el.style.top = `${Math.min(innerHeight - h - 12, Math.max(12, y))}px`;
+  };
+  const hide = () => { target = null; el.hidden = true; };
+  const show = (next) => {
+    if (next === target) return;
+    if (!next || viewport.dragging) return hide();
+    target = next;
+    const [kind, ...args] = next.dataset.tip.split(':');
+    el.innerHTML = content[kind](...args);
+    el.hidden = false;
+    place(next.getBoundingClientRect());
+  };
+  document.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') show(e.target.closest?.('[data-tip]')); });
+  document.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) show(e.target.closest('[data-tip]')); });
+  document.addEventListener('focusout', hide);
+  for (const type of ['pointerdown', 'wheel', 'scroll']) document.addEventListener(type, hide, { capture: true, passive: true });
+  return { hide };
+}

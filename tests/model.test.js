@@ -1,0 +1,106 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { data, model, root } from './fixtures.js';
+
+const ids = (list) => list.map((x) => x.good ?? x.id).sort();
+
+test('every good, building and species has its icon on disk', () => {
+  for (const kind of ['goods', 'buildings', 'species']) {
+    for (const { id } of data[kind]) assert.ok(existsSync(new URL(`assets/${kind}/${id}.webp`, root)), `${kind}/${id}`);
+  }
+});
+
+test('ids are unique and every reference resolves', () => {
+  for (const kind of ['goods', 'buildings', 'species', 'needs']) {
+    assert.equal(new Set(data[kind].map((x) => x.id)).size, data[kind].length, kind);
+  }
+  for (const b of data.buildings) {
+    for (const r of b.recipes) {
+      assert.ok(model.goods.has(r.good), `${b.id}: ${r.good}`);
+      for (const slot of r.slots ?? []) for (const x of slot) assert.ok(model.goods.has(x.good), `${b.id}: ${x.good}`);
+    }
+  }
+});
+
+test('a recipe lists its slots, with alternatives inside a slot', () => {
+  const pie = model.recipe('pie');
+  assert.deepEqual(pie.slots[0], ['flour']);
+  assert.deepEqual([...pie.slots[1]].sort(), ['berries', 'fish', 'herbs', 'insects', 'meat']);
+  assert.equal(model.recipe('wood'), null);
+});
+
+test('makers are ordered best first and carry their own amounts', () => {
+  const makers = model.recipe('planks').makers;
+  assert.deepEqual(makers.map((m) => m.stars), [3, 2, 2, 2, 0]);
+  assert.equal(makers[0].building.id, 'lumber-mill');
+  assert.equal(makers[0].amounts[0].wood, 3);
+  assert.equal(makers.at(-1).amounts[0].wood, 8);
+});
+
+test('all makers of a good share one slot pattern', () => {
+  for (const id of model.goods.keys()) {
+    const recipe = model.recipe(id);
+    for (const maker of recipe?.makers ?? []) {
+      recipe.slots.forEach((slot, i) => assert.deepEqual(Object.keys(maker.amounts[i]).sort(), [...slot].sort(), `${maker.building.id} ${id}`));
+    }
+  }
+});
+
+test('uses say whether the good is required or one of several options', () => {
+  const flour = model.uses('flour').find((u) => u.good === 'pie');
+  assert.equal(flour.options, 1);
+  const berries = model.uses('berries').find((u) => u.good === 'pie');
+  assert.equal(berries.options, 5);
+  assert.deepEqual(model.uses('pack-of-luxury-goods'), []);
+});
+
+test('raw goods have sources, crafted goods do not', () => {
+  assert.deepEqual(model.sources('wood').map((s) => s.building.id), ['woodcutters-camp']);
+  assert.ok(model.sources('coal').some((s) => s.building.id === 'mine'));
+  assert.deepEqual(model.sources('planks'), []);
+});
+
+test('tier is the longest path from raw goods', () => {
+  assert.equal(model.tier('wood'), 0);
+  assert.equal(model.tier('meat'), 0, 'gathered, even though the Ranch also makes it');
+  assert.equal(model.tier('planks'), 1);
+  for (const id of model.goods.keys()) {
+    if (model.isRaw(id)) continue;
+    for (const slot of model.recipe(id).slots) for (const x of slot) assert.ok(model.tier(x) < model.tier(id), `${x} -> ${id}`);
+  }
+});
+
+test('upstream and downstream follow the whole chain', () => {
+  assert.deepEqual([...model.upstream('planks')], ['wood']);
+  assert.ok(model.upstream('pie').has('grain'), 'through flour');
+  assert.ok(model.downstream('grain').has('pie'));
+  assert.ok(!model.downstream('grain').has('grain'));
+});
+
+test('species want goods directly and through services', () => {
+  assert.deepEqual(model.wantedBy('pie').flatMap((w) => w.species.map((s) => s.id)).sort(), ['frog', 'human', 'lizard']);
+  const ale = model.wantedBy('ale');
+  assert.equal(ale[0].need.name, 'Leisure');
+  assert.ok(ale[0].buildings.some((b) => b.id === 'tavern'));
+});
+
+test('no text keeps an unfilled game placeholder', () => {
+  for (const good of data.goods) assert.doesNotMatch(good.text, /[{}<>]/, good.id);
+});
+
+test('sentences in descriptions are separated by a space', () => {
+  for (const good of data.goods) assert.doesNotMatch(good.text, /[.!?][A-Z]/, good.id);
+});
+
+test('found in lists deposits that give a good as the main or a bonus yield', () => {
+  const eggs = model.foundIn('eggs');
+  assert.ok(eggs.some((d) => d.name.startsWith('Snake Nest') && d.chance === 1));
+  assert.ok(eggs.some((d) => d.name.startsWith('Leech Broodmother') && d.chance < 1));
+});
+
+test('search ranks a prefix match above a match inside the name', () => {
+  assert.equal(model.search('pla')[0].id, 'planks');
+  assert.deepEqual(ids(model.search('  ')), []);
+  assert.ok(model.search('druid').some((x) => x.id === 'druids-hut'));
+});

@@ -1,0 +1,36 @@
+# Production Chains
+
+An interactive reference for the production chains of [Against the Storm](https://store.steampowered.com/app/1336490/Against_the_Storm/).
+
+**Open it: https://kosciolek.github.io/against-the-storm-production-chains/**
+
+- **Map:** every good, in columns from raw to finished. Point at one to trace what goes into it and what is made from it.
+- **Goods:** click a good to see its ingredients on the left and its uses on the right. Goods in one box are alternatives; you need one from every box joined by `+`. Click the arrows to follow a chain further.
+- **Buildings and species** open the same way.
+- **Shortcuts:** `/` searches, `Esc` returns to the map, drag and scroll to move around. Every view has its own link.
+
+Data is from game version 1.11.5R.
+
+## Run it locally
+
+There is no build step and nothing to install. You need Node 22 or later:
+
+```
+npm start     # http://127.0.0.1:8123
+npm test
+```
+
+## Update after a game patch
+
+`tools/extract.py` reads your own copy of the game (it never changes it) and rewrites `data/game.json` and the images in `assets/`. With [uv](https://docs.astral.sh/uv/):
+
+```
+uv run --with UnityPy==1.25.4 --with TypeTreeGeneratorAPI==0.0.10 tools/extract.py "C:/Program Files (x86)/Steam/steamapps/common/Against the Storm"
+npm test
+```
+
+## Credits
+
+This is an unofficial fan project. It is not affiliated with or endorsed by Eremite Games or Hooded Horse. Against the Storm, its artwork and its game data belong to Eremite Games.
+
+Fonts: [Spectral](https://github.com/productiontype/Spectral) and [Roboto Condensed](https://github.com/googlefonts/roboto-3-classic), both under the SIL Open Font License (see `assets/fonts`).

@@ -1,0 +1,9913 @@
+{
+ "goods": [
+  {
+   "id": "wildfire-essence",
+   "name": "Wildfire Essence",
+   "category": "building",
+   "order": 30,
+   "text": "A sentient flame trapped in a bottle. This rare material is used to light the Holy Flame in Hearths. Can be acquired from orders, Glade Events, or traders."
+  },
+  {
+   "id": "fabric",
+   "name": "Fabric",
+   "category": "building",
+   "order": 60,
+   "text": "Used for construction or production of clothes."
+  },
+  {
+   "id": "bricks",
+   "name": "Bricks",
+   "category": "building",
+   "order": 70,
+   "text": "Mostly used for construction."
+  },
+  {
+   "id": "pipes",
+   "name": "Pipes",
+   "category": "building",
+   "order": 80,
+   "text": "Used to install Rainpunk Engines in production buildings and build Geyser Pumps."
+  },
+  {
+   "id": "planks",
+   "name": "Planks",
+   "category": "building",
+   "order": 80,
+   "text": "Mostly used for construction."
+  },
+  {
+   "id": "parts",
+   "name": "Parts",
+   "category": "building",
+   "order": 90,
+   "text": "Rare items used for construction. Difficult to produce in this harsh environment."
+  },
+  {
+   "id": "boots",
+   "name": "Boots",
+   "category": "consumable",
+   "order": 0,
+   "text": "Sturdy and waterproof. Grants a 15% movement speed bonus."
+  },
+  {
+   "id": "coats",
+   "name": "Coats",
+   "category": "consumable",
+   "order": 0,
+   "text": "Reliable protection from the rain. Grants an additional +3 Resolve during the storm."
+  },
+  {
+   "id": "scrolls",
+   "name": "Scrolls",
+   "category": "consumable",
+   "order": 121,
+   "text": "Villagers with a satisfied need for education have a 10% higher chance of producing double yields."
+  },
+  {
+   "id": "ale",
+   "name": "Ale",
+   "category": "consumable",
+   "order": 530,
+   "text": "Villagers with a satisfied need for leisure have a 10% higher chance of producing double yields."
+  },
+  {
+   "id": "tea",
+   "name": "Tea",
+   "category": "consumable",
+   "order": 560,
+   "text": "Villagers with a satisfied need for treatment have a 10% higher chance of producing double yields."
+  },
+  {
+   "id": "training-gear",
+   "name": "Training Gear",
+   "category": "consumable",
+   "order": 560,
+   "text": "Villagers with a satisfied need for brawling have a 10% higher chance of producing double yields."
+  },
+  {
+   "id": "wine",
+   "name": "Wine",
+   "category": "consumable",
+   "order": 560,
+   "text": "Villagers with a satisfied need for luxury have a 10% higher chance of producing double yields."
+  },
+  {
+   "id": "incense",
+   "name": "Incense",
+   "category": "consumable",
+   "order": 570,
+   "text": "Villagers with a satisfied need for religion have a 10% higher chance of producing double yields."
+  },
+  {
+   "id": "barrels",
+   "name": "Barrels",
+   "category": "crafting",
+   "order": 1,
+   "text": "Used for crafting."
+  },
+  {
+   "id": "pottery",
+   "name": "Pottery",
+   "category": "crafting",
+   "order": 2,
+   "text": "Used for crafting."
+  },
+  {
+   "id": "waterskins",
+   "name": "Waterskins",
+   "category": "crafting",
+   "order": 2,
+   "text": "Used for crafting."
+  },
+  {
+   "id": "resin",
+   "name": "Resin",
+   "category": "crafting",
+   "order": 3,
+   "text": "Used for crafting."
+  },
+  {
+   "id": "leather",
+   "name": "Leather",
+   "category": "crafting",
+   "order": 4,
+   "text": "Used for crafting."
+  },
+  {
+   "id": "algae",
+   "name": "Algae",
+   "category": "crafting",
+   "order": 5,
+   "text": "Slimy, tough fibers fished from murky waters. Used for crafting."
+  },
+  {
+   "id": "plant-fiber",
+   "name": "Plant Fiber",
+   "category": "crafting",
+   "order": 5,
+   "text": "Used for crafting."
+  },
+  {
+   "id": "scales",
+   "name": "Scales",
+   "category": "crafting",
+   "order": 5,
+   "text": "Durable fish skin, richly infused with copper. Used for crafting."
+  },
+  {
+   "id": "reed",
+   "name": "Reed",
+   "category": "crafting",
+   "order": 6,
+   "text": "Used for crafting."
+  },
+  {
+   "id": "herbs",
+   "name": "Herbs",
+   "category": "crafting",
+   "order": 7,
+   "text": "Isn't eaten raw, but can be processed."
+  },
+  {
+   "id": "flour",
+   "name": "Flour",
+   "category": "crafting",
+   "order": 8,
+   "text": "Used for cooking."
+  },
+  {
+   "id": "grain",
+   "name": "Grain",
+   "category": "crafting",
+   "order": 9,
+   "text": "Isn't eaten raw, but can be processed."
+  },
+  {
+   "id": "storm-water",
+   "name": "Storm Water",
+   "category": "crafting",
+   "order": 31,
+   "text": "Highly concentrated blue storm rainwater. Used to power Rain Engines in industry-oriented buildings."
+  },
+  {
+   "id": "clearance-water",
+   "name": "Clearance Water",
+   "category": "crafting",
+   "order": 32,
+   "text": "Highly concentrated yellow clearance rainwater. Used to power Rain Engines in crafting-oriented buildings."
+  },
+  {
+   "id": "drizzle-water",
+   "name": "Drizzle Water",
+   "category": "crafting",
+   "order": 32,
+   "text": "Highly concentrated green drizzle rainwater. Used to power Rain Engines in food-oriented buildings."
+  },
+  {
+   "id": "clay",
+   "name": "Clay",
+   "category": "crafting",
+   "order": 40,
+   "text": "Flesh of the earth. Used mostly for crafting."
+  },
+  {
+   "id": "stone",
+   "name": "Stone",
+   "category": "crafting",
+   "order": 50,
+   "text": "Bones of the earth. Used mostly for crafting."
+  },
+  {
+   "id": "copper-bars",
+   "name": "Copper Bars",
+   "category": "crafting",
+   "order": 103,
+   "text": "Refined copper ore, used for crafting."
+  },
+  {
+   "id": "copper-ore",
+   "name": "Copper Ore",
+   "category": "crafting",
+   "order": 104,
+   "text": "A soft and malleable metal."
+  },
+  {
+   "id": "salt",
+   "name": "Salt",
+   "category": "crafting",
+   "order": 105,
+   "text": "A valuable and highly absorbent mineral."
+  },
+  {
+   "id": "crystalized-dew",
+   "name": "Crystalized Dew",
+   "category": "crafting",
+   "order": 420,
+   "text": "Crystalized rain essence."
+  },
+  {
+   "id": "dye",
+   "name": "Dye",
+   "category": "crafting",
+   "order": 430,
+   "text": "Used for crafting."
+  },
+  {
+   "id": "mushrooms",
+   "name": "Mushrooms",
+   "category": "food",
+   "order": 120,
+   "text": "Common food source."
+  },
+  {
+   "id": "roots",
+   "name": "Roots",
+   "category": "food",
+   "order": 130,
+   "text": "Common food source."
+  },
+  {
+   "id": "vegetables",
+   "name": "Vegetables",
+   "category": "food",
+   "order": 140,
+   "text": "Common food source."
+  },
+  {
+   "id": "fish",
+   "name": "Fish",
+   "category": "food",
+   "order": 150,
+   "text": "Plenty of them in the sea. A common food source."
+  },
+  {
+   "id": "meat",
+   "name": "Meat",
+   "category": "food",
+   "order": 150,
+   "text": "Common food source."
+  },
+  {
+   "id": "eggs",
+   "name": "Eggs",
+   "category": "food",
+   "order": 180,
+   "text": "Common food source."
+  },
+  {
+   "id": "insects",
+   "name": "Insects",
+   "category": "food",
+   "order": 190,
+   "text": "Common food source."
+  },
+  {
+   "id": "berries",
+   "name": "Berries",
+   "category": "food",
+   "order": 200,
+   "text": "Common food source."
+  },
+  {
+   "id": "jerky",
+   "name": "Jerky",
+   "category": "food",
+   "order": 230,
+   "text": "Preserved, dried meat. Villagers with a satisfied need for jerky have a 5% higher chance of producing double yields."
+  },
+  {
+   "id": "porridge",
+   "name": "Porridge",
+   "category": "food",
+   "order": 230,
+   "text": "A nutritious and warming meal. Villagers with a satisfied need for porridge have a 5% higher chance of producing double yields."
+  },
+  {
+   "id": "skewers",
+   "name": "Skewers",
+   "category": "food",
+   "order": 240,
+   "text": "A Lizard specialty. Villagers with a satisfied need for skewers have a 5% higher chance of producing double yields."
+  },
+  {
+   "id": "biscuits",
+   "name": "Biscuits",
+   "category": "food",
+   "order": 250,
+   "text": "Tasty and crunchy. Villagers with a satisfied need for biscuits have a 5% higher chance of producing double yields."
+  },
+  {
+   "id": "paste",
+   "name": "Paste",
+   "category": "food",
+   "order": 250,
+   "text": "A smooth paste, no chewing required. Villagers with a satisfied need for paste have a 5% higher chance of producing double yields."
+  },
+  {
+   "id": "pie",
+   "name": "Pie",
+   "category": "food",
+   "order": 260,
+   "text": "A savory delicacy. Villagers with a satisfied need for pie have a 5% higher chance of producing double yields."
+  },
+  {
+   "id": "pickled-goods",
+   "name": "Pickled Goods",
+   "category": "food",
+   "order": 270,
+   "text": "A Beaver specialty. Villagers with a satisfied need for pickled goods have a 5% higher chance of producing double yields."
+  },
+  {
+   "id": "coal",
+   "name": "Coal",
+   "category": "fuel",
+   "order": 30,
+   "text": "Efficient fuel.",
+   "burn": 40
+  },
+  {
+   "id": "purging-fire",
+   "name": "Purging Fire",
+   "category": "fuel",
+   "order": 30,
+   "text": "A unique resource used by Blight Fighters to burn down Blightrot Cysts."
+  },
+  {
+   "id": "sea-marrow",
+   "name": "Sea Marrow",
+   "category": "fuel",
+   "order": 30,
+   "text": "Efficient fuel.",
+   "burn": 40
+  },
+  {
+   "id": "oil",
+   "name": "Oil",
+   "category": "fuel",
+   "order": 40,
+   "text": "Efficient fuel.",
+   "burn": 25
+  },
+  {
+   "id": "tools",
+   "name": "Tools",
+   "category": "fuel",
+   "order": 80,
+   "text": "Used primarily for exploration, opening caches, and completing difficult events."
+  },
+  {
+   "id": "wood",
+   "name": "Wood",
+   "category": "fuel",
+   "order": 100,
+   "text": "An abundant, yet crucial resource.",
+   "burn": 12
+  },
+  {
+   "id": "pack-of-building-materials",
+   "name": "Pack of Building Materials",
+   "category": "trade",
+   "order": 70,
+   "text": "Building materials packaged for delivery, used to fulfill orders, upgrade buildings, and trade."
+  },
+  {
+   "id": "pack-of-crops",
+   "name": "Pack of Crops",
+   "category": "trade",
+   "order": 80,
+   "text": "Crops packaged for delivery, used to fulfill orders and trade."
+  },
+  {
+   "id": "pack-of-luxury-goods",
+   "name": "Pack of Luxury Goods",
+   "category": "trade",
+   "order": 100,
+   "text": "Goods highly sought after by traders. Can be used to fulfill orders, or sold for a large profit."
+  },
+  {
+   "id": "pack-of-provisions",
+   "name": "Pack of Provisions",
+   "category": "trade",
+   "order": 110,
+   "text": "Provisions necessary for sending caravans into the wild. Used to fulfill orders, trade, and pay for trade routes."
+  },
+  {
+   "id": "pack-of-trade-goods",
+   "name": "Pack of Trade Goods",
+   "category": "trade",
+   "order": 120,
+   "text": "Goods highly sought after by traders. Can be used to fulfill orders, or sold for a large profit."
+  },
+  {
+   "id": "amber",
+   "name": "Amber",
+   "category": "trade",
+   "order": 300,
+   "text": "Crystallized resin. The main currency of the kingdom."
+  }
+ ],
+ "buildings": [
+  {
+   "id": "academy",
+   "name": "Academy",
+   "kind": "service",
+   "group": "City Buildings",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 20
+    },
+    {
+     "good": "bricks",
+     "amount": 4
+    },
+    {
+     "good": "fabric",
+     "amount": 8
+    }
+   ],
+   "recipes": [
+    {
+     "need": "brawling",
+     "good": "training-gear",
+     "consumed": true,
+     "stars": 1
+    },
+    {
+     "need": "education",
+     "good": "scrolls",
+     "consumed": true,
+     "stars": 1
+    }
+   ]
+  },
+  {
+   "id": "advanced-rain-collector",
+   "name": "Advanced Rain Collector",
+   "kind": "water",
+   "group": "Resource Gathering",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "pipes",
+     "amount": 5
+    },
+    {
+     "good": "parts",
+     "amount": 3
+    },
+    {
+     "good": "planks",
+     "amount": 5
+    }
+   ],
+   "tags": [
+    "Rainwater"
+   ],
+   "recipes": [
+    {
+     "good": "drizzle-water",
+     "amount": 4,
+     "time": 20,
+     "stars": 2
+    },
+    {
+     "good": "clearance-water",
+     "amount": 4,
+     "time": 20,
+     "stars": 2
+    },
+    {
+     "good": "storm-water",
+     "amount": 4,
+     "time": 20,
+     "stars": 2
+    }
+   ]
+  },
+  {
+   "id": "alchemists-hut",
+   "name": "Alchemist's Hut",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "bricks",
+     "amount": 2
+    }
+   ],
+   "engineWater": "clearance-water",
+   "tags": [
+    "Alchemy",
+    "Brewing"
+   ],
+   "recipes": [
+    {
+     "good": "crystalized-dew",
+     "amount": 2,
+     "time": 42,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "herbs",
+        "amount": 2
+       },
+       {
+        "good": "insects",
+        "amount": 2
+       },
+       {
+        "good": "resin",
+        "amount": 2
+       },
+       {
+        "good": "vegetables",
+        "amount": 2
+       },
+       {
+        "good": "algae",
+        "amount": 2
+       }
+      ],
+      [
+       {
+        "good": "stone",
+        "amount": 3
+       },
+       {
+        "good": "clay",
+        "amount": 3
+       },
+       {
+        "good": "salt",
+        "amount": 2
+       }
+      ],
+      [
+       {
+        "good": "storm-water",
+        "amount": 8
+       },
+       {
+        "good": "clearance-water",
+        "amount": 12
+       },
+       {
+        "good": "drizzle-water",
+        "amount": 16
+       }
+      ]
+     ]
+    },
+    {
+     "good": "tea",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "herbs",
+        "amount": 3
+       },
+       {
+        "good": "dye",
+        "amount": 3
+       },
+       {
+        "good": "resin",
+        "amount": 3
+       },
+       {
+        "good": "mushrooms",
+        "amount": 3
+       },
+       {
+        "good": "roots",
+        "amount": 3
+       }
+      ],
+      [
+       {
+        "good": "drizzle-water",
+        "amount": 3
+       },
+       {
+        "good": "clearance-water",
+        "amount": 4
+       },
+       {
+        "good": "storm-water",
+        "amount": 5
+       }
+      ],
+      [
+       {
+        "good": "pottery",
+        "amount": 3
+       },
+       {
+        "good": "barrels",
+        "amount": 2
+       },
+       {
+        "good": "waterskins",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "wine",
+     "amount": 10,
+     "time": 84,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "berries",
+        "amount": 3
+       },
+       {
+        "good": "mushrooms",
+        "amount": 3
+       },
+       {
+        "good": "reed",
+        "amount": 3
+       }
+      ],
+      [
+       {
+        "good": "pottery",
+        "amount": 3
+       },
+       {
+        "good": "barrels",
+        "amount": 3
+       },
+       {
+        "good": "waterskins",
+        "amount": 3
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "apothecary",
+   "name": "Apothecary",
+   "kind": "workshop",
+   "group": "Food Production",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "bricks",
+     "amount": 2
+    }
+   ],
+   "engineWater": "drizzle-water",
+   "tags": [
+    "Alchemy",
+    "Rainwater"
+   ],
+   "recipes": [
+    {
+     "good": "tea",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "herbs",
+        "amount": 3
+       },
+       {
+        "good": "dye",
+        "amount": 3
+       },
+       {
+        "good": "resin",
+        "amount": 3
+       },
+       {
+        "good": "mushrooms",
+        "amount": 3
+       },
+       {
+        "good": "roots",
+        "amount": 3
+       }
+      ],
+      [
+       {
+        "good": "drizzle-water",
+        "amount": 3
+       },
+       {
+        "good": "clearance-water",
+        "amount": 4
+       },
+       {
+        "good": "storm-water",
+        "amount": 5
+       }
+      ],
+      [
+       {
+        "good": "pottery",
+        "amount": 3
+       },
+       {
+        "good": "barrels",
+        "amount": 2
+       },
+       {
+        "good": "waterskins",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "dye",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "insects",
+        "amount": 4
+       },
+       {
+        "good": "berries",
+        "amount": 4
+       },
+       {
+        "good": "copper-ore",
+        "amount": 4
+       },
+       {
+        "good": "scales",
+        "amount": 4
+       },
+       {
+        "good": "coal",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "jerky",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "insects",
+        "amount": 5
+       },
+       {
+        "good": "meat",
+        "amount": 5
+       }
+      ],
+      [
+       {
+        "good": "wood",
+        "amount": 5
+       },
+       {
+        "good": "oil",
+        "amount": 2
+       },
+       {
+        "good": "salt",
+        "amount": 2
+       },
+       {
+        "good": "coal",
+        "amount": 1
+       },
+       {
+        "good": "sea-marrow",
+        "amount": 1
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "artisan",
+   "name": "Artisan",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 8
+    },
+    {
+     "good": "fabric",
+     "amount": 4
+    }
+   ],
+   "engineWater": "clearance-water",
+   "tags": [
+    "Tailoring"
+   ],
+   "recipes": [
+    {
+     "good": "barrels",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "copper-bars",
+        "amount": 2
+       },
+       {
+        "good": "crystalized-dew",
+        "amount": 2
+       }
+      ],
+      [
+       {
+        "good": "planks",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "coats",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "fabric",
+        "amount": 2
+       },
+       {
+        "good": "leather",
+        "amount": 2
+       }
+      ],
+      [
+       {
+        "good": "dye",
+        "amount": 3
+       },
+       {
+        "good": "resin",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "scrolls",
+     "amount": 8,
+     "time": 84,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "leather",
+        "amount": 3
+       },
+       {
+        "good": "plant-fiber",
+        "amount": 3
+       },
+       {
+        "good": "wood",
+        "amount": 8
+       }
+      ],
+      [
+       {
+        "good": "dye",
+        "amount": 2
+       },
+       {
+        "good": "wine",
+        "amount": 2
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bakery",
+   "name": "Bakery",
+   "kind": "workshop",
+   "group": "Food Production",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "engineWater": "drizzle-water",
+   "tags": [
+    "Warmth"
+   ],
+   "recipes": [
+    {
+     "good": "biscuits",
+     "amount": 10,
+     "time": 110,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "flour",
+        "amount": 6
+       }
+      ],
+      [
+       {
+        "good": "herbs",
+        "amount": 3
+       },
+       {
+        "good": "berries",
+        "amount": 3
+       },
+       {
+        "good": "roots",
+        "amount": 3
+       },
+       {
+        "good": "eggs",
+        "amount": 3
+       },
+       {
+        "good": "salt",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pie",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "flour",
+        "amount": 6
+       }
+      ],
+      [
+       {
+        "good": "herbs",
+        "amount": 4
+       },
+       {
+        "good": "meat",
+        "amount": 4
+       },
+       {
+        "good": "insects",
+        "amount": 4
+       },
+       {
+        "good": "berries",
+        "amount": 4
+       },
+       {
+        "good": "fish",
+        "amount": 4
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pottery",
+     "amount": 5,
+     "time": 84,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "clay",
+        "amount": 3
+       }
+      ],
+      [
+       {
+        "good": "wood",
+        "amount": 5
+       },
+       {
+        "good": "oil",
+        "amount": 2
+       },
+       {
+        "good": "coal",
+        "amount": 1
+       },
+       {
+        "good": "sea-marrow",
+        "amount": 1
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bath-house",
+   "name": "Bath House",
+   "kind": "service",
+   "group": "City Buildings",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 10
+    },
+    {
+     "good": "bricks",
+     "amount": 8
+    },
+    {
+     "good": "fabric",
+     "amount": 8
+    }
+   ],
+   "tags": [
+    "Rainwater"
+   ],
+   "recipes": [
+    {
+     "need": "treatment",
+     "good": "tea",
+     "consumed": true,
+     "stars": 1
+    }
+   ]
+  },
+  {
+   "id": "beanery",
+   "name": "Beanery",
+   "kind": "workshop",
+   "group": "Food Production",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 8
+    },
+    {
+     "good": "bricks",
+     "amount": 4
+    }
+   ],
+   "engineWater": "drizzle-water",
+   "tags": [
+    "Warmth",
+    "Rainwater"
+   ],
+   "recipes": [
+    {
+     "good": "porridge",
+     "amount": 10,
+     "time": 105,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "grain",
+        "amount": 4
+       },
+       {
+        "good": "vegetables",
+        "amount": 4
+       },
+       {
+        "good": "mushrooms",
+        "amount": 4
+       },
+       {
+        "good": "herbs",
+        "amount": 4
+       },
+       {
+        "good": "fish",
+        "amount": 4
+       }
+      ],
+      [
+       {
+        "good": "drizzle-water",
+        "amount": 6
+       },
+       {
+        "good": "clearance-water",
+        "amount": 8
+       },
+       {
+        "good": "storm-water",
+        "amount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pickled-goods",
+     "amount": 10,
+     "time": 126,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "vegetables",
+        "amount": 6
+       },
+       {
+        "good": "mushrooms",
+        "amount": 6
+       },
+       {
+        "good": "roots",
+        "amount": 6
+       },
+       {
+        "good": "berries",
+        "amount": 6
+       },
+       {
+        "good": "eggs",
+        "amount": 6
+       }
+      ],
+      [
+       {
+        "good": "pottery",
+        "amount": 3
+       },
+       {
+        "good": "barrels",
+        "amount": 3
+       },
+       {
+        "good": "waterskins",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "crystalized-dew",
+     "amount": 2,
+     "time": 42,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "herbs",
+        "amount": 3
+       },
+       {
+        "good": "insects",
+        "amount": 3
+       },
+       {
+        "good": "resin",
+        "amount": 3
+       },
+       {
+        "good": "vegetables",
+        "amount": 3
+       },
+       {
+        "good": "algae",
+        "amount": 3
+       }
+      ],
+      [
+       {
+        "good": "stone",
+        "amount": 4
+       },
+       {
+        "good": "clay",
+        "amount": 4
+       },
+       {
+        "good": "salt",
+        "amount": 3
+       }
+      ],
+      [
+       {
+        "good": "storm-water",
+        "amount": 10
+       },
+       {
+        "good": "clearance-water",
+        "amount": 14
+       },
+       {
+        "good": "drizzle-water",
+        "amount": 18
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "blight-post",
+   "name": "Blight Post",
+   "kind": "workshop",
+   "group": "City Buildings",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 4
+    },
+    {
+     "good": "bricks",
+     "amount": 3
+    },
+    {
+     "good": "parts",
+     "amount": 2
+    }
+   ],
+   "tags": [
+    "Alchemy",
+    "Warmth"
+   ],
+   "recipes": [
+    {
+     "good": "purging-fire",
+     "amount": 1,
+     "time": 40,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "wood",
+        "amount": 10
+       },
+       {
+        "good": "oil",
+        "amount": 4
+       },
+       {
+        "good": "coal",
+        "amount": 3
+       },
+       {
+        "good": "sea-marrow",
+        "amount": 3
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "brewery",
+   "name": "Brewery",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 2
+    },
+    {
+     "good": "bricks",
+     "amount": 2
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "engineWater": "drizzle-water",
+   "tags": [
+    "Brewing"
+   ],
+   "recipes": [
+    {
+     "good": "ale",
+     "amount": 10,
+     "time": 105,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "grain",
+        "amount": 4
+       },
+       {
+        "good": "roots",
+        "amount": 4
+       }
+      ],
+      [
+       {
+        "good": "pottery",
+        "amount": 2
+       },
+       {
+        "good": "barrels",
+        "amount": 1
+       },
+       {
+        "good": "waterskins",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "porridge",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "grain",
+        "amount": 5
+       },
+       {
+        "good": "vegetables",
+        "amount": 5
+       },
+       {
+        "good": "mushrooms",
+        "amount": 5
+       },
+       {
+        "good": "herbs",
+        "amount": 5
+       },
+       {
+        "good": "fish",
+        "amount": 5
+       }
+      ],
+      [
+       {
+        "good": "drizzle-water",
+        "amount": 7
+       },
+       {
+        "good": "clearance-water",
+        "amount": 9
+       },
+       {
+        "good": "storm-water",
+        "amount": 11
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pack-of-crops",
+     "amount": 2,
+     "time": 42,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "roots",
+        "amount": 5
+       },
+       {
+        "good": "grain",
+        "amount": 5
+       },
+       {
+        "good": "vegetables",
+        "amount": 5
+       },
+       {
+        "good": "mushrooms",
+        "amount": 5
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "brick-oven",
+   "name": "Brick Oven",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "bricks",
+     "amount": 5
+    }
+   ],
+   "engineWater": "clearance-water",
+   "tags": [
+    "Warmth"
+   ],
+   "recipes": [
+    {
+     "good": "biscuits",
+     "amount": 10,
+     "time": 90,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "flour",
+        "amount": 6
+       }
+      ],
+      [
+       {
+        "good": "herbs",
+        "amount": 2
+       },
+       {
+        "good": "berries",
+        "amount": 2
+       },
+       {
+        "good": "roots",
+        "amount": 2
+       },
+       {
+        "good": "eggs",
+        "amount": 2
+       },
+       {
+        "good": "salt",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "incense",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "herbs",
+        "amount": 5
+       },
+       {
+        "good": "roots",
+        "amount": 5
+       },
+       {
+        "good": "insects",
+        "amount": 5
+       },
+       {
+        "good": "scales",
+        "amount": 5
+       },
+       {
+        "good": "salt",
+        "amount": 5
+       },
+       {
+        "good": "resin",
+        "amount": 7
+       }
+      ],
+      [
+       {
+        "good": "wood",
+        "amount": 6
+       },
+       {
+        "good": "oil",
+        "amount": 3
+       },
+       {
+        "good": "coal",
+        "amount": 2
+       },
+       {
+        "good": "sea-marrow",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "coal",
+     "amount": 3,
+     "time": 126,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "wood",
+        "amount": 15
+       },
+       {
+        "good": "algae",
+        "amount": 8
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "brickyard",
+   "name": "Brickyard",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 8
+    }
+   ],
+   "engineWater": "storm-water",
+   "tags": [
+    "Masonry"
+   ],
+   "recipes": [
+    {
+     "good": "bricks",
+     "amount": 2,
+     "time": 28,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "clay",
+        "amount": 2
+       },
+       {
+        "good": "stone",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pottery",
+     "amount": 5,
+     "time": 84,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "clay",
+        "amount": 3
+       }
+      ],
+      [
+       {
+        "good": "wood",
+        "amount": 5
+       },
+       {
+        "good": "oil",
+        "amount": 2
+       },
+       {
+        "good": "coal",
+        "amount": 1
+       },
+       {
+        "good": "sea-marrow",
+        "amount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "good": "crystalized-dew",
+     "amount": 2,
+     "time": 42,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "herbs",
+        "amount": 3
+       },
+       {
+        "good": "insects",
+        "amount": 3
+       },
+       {
+        "good": "resin",
+        "amount": 3
+       },
+       {
+        "good": "vegetables",
+        "amount": 3
+       },
+       {
+        "good": "algae",
+        "amount": 3
+       }
+      ],
+      [
+       {
+        "good": "stone",
+        "amount": 4
+       },
+       {
+        "good": "clay",
+        "amount": 4
+       },
+       {
+        "good": "salt",
+        "amount": 3
+       }
+      ],
+      [
+       {
+        "good": "storm-water",
+        "amount": 10
+       },
+       {
+        "good": "clearance-water",
+        "amount": 14
+       },
+       {
+        "good": "drizzle-water",
+        "amount": 18
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "brineworks",
+   "name": "Brineworks",
+   "kind": "farm",
+   "group": "Food Production",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 2
+    }
+   ],
+   "tags": [
+    "Farming"
+   ],
+   "recipes": [
+    {
+     "good": "insects",
+     "amount": 3,
+     "stars": 1,
+     "plant": 30,
+     "harvest": 30
+    },
+    {
+     "good": "salt",
+     "amount": 6,
+     "stars": 2,
+     "plant": 30,
+     "harvest": 30
+    }
+   ]
+  },
+  {
+   "id": "butcher",
+   "name": "Butcher",
+   "kind": "workshop",
+   "group": "Food Production",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "bricks",
+     "amount": 2
+    }
+   ],
+   "engineWater": "drizzle-water",
+   "tags": [
+    "Meat production"
+   ],
+   "recipes": [
+    {
+     "good": "skewers",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "insects",
+        "amount": 3
+       },
+       {
+        "good": "meat",
+        "amount": 3
+       },
+       {
+        "good": "mushrooms",
+        "amount": 3
+       },
+       {
+        "good": "fish",
+        "amount": 3
+       },
+       {
+        "good": "jerky",
+        "amount": 2
+       }
+      ],
+      [
+       {
+        "good": "vegetables",
+        "amount": 4
+       },
+       {
+        "good": "roots",
+        "amount": 4
+       },
+       {
+        "good": "berries",
+        "amount": 4
+       },
+       {
+        "good": "eggs",
+        "amount": 4
+       }
+      ]
+     ]
+    },
+    {
+     "good": "jerky",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "insects",
+        "amount": 5
+       },
+       {
+        "good": "meat",
+        "amount": 5
+       }
+      ],
+      [
+       {
+        "good": "wood",
+        "amount": 5
+       },
+       {
+        "good": "oil",
+        "amount": 2
+       },
+       {
+        "good": "salt",
+        "amount": 2
+       },
+       {
+        "good": "coal",
+        "amount": 1
+       },
+       {
+        "good": "sea-marrow",
+        "amount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "good": "oil",
+     "amount": 5,
+     "time": 84,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "grain",
+        "amount": 3
+       },
+       {
+        "good": "meat",
+        "amount": 3
+       },
+       {
+        "good": "vegetables",
+        "amount": 3
+       },
+       {
+        "good": "plant-fiber",
+        "amount": 3
+       },
+       {
+        "good": "fish",
+        "amount": 3
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cannery",
+   "name": "Cannery",
+   "kind": "workshop",
+   "group": "Food Production",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "bricks",
+     "amount": 2
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "dlc": "Keepers of the Stone",
+   "engineWater": "drizzle-water",
+   "recipes": [
+    {
+     "good": "paste",
+     "amount": 10,
+     "time": 105,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "dye",
+        "amount": 2
+       },
+       {
+        "good": "salt",
+        "amount": 3
+       }
+      ],
+      [
+       {
+        "good": "eggs",
+        "amount": 4
+       },
+       {
+        "good": "fish",
+        "amount": 4
+       },
+       {
+        "good": "meat",
+        "amount": 4
+       }
+      ]
+     ]
+    },
+    {
+     "good": "wine",
+     "amount": 10,
+     "time": 84,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "berries",
+        "amount": 3
+       },
+       {
+        "good": "mushrooms",
+        "amount": 3
+       },
+       {
+        "good": "reed",
+        "amount": 3
+       }
+      ],
+      [
+       {
+        "good": "pottery",
+        "amount": 3
+       },
+       {
+        "good": "barrels",
+        "amount": 3
+       },
+       {
+        "good": "waterskins",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "biscuits",
+     "amount": 10,
+     "time": 110,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "flour",
+        "amount": 6
+       }
+      ],
+      [
+       {
+        "good": "herbs",
+        "amount": 4
+       },
+       {
+        "good": "berries",
+        "amount": 4
+       },
+       {
+        "good": "roots",
+        "amount": 4
+       },
+       {
+        "good": "eggs",
+        "amount": 4
+       },
+       {
+        "good": "salt",
+        "amount": 4
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "carpenter",
+   "name": "Carpenter",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "engineWater": "storm-water",
+   "tags": [
+    "Woodworking"
+   ],
+   "recipes": [
+    {
+     "good": "planks",
+     "amount": 2,
+     "time": 42,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "wood",
+        "amount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "good": "tools",
+     "amount": 2,
+     "time": 75,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "wood",
+        "amount": 8
+       },
+       {
+        "good": "planks",
+        "amount": 2
+       }
+      ],
+      [
+       {
+        "good": "copper-bars",
+        "amount": 3
+       },
+       {
+        "good": "crystalized-dew",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pack-of-luxury-goods",
+     "amount": 2,
+     "time": 42,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "wine",
+        "amount": 4
+       },
+       {
+        "good": "training-gear",
+        "amount": 4
+       },
+       {
+        "good": "incense",
+        "amount": 4
+       },
+       {
+        "good": "scrolls",
+        "amount": 4
+       },
+       {
+        "good": "ale",
+        "amount": 4
+       },
+       {
+        "good": "tea",
+        "amount": 4
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cellar",
+   "name": "Cellar",
+   "kind": "workshop",
+   "group": "Food Production",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "bricks",
+     "amount": 2
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "engineWater": "drizzle-water",
+   "tags": [
+    "Brewing"
+   ],
+   "recipes": [
+    {
+     "good": "wine",
+     "amount": 10,
+     "time": 63,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "berries",
+        "amount": 2
+       },
+       {
+        "good": "mushrooms",
+        "amount": 2
+       },
+       {
+        "good": "reed",
+        "amount": 2
+       }
+      ],
+      [
+       {
+        "good": "pottery",
+        "amount": 2
+       },
+       {
+        "good": "barrels",
+        "amount": 2
+       },
+       {
+        "good": "waterskins",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pickled-goods",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "vegetables",
+        "amount": 5
+       },
+       {
+        "good": "mushrooms",
+        "amount": 5
+       },
+       {
+        "good": "roots",
+        "amount": 5
+       },
+       {
+        "good": "berries",
+        "amount": 5
+       },
+       {
+        "good": "eggs",
+        "amount": 5
+       }
+      ],
+      [
+       {
+        "good": "pottery",
+        "amount": 3
+       },
+       {
+        "good": "barrels",
+        "amount": 3
+       },
+       {
+        "good": "waterskins",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pack-of-provisions",
+     "amount": 3,
+     "time": 42,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "herbs",
+        "amount": 5
+       },
+       {
+        "good": "berries",
+        "amount": 5
+       },
+       {
+        "good": "insects",
+        "amount": 5
+       },
+       {
+        "good": "meat",
+        "amount": 5
+       },
+       {
+        "good": "eggs",
+        "amount": 5
+       },
+       {
+        "good": "fish",
+        "amount": 5
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "clan-hall",
+   "name": "Clan Hall",
+   "kind": "service",
+   "group": "City Buildings",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 20
+    },
+    {
+     "good": "bricks",
+     "amount": 8
+    },
+    {
+     "good": "fabric",
+     "amount": 4
+    }
+   ],
+   "tags": [
+    "Warmth"
+   ],
+   "recipes": [
+    {
+     "need": "brawling",
+     "good": "training-gear",
+     "consumed": true,
+     "stars": 1
+    }
+   ]
+  },
+  {
+   "id": "clay-pit",
+   "name": "Clay Pit",
+   "kind": "workshop",
+   "group": "Resource Gathering",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 2
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "engineWater": "storm-water",
+   "tags": [
+    "Masonry"
+   ],
+   "recipes": [
+    {
+     "good": "clay",
+     "amount": 4,
+     "time": 60,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "clearance-water",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "reed",
+     "amount": 4,
+     "time": 60,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "clearance-water",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "resin",
+     "amount": 4,
+     "time": 60,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "clearance-water",
+        "amount": 2
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "clothier",
+   "name": "Clothier",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "engineWater": "clearance-water",
+   "tags": [
+    "Tailoring"
+   ],
+   "recipes": [
+    {
+     "good": "coats",
+     "amount": 10,
+     "time": 105,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "fabric",
+        "amount": 1
+       },
+       {
+        "good": "leather",
+        "amount": 1
+       }
+      ],
+      [
+       {
+        "good": "dye",
+        "amount": 2
+       },
+       {
+        "good": "resin",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pack-of-building-materials",
+     "amount": 2,
+     "time": 42,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "planks",
+        "amount": 7
+       },
+       {
+        "good": "fabric",
+        "amount": 4
+       },
+       {
+        "good": "bricks",
+        "amount": 4
+       },
+       {
+        "good": "copper-ore",
+        "amount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "good": "waterskins",
+     "amount": 10,
+     "time": 84,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "leather",
+        "amount": 6
+       },
+       {
+        "good": "scales",
+        "amount": 6
+       }
+      ],
+      [
+       {
+        "good": "oil",
+        "amount": 4
+       },
+       {
+        "good": "meat",
+        "amount": 4
+       },
+       {
+        "good": "salt",
+        "amount": 4
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cobbler",
+   "name": "Cobbler",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 8
+    }
+   ],
+   "engineWater": "clearance-water",
+   "tags": [
+    "Tailoring"
+   ],
+   "recipes": [
+    {
+     "good": "boots",
+     "amount": 10,
+     "time": 126,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "leather",
+        "amount": 3
+       },
+       {
+        "good": "scales",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pack-of-building-materials",
+     "amount": 2,
+     "time": 42,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "planks",
+        "amount": 7
+       },
+       {
+        "good": "fabric",
+        "amount": 4
+       },
+       {
+        "good": "bricks",
+        "amount": 4
+       },
+       {
+        "good": "copper-ore",
+        "amount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "good": "dye",
+     "amount": 10,
+     "time": 126,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "insects",
+        "amount": 5
+       },
+       {
+        "good": "berries",
+        "amount": 5
+       },
+       {
+        "good": "copper-ore",
+        "amount": 5
+       },
+       {
+        "good": "scales",
+        "amount": 5
+       },
+       {
+        "good": "coal",
+        "amount": 4
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cookhouse",
+   "name": "Cookhouse",
+   "kind": "workshop",
+   "group": "Food Production",
+   "workers": 4,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 8
+    },
+    {
+     "good": "bricks",
+     "amount": 4
+    }
+   ],
+   "engineWater": "drizzle-water",
+   "tags": [
+    "Warmth"
+   ],
+   "recipes": [
+    {
+     "good": "skewers",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "insects",
+        "amount": 3
+       },
+       {
+        "good": "meat",
+        "amount": 3
+       },
+       {
+        "good": "mushrooms",
+        "amount": 3
+       },
+       {
+        "good": "fish",
+        "amount": 3
+       },
+       {
+        "good": "jerky",
+        "amount": 2
+       }
+      ],
+      [
+       {
+        "good": "vegetables",
+        "amount": 4
+       },
+       {
+        "good": "roots",
+        "amount": 4
+       },
+       {
+        "good": "berries",
+        "amount": 4
+       },
+       {
+        "good": "eggs",
+        "amount": 4
+       }
+      ]
+     ]
+    },
+    {
+     "good": "biscuits",
+     "amount": 10,
+     "time": 110,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "flour",
+        "amount": 6
+       }
+      ],
+      [
+       {
+        "good": "herbs",
+        "amount": 3
+       },
+       {
+        "good": "berries",
+        "amount": 3
+       },
+       {
+        "good": "roots",
+        "amount": 3
+       },
+       {
+        "good": "eggs",
+        "amount": 3
+       },
+       {
+        "good": "salt",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "porridge",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "grain",
+        "amount": 5
+       },
+       {
+        "good": "vegetables",
+        "amount": 5
+       },
+       {
+        "good": "mushrooms",
+        "amount": 5
+       },
+       {
+        "good": "herbs",
+        "amount": 5
+       },
+       {
+        "good": "fish",
+        "amount": 5
+       }
+      ],
+      [
+       {
+        "good": "drizzle-water",
+        "amount": 7
+       },
+       {
+        "good": "clearance-water",
+        "amount": 9
+       },
+       {
+        "good": "storm-water",
+        "amount": 11
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cooperage",
+   "name": "Cooperage",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "bricks",
+     "amount": 2
+    }
+   ],
+   "engineWater": "clearance-water",
+   "tags": [
+    "Woodworking",
+    "Metallurgy"
+   ],
+   "recipes": [
+    {
+     "good": "barrels",
+     "amount": 10,
+     "time": 105,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "copper-bars",
+        "amount": 1
+       },
+       {
+        "good": "crystalized-dew",
+        "amount": 1
+       }
+      ],
+      [
+       {
+        "good": "planks",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "coats",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "fabric",
+        "amount": 2
+       },
+       {
+        "good": "leather",
+        "amount": 2
+       }
+      ],
+      [
+       {
+        "good": "dye",
+        "amount": 3
+       },
+       {
+        "good": "resin",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pack-of-luxury-goods",
+     "amount": 2,
+     "time": 42,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "wine",
+        "amount": 5
+       },
+       {
+        "good": "training-gear",
+        "amount": 5
+       },
+       {
+        "good": "incense",
+        "amount": 5
+       },
+       {
+        "good": "scrolls",
+        "amount": 5
+       },
+       {
+        "good": "ale",
+        "amount": 5
+       },
+       {
+        "good": "tea",
+        "amount": 5
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "crude-workstation",
+   "name": "Crude Workstation",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "wood",
+     "amount": 5
+    }
+   ],
+   "engineWater": "storm-water",
+   "recipes": [
+    {
+     "good": "planks",
+     "amount": 2,
+     "time": 56,
+     "stars": 0,
+     "slots": [
+      [
+       {
+        "good": "wood",
+        "amount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "good": "fabric",
+     "amount": 2,
+     "time": 56,
+     "stars": 0,
+     "slots": [
+      [
+       {
+        "good": "plant-fiber",
+        "amount": 6
+       },
+       {
+        "good": "reed",
+        "amount": 6
+       },
+       {
+        "good": "algae",
+        "amount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "good": "bricks",
+     "amount": 2,
+     "time": 56,
+     "stars": 0,
+     "slots": [
+      [
+       {
+        "good": "clay",
+        "amount": 6
+       },
+       {
+        "good": "stone",
+        "amount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pipes",
+     "amount": 2,
+     "time": 60,
+     "stars": 0,
+     "slots": [
+      [
+       {
+        "good": "copper-bars",
+        "amount": 3
+       },
+       {
+        "good": "crystalized-dew",
+        "amount": 3
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "distillery",
+   "name": "Distillery",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 2
+    },
+    {
+     "good": "bricks",
+     "amount": 2
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "engineWater": "drizzle-water",
+   "tags": [
+    "Brewing",
+    "Rainwater"
+   ],
+   "recipes": [
+    {
+     "good": "ale",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "grain",
+        "amount": 5
+       },
+       {
+        "good": "roots",
+        "amount": 5
+       }
+      ],
+      [
+       {
+        "good": "pottery",
+        "amount": 3
+       },
+       {
+        "good": "barrels",
+        "amount": 2
+       },
+       {
+        "good": "waterskins",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "incense",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "herbs",
+        "amount": 5
+       },
+       {
+        "good": "roots",
+        "amount": 5
+       },
+       {
+        "good": "insects",
+        "amount": 5
+       },
+       {
+        "good": "scales",
+        "amount": 5
+       },
+       {
+        "good": "salt",
+        "amount": 5
+       },
+       {
+        "good": "resin",
+        "amount": 7
+       }
+      ],
+      [
+       {
+        "good": "wood",
+        "amount": 6
+       },
+       {
+        "good": "oil",
+        "amount": 3
+       },
+       {
+        "good": "coal",
+        "amount": 2
+       },
+       {
+        "good": "sea-marrow",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pickled-goods",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "vegetables",
+        "amount": 5
+       },
+       {
+        "good": "mushrooms",
+        "amount": 5
+       },
+       {
+        "good": "roots",
+        "amount": 5
+       },
+       {
+        "good": "berries",
+        "amount": 5
+       },
+       {
+        "good": "eggs",
+        "amount": 5
+       }
+      ],
+      [
+       {
+        "good": "pottery",
+        "amount": 3
+       },
+       {
+        "good": "barrels",
+        "amount": 3
+       },
+       {
+        "good": "waterskins",
+        "amount": 2
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "druids-hut",
+   "name": "Druid's Hut",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "engineWater": "clearance-water",
+   "tags": [
+    "Alchemy"
+   ],
+   "recipes": [
+    {
+     "good": "oil",
+     "amount": 5,
+     "time": 63,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "grain",
+        "amount": 2
+       },
+       {
+        "good": "meat",
+        "amount": 2
+       },
+       {
+        "good": "vegetables",
+        "amount": 2
+       },
+       {
+        "good": "plant-fiber",
+        "amount": 2
+       },
+       {
+        "good": "fish",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "tea",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "herbs",
+        "amount": 3
+       },
+       {
+        "good": "dye",
+        "amount": 3
+       },
+       {
+        "good": "resin",
+        "amount": 3
+       },
+       {
+        "good": "mushrooms",
+        "amount": 3
+       },
+       {
+        "good": "roots",
+        "amount": 3
+       }
+      ],
+      [
+       {
+        "good": "drizzle-water",
+        "amount": 3
+       },
+       {
+        "good": "clearance-water",
+        "amount": 4
+       },
+       {
+        "good": "storm-water",
+        "amount": 5
+       }
+      ],
+      [
+       {
+        "good": "pottery",
+        "amount": 3
+       },
+       {
+        "good": "barrels",
+        "amount": 2
+       },
+       {
+        "good": "waterskins",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "coats",
+     "amount": 10,
+     "time": 126,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "fabric",
+        "amount": 3
+       },
+       {
+        "good": "leather",
+        "amount": 3
+       }
+      ],
+      [
+       {
+        "good": "dye",
+        "amount": 4
+       },
+       {
+        "good": "resin",
+        "amount": 4
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "feast-hall",
+   "name": "Feast Hall",
+   "kind": "service",
+   "group": "City Buildings",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 10
+    },
+    {
+     "good": "bricks",
+     "amount": 8
+    },
+    {
+     "good": "fabric",
+     "amount": 8
+    }
+   ],
+   "recipes": [
+    {
+     "need": "treatment",
+     "good": "tea",
+     "consumed": true,
+     "stars": 1
+    },
+    {
+     "need": "brawling",
+     "good": "training-gear",
+     "consumed": true,
+     "stars": 1
+    }
+   ]
+  },
+  {
+   "id": "field-kitchen",
+   "name": "Field Kitchen",
+   "kind": "workshop",
+   "group": "Food Production",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 2
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "engineWater": "drizzle-water",
+   "recipes": [
+    {
+     "good": "skewers",
+     "amount": 10,
+     "time": 126,
+     "stars": 0,
+     "slots": [
+      [
+       {
+        "good": "insects",
+        "amount": 5
+       },
+       {
+        "good": "meat",
+        "amount": 5
+       },
+       {
+        "good": "mushrooms",
+        "amount": 5
+       },
+       {
+        "good": "fish",
+        "amount": 5
+       },
+       {
+        "good": "jerky",
+        "amount": 4
+       }
+      ],
+      [
+       {
+        "good": "vegetables",
+        "amount": 5
+       },
+       {
+        "good": "roots",
+        "amount": 5
+       },
+       {
+        "good": "berries",
+        "amount": 5
+       },
+       {
+        "good": "eggs",
+        "amount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "good": "paste",
+     "amount": 10,
+     "time": 126,
+     "stars": 0,
+     "slots": [
+      [
+       {
+        "good": "dye",
+        "amount": 2
+       },
+       {
+        "good": "salt",
+        "amount": 3
+       }
+      ],
+      [
+       {
+        "good": "eggs",
+        "amount": 8
+       },
+       {
+        "good": "fish",
+        "amount": 8
+       },
+       {
+        "good": "meat",
+        "amount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "good": "biscuits",
+     "amount": 10,
+     "time": 110,
+     "stars": 0,
+     "slots": [
+      [
+       {
+        "good": "flour",
+        "amount": 8
+       }
+      ],
+      [
+       {
+        "good": "herbs",
+        "amount": 4
+       },
+       {
+        "good": "berries",
+        "amount": 4
+       },
+       {
+        "good": "roots",
+        "amount": 4
+       },
+       {
+        "good": "eggs",
+        "amount": 4
+       },
+       {
+        "good": "salt",
+        "amount": 4
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pickled-goods",
+     "amount": 10,
+     "time": 126,
+     "stars": 0,
+     "slots": [
+      [
+       {
+        "good": "vegetables",
+        "amount": 7
+       },
+       {
+        "good": "mushrooms",
+        "amount": 7
+       },
+       {
+        "good": "roots",
+        "amount": 7
+       },
+       {
+        "good": "berries",
+        "amount": 7
+       },
+       {
+        "good": "eggs",
+        "amount": 7
+       }
+      ],
+      [
+       {
+        "good": "pottery",
+        "amount": 3
+       },
+       {
+        "good": "barrels",
+        "amount": 3
+       },
+       {
+        "good": "waterskins",
+        "amount": 3
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "finesmith",
+   "name": "Finesmith",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 10
+    },
+    {
+     "good": "bricks",
+     "amount": 10
+    }
+   ],
+   "engineWater": "storm-water",
+   "tags": [
+    "Metallurgy",
+    "Engineering"
+   ],
+   "recipes": [
+    {
+     "good": "amber",
+     "amount": 1,
+     "time": 42,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "resin",
+        "amount": 3
+       }
+      ],
+      [
+       {
+        "good": "clearance-water",
+        "amount": 10
+       },
+       {
+        "good": "oil",
+        "amount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "good": "tools",
+     "amount": 2,
+     "time": 60,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "wood",
+        "amount": 6
+       },
+       {
+        "good": "planks",
+        "amount": 1
+       }
+      ],
+      [
+       {
+        "good": "copper-bars",
+        "amount": 2
+       },
+       {
+        "good": "crystalized-dew",
+        "amount": 2
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fishing-hut",
+   "name": "Fishing Hut",
+   "kind": "camp",
+   "group": "Resource Gathering",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "wood",
+     "amount": 10
+    },
+    {
+     "good": "parts",
+     "amount": 3
+    }
+   ],
+   "recipes": [
+    {
+     "good": "fish",
+     "amount": 1,
+     "time": 15,
+     "stars": 2
+    },
+    {
+     "good": "scales",
+     "amount": 1,
+     "time": 8,
+     "stars": 2
+    },
+    {
+     "good": "algae",
+     "amount": 1,
+     "time": 8,
+     "stars": 2
+    }
+   ]
+  },
+  {
+   "id": "flawless-brewery",
+   "name": "Flawless Brewery",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 2
+    },
+    {
+     "good": "bricks",
+     "amount": 2
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "engineWater": "drizzle-water",
+   "tags": [
+    "Brewing"
+   ],
+   "recipes": [
+    {
+     "good": "ale",
+     "amount": 10,
+     "time": 105,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "grain",
+        "amount": 4
+       },
+       {
+        "good": "roots",
+        "amount": 4
+       }
+      ],
+      [
+       {
+        "good": "pottery",
+        "amount": 2
+       },
+       {
+        "good": "barrels",
+        "amount": 1
+       },
+       {
+        "good": "waterskins",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "porridge",
+     "amount": 10,
+     "time": 105,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "grain",
+        "amount": 4
+       },
+       {
+        "good": "vegetables",
+        "amount": 4
+       },
+       {
+        "good": "mushrooms",
+        "amount": 4
+       },
+       {
+        "good": "herbs",
+        "amount": 4
+       },
+       {
+        "good": "fish",
+        "amount": 4
+       }
+      ],
+      [
+       {
+        "good": "drizzle-water",
+        "amount": 6
+       },
+       {
+        "good": "clearance-water",
+        "amount": 8
+       },
+       {
+        "good": "storm-water",
+        "amount": 10
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pack-of-crops",
+     "amount": 2,
+     "time": 28,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "roots",
+        "amount": 3
+       },
+       {
+        "good": "grain",
+        "amount": 3
+       },
+       {
+        "good": "vegetables",
+        "amount": 3
+       },
+       {
+        "good": "mushrooms",
+        "amount": 3
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flawless-cellar",
+   "name": "Flawless Cellar",
+   "kind": "workshop",
+   "group": "Food Production",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "bricks",
+     "amount": 2
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "engineWater": "drizzle-water",
+   "tags": [
+    "Brewing"
+   ],
+   "recipes": [
+    {
+     "good": "wine",
+     "amount": 10,
+     "time": 63,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "berries",
+        "amount": 2
+       },
+       {
+        "good": "mushrooms",
+        "amount": 2
+       },
+       {
+        "good": "reed",
+        "amount": 2
+       }
+      ],
+      [
+       {
+        "good": "pottery",
+        "amount": 2
+       },
+       {
+        "good": "barrels",
+        "amount": 2
+       },
+       {
+        "good": "waterskins",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pickled-goods",
+     "amount": 10,
+     "time": 105,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "vegetables",
+        "amount": 4
+       },
+       {
+        "good": "mushrooms",
+        "amount": 4
+       },
+       {
+        "good": "roots",
+        "amount": 4
+       },
+       {
+        "good": "berries",
+        "amount": 4
+       },
+       {
+        "good": "eggs",
+        "amount": 4
+       }
+      ],
+      [
+       {
+        "good": "pottery",
+        "amount": 3
+       },
+       {
+        "good": "barrels",
+        "amount": 3
+       },
+       {
+        "good": "waterskins",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pack-of-provisions",
+     "amount": 3,
+     "time": 28,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "herbs",
+        "amount": 3
+       },
+       {
+        "good": "berries",
+        "amount": 3
+       },
+       {
+        "good": "insects",
+        "amount": 3
+       },
+       {
+        "good": "meat",
+        "amount": 3
+       },
+       {
+        "good": "eggs",
+        "amount": 3
+       },
+       {
+        "good": "fish",
+        "amount": 3
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flawless-cooperage",
+   "name": "Flawless Cooperage",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "bricks",
+     "amount": 2
+    }
+   ],
+   "engineWater": "clearance-water",
+   "tags": [
+    "Woodworking",
+    "Metallurgy"
+   ],
+   "recipes": [
+    {
+     "good": "barrels",
+     "amount": 10,
+     "time": 105,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "copper-bars",
+        "amount": 1
+       },
+       {
+        "good": "crystalized-dew",
+        "amount": 1
+       }
+      ],
+      [
+       {
+        "good": "planks",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "coats",
+     "amount": 10,
+     "time": 105,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "fabric",
+        "amount": 1
+       },
+       {
+        "good": "leather",
+        "amount": 1
+       }
+      ],
+      [
+       {
+        "good": "dye",
+        "amount": 2
+       },
+       {
+        "good": "resin",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pack-of-luxury-goods",
+     "amount": 2,
+     "time": 28,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "wine",
+        "amount": 3
+       },
+       {
+        "good": "training-gear",
+        "amount": 3
+       },
+       {
+        "good": "incense",
+        "amount": 3
+       },
+       {
+        "good": "scrolls",
+        "amount": 3
+       },
+       {
+        "good": "ale",
+        "amount": 3
+       },
+       {
+        "good": "tea",
+        "amount": 3
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flawless-druids-hut",
+   "name": "Flawless Druid's Hut",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "engineWater": "clearance-water",
+   "tags": [
+    "Alchemy"
+   ],
+   "recipes": [
+    {
+     "good": "oil",
+     "amount": 5,
+     "time": 63,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "grain",
+        "amount": 2
+       },
+       {
+        "good": "meat",
+        "amount": 2
+       },
+       {
+        "good": "vegetables",
+        "amount": 2
+       },
+       {
+        "good": "plant-fiber",
+        "amount": 2
+       },
+       {
+        "good": "fish",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "tea",
+     "amount": 10,
+     "time": 105,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "herbs",
+        "amount": 2
+       },
+       {
+        "good": "dye",
+        "amount": 2
+       },
+       {
+        "good": "resin",
+        "amount": 2
+       },
+       {
+        "good": "mushrooms",
+        "amount": 2
+       },
+       {
+        "good": "roots",
+        "amount": 2
+       }
+      ],
+      [
+       {
+        "good": "drizzle-water",
+        "amount": 2
+       },
+       {
+        "good": "clearance-water",
+        "amount": 3
+       },
+       {
+        "good": "storm-water",
+        "amount": 4
+       }
+      ],
+      [
+       {
+        "good": "pottery",
+        "amount": 2
+       },
+       {
+        "good": "barrels",
+        "amount": 1
+       },
+       {
+        "good": "waterskins",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "coats",
+     "amount": 10,
+     "time": 105,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "fabric",
+        "amount": 1
+       },
+       {
+        "good": "leather",
+        "amount": 1
+       }
+      ],
+      [
+       {
+        "good": "dye",
+        "amount": 2
+       },
+       {
+        "good": "resin",
+        "amount": 2
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flawless-leatherworker",
+   "name": "Flawless Leatherworker",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "bricks",
+     "amount": 2
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "engineWater": "clearance-water",
+   "tags": [
+    "Tailoring",
+    "Meat production"
+   ],
+   "recipes": [
+    {
+     "good": "waterskins",
+     "amount": 10,
+     "time": 63,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "leather",
+        "amount": 4
+       },
+       {
+        "good": "scales",
+        "amount": 4
+       }
+      ],
+      [
+       {
+        "good": "oil",
+        "amount": 2
+       },
+       {
+        "good": "meat",
+        "amount": 2
+       },
+       {
+        "good": "salt",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "boots",
+     "amount": 10,
+     "time": 126,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "leather",
+        "amount": 3
+       },
+       {
+        "good": "scales",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "training-gear",
+     "amount": 10,
+     "time": 105,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "stone",
+        "amount": 3
+       },
+       {
+        "good": "copper-bars",
+        "amount": 1
+       },
+       {
+        "good": "crystalized-dew",
+        "amount": 1
+       }
+      ],
+      [
+       {
+        "good": "planks",
+        "amount": 2
+       },
+       {
+        "good": "reed",
+        "amount": 2
+       },
+       {
+        "good": "leather",
+        "amount": 2
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flawless-rain-mill",
+   "name": "Flawless Rain Mill",
+   "kind": "workshop",
+   "group": "Food Production",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "engineWater": "clearance-water",
+   "tags": [
+    "Engineering",
+    "Farming"
+   ],
+   "recipes": [
+    {
+     "good": "flour",
+     "amount": 10,
+     "time": 63,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "grain",
+        "amount": 5
+       },
+       {
+        "good": "mushrooms",
+        "amount": 5
+       },
+       {
+        "good": "roots",
+        "amount": 5
+       },
+       {
+        "good": "algae",
+        "amount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "good": "scrolls",
+     "amount": 8,
+     "time": 63,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "leather",
+        "amount": 2
+       },
+       {
+        "good": "plant-fiber",
+        "amount": 2
+       },
+       {
+        "good": "wood",
+        "amount": 6
+       }
+      ],
+      [
+       {
+        "good": "dye",
+        "amount": 1
+       },
+       {
+        "good": "wine",
+        "amount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "good": "paste",
+     "amount": 10,
+     "time": 105,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "dye",
+        "amount": 2
+       },
+       {
+        "good": "salt",
+        "amount": 3
+       }
+      ],
+      [
+       {
+        "good": "eggs",
+        "amount": 4
+       },
+       {
+        "good": "fish",
+        "amount": 4
+       },
+       {
+        "good": "meat",
+        "amount": 4
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flawless-smelter",
+   "name": "Flawless Smelter",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "bricks",
+     "amount": 4
+    }
+   ],
+   "engineWater": "storm-water",
+   "tags": [
+    "Metallurgy",
+    "Warmth"
+   ],
+   "recipes": [
+    {
+     "good": "copper-bars",
+     "amount": 2,
+     "time": 28,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "copper-ore",
+        "amount": 4
+       },
+       {
+        "good": "scales",
+        "amount": 4
+       }
+      ],
+      [
+       {
+        "good": "wood",
+        "amount": 5
+       },
+       {
+        "good": "oil",
+        "amount": 2
+       },
+       {
+        "good": "coal",
+        "amount": 1
+       },
+       {
+        "good": "sea-marrow",
+        "amount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "good": "training-gear",
+     "amount": 10,
+     "time": 105,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "stone",
+        "amount": 3
+       },
+       {
+        "good": "copper-bars",
+        "amount": 1
+       },
+       {
+        "good": "crystalized-dew",
+        "amount": 1
+       }
+      ],
+      [
+       {
+        "good": "planks",
+        "amount": 2
+       },
+       {
+        "good": "reed",
+        "amount": 2
+       },
+       {
+        "good": "leather",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pie",
+     "amount": 10,
+     "time": 105,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "flour",
+        "amount": 6
+       }
+      ],
+      [
+       {
+        "good": "herbs",
+        "amount": 3
+       },
+       {
+        "good": "meat",
+        "amount": 3
+       },
+       {
+        "good": "insects",
+        "amount": 3
+       },
+       {
+        "good": "berries",
+        "amount": 3
+       },
+       {
+        "good": "fish",
+        "amount": 3
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "foragers-camp",
+   "name": "Foragers' Camp",
+   "kind": "camp",
+   "group": "Resource Gathering",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "wood",
+     "amount": 10
+    },
+    {
+     "good": "parts",
+     "amount": 3
+    }
+   ],
+   "tags": [
+    "Farming"
+   ],
+   "recipes": [
+    {
+     "good": "grain",
+     "amount": 1,
+     "time": 17,
+     "stars": 2
+    },
+    {
+     "good": "roots",
+     "amount": 1,
+     "time": 17,
+     "stars": 2
+    },
+    {
+     "good": "vegetables",
+     "amount": 1,
+     "time": 17,
+     "stars": 2
+    }
+   ]
+  },
+  {
+   "id": "foresters-hut",
+   "name": "Forester's Hut",
+   "kind": "farm",
+   "group": "Resource Gathering",
+   "workers": 4,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 2
+    }
+   ],
+   "tags": [
+    "Woodworking"
+   ],
+   "recipes": [
+    {
+     "good": "resin",
+     "amount": 6,
+     "stars": 2,
+     "plant": 30,
+     "harvest": 30
+    },
+    {
+     "good": "crystalized-dew",
+     "amount": 3,
+     "stars": 2,
+     "plant": 60,
+     "harvest": 60
+    }
+   ]
+  },
+  {
+   "id": "forum",
+   "name": "Forum",
+   "kind": "service",
+   "group": "City Buildings",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "fabric",
+     "amount": 4
+    },
+    {
+     "good": "bricks",
+     "amount": 16
+    }
+   ],
+   "dlc": "Keepers of the Stone",
+   "recipes": [
+    {
+     "need": "brawling",
+     "good": "training-gear",
+     "consumed": true,
+     "stars": 1
+    },
+    {
+     "need": "luxury",
+     "good": "wine",
+     "consumed": true,
+     "stars": 1
+    }
+   ]
+  },
+  {
+   "id": "furnace",
+   "name": "Furnace",
+   "kind": "workshop",
+   "group": "Food Production",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "bricks",
+     "amount": 2
+    }
+   ],
+   "engineWater": "drizzle-water",
+   "tags": [
+    "Metallurgy",
+    "Warmth"
+   ],
+   "recipes": [
+    {
+     "good": "pie",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "flour",
+        "amount": 6
+       }
+      ],
+      [
+       {
+        "good": "herbs",
+        "amount": 4
+       },
+       {
+        "good": "meat",
+        "amount": 4
+       },
+       {
+        "good": "insects",
+        "amount": 4
+       },
+       {
+        "good": "berries",
+        "amount": 4
+       },
+       {
+        "good": "fish",
+        "amount": 4
+       }
+      ]
+     ]
+    },
+    {
+     "good": "skewers",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "insects",
+        "amount": 3
+       },
+       {
+        "good": "meat",
+        "amount": 3
+       },
+       {
+        "good": "mushrooms",
+        "amount": 3
+       },
+       {
+        "good": "fish",
+        "amount": 3
+       },
+       {
+        "good": "jerky",
+        "amount": 2
+       }
+      ],
+      [
+       {
+        "good": "vegetables",
+        "amount": 4
+       },
+       {
+        "good": "roots",
+        "amount": 4
+       },
+       {
+        "good": "berries",
+        "amount": 4
+       },
+       {
+        "good": "eggs",
+        "amount": 4
+       }
+      ]
+     ]
+    },
+    {
+     "good": "copper-bars",
+     "amount": 2,
+     "time": 42,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "copper-ore",
+        "amount": 5
+       },
+       {
+        "good": "scales",
+        "amount": 5
+       }
+      ],
+      [
+       {
+        "good": "wood",
+        "amount": 5
+       },
+       {
+        "good": "oil",
+        "amount": 2
+       },
+       {
+        "good": "coal",
+        "amount": 1
+       },
+       {
+        "good": "sea-marrow",
+        "amount": 1
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "geyser-pump",
+   "name": "Geyser Pump",
+   "kind": "water",
+   "group": "Resource Gathering",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 6
+    },
+    {
+     "good": "pipes",
+     "amount": 4
+    }
+   ],
+   "tags": [
+    "Rainwater"
+   ],
+   "recipes": [
+    {
+     "good": "clearance-water",
+     "amount": 2,
+     "time": 10,
+     "stars": 0
+    },
+    {
+     "good": "drizzle-water",
+     "amount": 2,
+     "time": 10,
+     "stars": 0
+    },
+    {
+     "good": "storm-water",
+     "amount": 2,
+     "time": 10,
+     "stars": 0
+    }
+   ]
+  },
+  {
+   "id": "granary",
+   "name": "Granary",
+   "kind": "workshop",
+   "group": "Food Production",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "engineWater": "drizzle-water",
+   "tags": [
+    "Farming"
+   ],
+   "recipes": [
+    {
+     "good": "pickled-goods",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "vegetables",
+        "amount": 5
+       },
+       {
+        "good": "mushrooms",
+        "amount": 5
+       },
+       {
+        "good": "roots",
+        "amount": 5
+       },
+       {
+        "good": "berries",
+        "amount": 5
+       },
+       {
+        "good": "eggs",
+        "amount": 5
+       }
+      ],
+      [
+       {
+        "good": "pottery",
+        "amount": 3
+       },
+       {
+        "good": "barrels",
+        "amount": 3
+       },
+       {
+        "good": "waterskins",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "fabric",
+     "amount": 2,
+     "time": 42,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "plant-fiber",
+        "amount": 3
+       },
+       {
+        "good": "reed",
+        "amount": 3
+       },
+       {
+        "good": "algae",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pack-of-crops",
+     "amount": 2,
+     "time": 42,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "roots",
+        "amount": 4
+       },
+       {
+        "good": "grain",
+        "amount": 4
+       },
+       {
+        "good": "vegetables",
+        "amount": 4
+       },
+       {
+        "good": "mushrooms",
+        "amount": 4
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "greenhouse",
+   "name": "Greenhouse",
+   "kind": "workshop",
+   "group": "Food Production",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "bricks",
+     "amount": 2
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "tags": [
+    "Farming"
+   ],
+   "recipes": [
+    {
+     "good": "mushrooms",
+     "amount": 4,
+     "time": 84,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "drizzle-water",
+        "amount": 4
+       }
+      ]
+     ]
+    },
+    {
+     "good": "herbs",
+     "amount": 4,
+     "time": 84,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "drizzle-water",
+        "amount": 4
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "grill",
+   "name": "Grill",
+   "kind": "workshop",
+   "group": "Food Production",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "bricks",
+     "amount": 2
+    }
+   ],
+   "engineWater": "drizzle-water",
+   "tags": [
+    "Meat production",
+    "Warmth"
+   ],
+   "recipes": [
+    {
+     "good": "skewers",
+     "amount": 10,
+     "time": 105,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "insects",
+        "amount": 2
+       },
+       {
+        "good": "meat",
+        "amount": 2
+       },
+       {
+        "good": "mushrooms",
+        "amount": 2
+       },
+       {
+        "good": "fish",
+        "amount": 2
+       },
+       {
+        "good": "jerky",
+        "amount": 1
+       }
+      ],
+      [
+       {
+        "good": "vegetables",
+        "amount": 3
+       },
+       {
+        "good": "roots",
+        "amount": 3
+       },
+       {
+        "good": "berries",
+        "amount": 3
+       },
+       {
+        "good": "eggs",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "paste",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "dye",
+        "amount": 2
+       },
+       {
+        "good": "salt",
+        "amount": 3
+       }
+      ],
+      [
+       {
+        "good": "eggs",
+        "amount": 5
+       },
+       {
+        "good": "fish",
+        "amount": 5
+       },
+       {
+        "good": "meat",
+        "amount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "good": "copper-bars",
+     "amount": 2,
+     "time": 42,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "copper-ore",
+        "amount": 6
+       },
+       {
+        "good": "scales",
+        "amount": 6
+       }
+      ],
+      [
+       {
+        "good": "wood",
+        "amount": 5
+       },
+       {
+        "good": "oil",
+        "amount": 2
+       },
+       {
+        "good": "coal",
+        "amount": 1
+       },
+       {
+        "good": "sea-marrow",
+        "amount": 1
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "guild-house",
+   "name": "Guild House",
+   "kind": "service",
+   "group": "City Buildings",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 40
+    },
+    {
+     "good": "fabric",
+     "amount": 4
+    }
+   ],
+   "recipes": [
+    {
+     "need": "luxury",
+     "good": "wine",
+     "consumed": true,
+     "stars": 1
+    },
+    {
+     "need": "education",
+     "good": "scrolls",
+     "consumed": true,
+     "stars": 1
+    }
+   ]
+  },
+  {
+   "id": "hallowed-herb-garden",
+   "name": "Hallowed Herb Garden",
+   "kind": "farm",
+   "group": "Food Production",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 2
+    }
+   ],
+   "tags": [
+    "Farming"
+   ],
+   "recipes": [
+    {
+     "good": "roots",
+     "amount": 9,
+     "stars": 3,
+     "plant": 30,
+     "harvest": 30
+    },
+    {
+     "good": "herbs",
+     "amount": 9,
+     "stars": 3,
+     "plant": 30,
+     "harvest": 30
+    }
+   ]
+  },
+  {
+   "id": "hallowed-small-farm",
+   "name": "Hallowed Small Farm",
+   "kind": "farm",
+   "group": "Food Production",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 2
+    }
+   ],
+   "tags": [
+    "Farming"
+   ],
+   "recipes": [
+    {
+     "good": "vegetables",
+     "amount": 9,
+     "stars": 3,
+     "plant": 30,
+     "harvest": 30
+    },
+    {
+     "good": "grain",
+     "amount": 9,
+     "stars": 3,
+     "plant": 30,
+     "harvest": 30
+    }
+   ]
+  },
+  {
+   "id": "harvesters-camp",
+   "name": "Harvesters' Camp",
+   "kind": "camp",
+   "group": "Resource Gathering",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "wood",
+     "amount": 10
+    },
+    {
+     "good": "parts",
+     "amount": 3
+    }
+   ],
+   "recipes": [
+    {
+     "good": "plant-fiber",
+     "amount": 1,
+     "time": 8,
+     "stars": 2
+    },
+    {
+     "good": "reed",
+     "amount": 1,
+     "time": 8,
+     "stars": 2
+    },
+    {
+     "good": "leather",
+     "amount": 1,
+     "time": 8,
+     "stars": 2
+    }
+   ]
+  },
+  {
+   "id": "herb-garden",
+   "name": "Herb Garden",
+   "kind": "farm",
+   "group": "Food Production",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 2
+    }
+   ],
+   "tags": [
+    "Farming"
+   ],
+   "recipes": [
+    {
+     "good": "roots",
+     "amount": 3,
+     "stars": 1,
+     "plant": 30,
+     "harvest": 30
+    },
+    {
+     "good": "herbs",
+     "amount": 6,
+     "stars": 2,
+     "plant": 30,
+     "harvest": 30
+    }
+   ]
+  },
+  {
+   "id": "herbalists-camp",
+   "name": "Herbalists' Camp",
+   "kind": "camp",
+   "group": "Resource Gathering",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "wood",
+     "amount": 10
+    },
+    {
+     "good": "parts",
+     "amount": 3
+    }
+   ],
+   "tags": [
+    "Alchemy"
+   ],
+   "recipes": [
+    {
+     "good": "herbs",
+     "amount": 1,
+     "time": 17,
+     "stars": 2
+    },
+    {
+     "good": "berries",
+     "amount": 1,
+     "time": 17,
+     "stars": 2
+    },
+    {
+     "good": "mushrooms",
+     "amount": 1,
+     "time": 17,
+     "stars": 2
+    }
+   ]
+  },
+  {
+   "id": "holy-guild-house",
+   "name": "Holy Guild House",
+   "kind": "service",
+   "group": "City Buildings",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 40
+    },
+    {
+     "good": "fabric",
+     "amount": 4
+    }
+   ],
+   "recipes": [
+    {
+     "need": "luxury",
+     "good": "wine",
+     "consumed": true,
+     "stars": 1
+    },
+    {
+     "need": "education",
+     "good": "scrolls",
+     "consumed": true,
+     "stars": 1
+    }
+   ]
+  },
+  {
+   "id": "holy-market",
+   "name": "Holy Market",
+   "kind": "service",
+   "group": "City Buildings",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 20
+    },
+    {
+     "good": "fabric",
+     "amount": 12
+    }
+   ],
+   "recipes": [
+    {
+     "need": "leisure",
+     "good": "ale",
+     "consumed": true,
+     "stars": 1
+    },
+    {
+     "need": "treatment",
+     "good": "tea",
+     "consumed": true,
+     "stars": 1
+    }
+   ]
+  },
+  {
+   "id": "holy-temple",
+   "name": "Holy Temple",
+   "kind": "service",
+   "group": "City Buildings",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 10
+    },
+    {
+     "good": "bricks",
+     "amount": 8
+    },
+    {
+     "good": "fabric",
+     "amount": 8
+    }
+   ],
+   "tags": [
+    "Warmth"
+   ],
+   "recipes": [
+    {
+     "need": "religion",
+     "good": "incense",
+     "consumed": true,
+     "stars": 1
+    },
+    {
+     "need": "education",
+     "good": "scrolls",
+     "consumed": true,
+     "stars": 1
+    }
+   ]
+  },
+  {
+   "id": "homestead",
+   "name": "Homestead",
+   "kind": "farm",
+   "group": "Food Production",
+   "workers": 4,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "bricks",
+     "amount": 2
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "tags": [
+    "Farming"
+   ],
+   "recipes": [
+    {
+     "good": "grain",
+     "amount": 9,
+     "stars": 3,
+     "plant": 30,
+     "harvest": 30
+    },
+    {
+     "good": "plant-fiber",
+     "amount": 9,
+     "stars": 3,
+     "plant": 30,
+     "harvest": 30
+    },
+    {
+     "good": "vegetables",
+     "amount": 6,
+     "stars": 2,
+     "plant": 30,
+     "harvest": 30
+    },
+    {
+     "good": "mushrooms",
+     "amount": 6,
+     "stars": 2,
+     "plant": 30,
+     "harvest": 30
+    }
+   ]
+  },
+  {
+   "id": "kiln",
+   "name": "Kiln",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "bricks",
+     "amount": 4
+    }
+   ],
+   "engineWater": "storm-water",
+   "tags": [
+    "Warmth",
+    "Masonry"
+   ],
+   "recipes": [
+    {
+     "good": "coal",
+     "amount": 5,
+     "time": 84,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "wood",
+        "amount": 10
+       },
+       {
+        "good": "algae",
+        "amount": 4
+       }
+      ]
+     ]
+    },
+    {
+     "good": "bricks",
+     "amount": 2,
+     "time": 42,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "clay",
+        "amount": 4
+       },
+       {
+        "good": "stone",
+        "amount": 4
+       }
+      ]
+     ]
+    },
+    {
+     "good": "jerky",
+     "amount": 10,
+     "time": 126,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "insects",
+        "amount": 6
+       },
+       {
+        "good": "meat",
+        "amount": 6
+       }
+      ],
+      [
+       {
+        "good": "wood",
+        "amount": 5
+       },
+       {
+        "good": "oil",
+        "amount": 2
+       },
+       {
+        "good": "salt",
+        "amount": 2
+       },
+       {
+        "good": "coal",
+        "amount": 1
+       },
+       {
+        "good": "sea-marrow",
+        "amount": 1
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "leatherworker",
+   "name": "Leatherworker",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "bricks",
+     "amount": 2
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "engineWater": "clearance-water",
+   "tags": [
+    "Tailoring",
+    "Meat production"
+   ],
+   "recipes": [
+    {
+     "good": "waterskins",
+     "amount": 10,
+     "time": 63,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "leather",
+        "amount": 4
+       },
+       {
+        "good": "scales",
+        "amount": 4
+       }
+      ],
+      [
+       {
+        "good": "oil",
+        "amount": 2
+       },
+       {
+        "good": "meat",
+        "amount": 2
+       },
+       {
+        "good": "salt",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "boots",
+     "amount": 10,
+     "time": 168,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "leather",
+        "amount": 4
+       },
+       {
+        "good": "scales",
+        "amount": 4
+       }
+      ]
+     ]
+    },
+    {
+     "good": "training-gear",
+     "amount": 10,
+     "time": 126,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "stone",
+        "amount": 8
+       },
+       {
+        "good": "copper-bars",
+        "amount": 3
+       },
+       {
+        "good": "crystalized-dew",
+        "amount": 3
+       }
+      ],
+      [
+       {
+        "good": "planks",
+        "amount": 3
+       },
+       {
+        "good": "reed",
+        "amount": 3
+       },
+       {
+        "good": "leather",
+        "amount": 3
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lumber-mill",
+   "name": "Lumber Mill",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "bricks",
+     "amount": 2
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "engineWater": "storm-water",
+   "tags": [
+    "Woodworking"
+   ],
+   "recipes": [
+    {
+     "good": "planks",
+     "amount": 2,
+     "time": 28,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "wood",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "scrolls",
+     "amount": 8,
+     "time": 84,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "leather",
+        "amount": 4
+       },
+       {
+        "good": "plant-fiber",
+        "amount": 4
+       },
+       {
+        "good": "wood",
+        "amount": 10
+       }
+      ],
+      [
+       {
+        "good": "dye",
+        "amount": 3
+       },
+       {
+        "good": "wine",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pack-of-trade-goods",
+     "amount": 2,
+     "time": 42,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "dye",
+        "amount": 8
+       },
+       {
+        "good": "oil",
+        "amount": 8
+       },
+       {
+        "good": "flour",
+        "amount": 6
+       },
+       {
+        "good": "pottery",
+        "amount": 6
+       },
+       {
+        "good": "barrels",
+        "amount": 6
+       },
+       {
+        "good": "waterskins",
+        "amount": 6
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "makeshift-post",
+   "name": "Makeshift Post",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "wood",
+     "amount": 5
+    }
+   ],
+   "engineWater": "clearance-water",
+   "recipes": [
+    {
+     "good": "pack-of-crops",
+     "amount": 2,
+     "time": 56,
+     "stars": 0,
+     "slots": [
+      [
+       {
+        "good": "roots",
+        "amount": 6
+       },
+       {
+        "good": "grain",
+        "amount": 6
+       },
+       {
+        "good": "vegetables",
+        "amount": 6
+       },
+       {
+        "good": "mushrooms",
+        "amount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pack-of-provisions",
+     "amount": 3,
+     "time": 56,
+     "stars": 0,
+     "slots": [
+      [
+       {
+        "good": "herbs",
+        "amount": 6
+       },
+       {
+        "good": "berries",
+        "amount": 6
+       },
+       {
+        "good": "insects",
+        "amount": 6
+       },
+       {
+        "good": "meat",
+        "amount": 6
+       },
+       {
+        "good": "eggs",
+        "amount": 6
+       },
+       {
+        "good": "fish",
+        "amount": 6
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pack-of-building-materials",
+     "amount": 2,
+     "time": 56,
+     "stars": 0,
+     "slots": [
+      [
+       {
+        "good": "planks",
+        "amount": 10
+       },
+       {
+        "good": "fabric",
+        "amount": 6
+       },
+       {
+        "good": "bricks",
+        "amount": 6
+       },
+       {
+        "good": "copper-ore",
+        "amount": 14
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "manufactory",
+   "name": "Manufactory",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "engineWater": "storm-water",
+   "tags": [
+    "Tailoring"
+   ],
+   "recipes": [
+    {
+     "good": "fabric",
+     "amount": 2,
+     "time": 42,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "plant-fiber",
+        "amount": 3
+       },
+       {
+        "good": "reed",
+        "amount": 3
+       },
+       {
+        "good": "algae",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "barrels",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "copper-bars",
+        "amount": 2
+       },
+       {
+        "good": "crystalized-dew",
+        "amount": 2
+       }
+      ],
+      [
+       {
+        "good": "planks",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "dye",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "insects",
+        "amount": 4
+       },
+       {
+        "good": "berries",
+        "amount": 4
+       },
+       {
+        "good": "copper-ore",
+        "amount": 4
+       },
+       {
+        "good": "scales",
+        "amount": 4
+       },
+       {
+        "good": "coal",
+        "amount": 3
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "market",
+   "name": "Market",
+   "kind": "service",
+   "group": "City Buildings",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 20
+    },
+    {
+     "good": "fabric",
+     "amount": 12
+    }
+   ],
+   "recipes": [
+    {
+     "need": "leisure",
+     "good": "ale",
+     "consumed": true,
+     "stars": 1
+    },
+    {
+     "need": "treatment",
+     "good": "tea",
+     "consumed": true,
+     "stars": 1
+    }
+   ]
+  },
+  {
+   "id": "mine",
+   "name": "Mine",
+   "kind": "mine",
+   "group": "Resource Gathering",
+   "workers": 4,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 2
+    },
+    {
+     "good": "bricks",
+     "amount": 4
+    },
+    {
+     "good": "parts",
+     "amount": 2
+    }
+   ],
+   "tags": [
+    "Metallurgy",
+    "Engineering"
+   ],
+   "recipes": [
+    {
+     "good": "coal",
+     "amount": 1,
+     "time": 35,
+     "stars": 2,
+     "extra": [
+      {
+       "good": "stone",
+       "amount": 1,
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "good": "copper-ore",
+     "amount": 1,
+     "time": 30,
+     "stars": 2,
+     "extra": [
+      {
+       "good": "clay",
+       "amount": 1,
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "good": "salt",
+     "amount": 1,
+     "time": 30,
+     "stars": 2,
+     "extra": [
+      {
+       "good": "sea-marrow",
+       "amount": 1,
+       "chance": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "monastery",
+   "name": "Monastery",
+   "kind": "service",
+   "group": "City Buildings",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "bricks",
+     "amount": 20
+    }
+   ],
+   "tags": [
+    "Warmth",
+    "Brewing"
+   ],
+   "recipes": [
+    {
+     "need": "religion",
+     "good": "incense",
+     "consumed": true,
+     "stars": 1
+    },
+    {
+     "need": "leisure",
+     "good": "ale",
+     "consumed": true,
+     "stars": 1
+    }
+   ]
+  },
+  {
+   "id": "pantry",
+   "name": "Pantry",
+   "kind": "workshop",
+   "group": "Food Production",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "dlc": "Keepers of the Stone",
+   "engineWater": "drizzle-water",
+   "tags": [
+    "Farming"
+   ],
+   "recipes": [
+    {
+     "good": "porridge",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "grain",
+        "amount": 5
+       },
+       {
+        "good": "vegetables",
+        "amount": 5
+       },
+       {
+        "good": "mushrooms",
+        "amount": 5
+       },
+       {
+        "good": "herbs",
+        "amount": 5
+       },
+       {
+        "good": "fish",
+        "amount": 5
+       }
+      ],
+      [
+       {
+        "good": "drizzle-water",
+        "amount": 7
+       },
+       {
+        "good": "clearance-water",
+        "amount": 9
+       },
+       {
+        "good": "storm-water",
+        "amount": 11
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pie",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "flour",
+        "amount": 6
+       }
+      ],
+      [
+       {
+        "good": "herbs",
+        "amount": 4
+       },
+       {
+        "good": "meat",
+        "amount": 4
+       },
+       {
+        "good": "insects",
+        "amount": 4
+       },
+       {
+        "good": "berries",
+        "amount": 4
+       },
+       {
+        "good": "fish",
+        "amount": 4
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pack-of-luxury-goods",
+     "amount": 2,
+     "time": 42,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "wine",
+        "amount": 4
+       },
+       {
+        "good": "training-gear",
+        "amount": 4
+       },
+       {
+        "good": "incense",
+        "amount": 4
+       },
+       {
+        "good": "scrolls",
+        "amount": 4
+       },
+       {
+        "good": "ale",
+        "amount": 4
+       },
+       {
+        "good": "tea",
+        "amount": 4
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "plantation",
+   "name": "Plantation",
+   "kind": "farm",
+   "group": "Food Production",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 2
+    }
+   ],
+   "tags": [
+    "Farming"
+   ],
+   "recipes": [
+    {
+     "good": "berries",
+     "amount": 6,
+     "stars": 2,
+     "plant": 30,
+     "harvest": 30
+    },
+    {
+     "good": "plant-fiber",
+     "amount": 6,
+     "stars": 2,
+     "plant": 30,
+     "harvest": 30
+    }
+   ]
+  },
+  {
+   "id": "press",
+   "name": "Press",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "bricks",
+     "amount": 2
+    }
+   ],
+   "engineWater": "clearance-water",
+   "tags": [
+    "Engineering"
+   ],
+   "recipes": [
+    {
+     "good": "oil",
+     "amount": 5,
+     "time": 63,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "grain",
+        "amount": 2
+       },
+       {
+        "good": "meat",
+        "amount": 2
+       },
+       {
+        "good": "vegetables",
+        "amount": 2
+       },
+       {
+        "good": "plant-fiber",
+        "amount": 2
+       },
+       {
+        "good": "fish",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "flour",
+     "amount": 10,
+     "time": 84,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "grain",
+        "amount": 8
+       },
+       {
+        "good": "mushrooms",
+        "amount": 8
+       },
+       {
+        "good": "roots",
+        "amount": 8
+       },
+       {
+        "good": "algae",
+        "amount": 8
+       }
+      ]
+     ]
+    },
+    {
+     "good": "paste",
+     "amount": 10,
+     "time": 126,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "dye",
+        "amount": 2
+       },
+       {
+        "good": "salt",
+        "amount": 3
+       }
+      ],
+      [
+       {
+        "good": "eggs",
+        "amount": 6
+       },
+       {
+        "good": "fish",
+        "amount": 6
+       },
+       {
+        "good": "meat",
+        "amount": 6
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "provisioner",
+   "name": "Provisioner",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 8
+    },
+    {
+     "good": "fabric",
+     "amount": 4
+    }
+   ],
+   "engineWater": "clearance-water",
+   "recipes": [
+    {
+     "good": "flour",
+     "amount": 10,
+     "time": 63,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "grain",
+        "amount": 7
+       },
+       {
+        "good": "mushrooms",
+        "amount": 7
+       },
+       {
+        "good": "roots",
+        "amount": 7
+       },
+       {
+        "good": "algae",
+        "amount": 7
+       }
+      ]
+     ]
+    },
+    {
+     "good": "barrels",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "copper-bars",
+        "amount": 2
+       },
+       {
+        "good": "crystalized-dew",
+        "amount": 2
+       }
+      ],
+      [
+       {
+        "good": "planks",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pack-of-provisions",
+     "amount": 3,
+     "time": 42,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "herbs",
+        "amount": 4
+       },
+       {
+        "good": "berries",
+        "amount": 4
+       },
+       {
+        "good": "insects",
+        "amount": 4
+       },
+       {
+        "good": "meat",
+        "amount": 4
+       },
+       {
+        "good": "eggs",
+        "amount": 4
+       },
+       {
+        "good": "fish",
+        "amount": 4
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rain-collector",
+   "name": "Rain Collector",
+   "kind": "water",
+   "group": "Resource Gathering",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 2
+    },
+    {
+     "good": "parts",
+     "amount": 3
+    }
+   ],
+   "tags": [
+    "Rainwater"
+   ],
+   "recipes": [
+    {
+     "good": "drizzle-water",
+     "amount": 2,
+     "time": 20,
+     "stars": 1
+    },
+    {
+     "good": "clearance-water",
+     "amount": 2,
+     "time": 20,
+     "stars": 1
+    },
+    {
+     "good": "storm-water",
+     "amount": 2,
+     "time": 20,
+     "stars": 1
+    }
+   ]
+  },
+  {
+   "id": "rain-mill",
+   "name": "Rain Mill",
+   "kind": "workshop",
+   "group": "Food Production",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "engineWater": "clearance-water",
+   "tags": [
+    "Engineering",
+    "Farming"
+   ],
+   "recipes": [
+    {
+     "good": "flour",
+     "amount": 10,
+     "time": 63,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "grain",
+        "amount": 5
+       },
+       {
+        "good": "mushrooms",
+        "amount": 5
+       },
+       {
+        "good": "roots",
+        "amount": 5
+       },
+       {
+        "good": "algae",
+        "amount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "good": "scrolls",
+     "amount": 8,
+     "time": 84,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "leather",
+        "amount": 4
+       },
+       {
+        "good": "plant-fiber",
+        "amount": 4
+       },
+       {
+        "good": "wood",
+        "amount": 10
+       }
+      ],
+      [
+       {
+        "good": "dye",
+        "amount": 3
+       },
+       {
+        "good": "wine",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "paste",
+     "amount": 10,
+     "time": 126,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "dye",
+        "amount": 2
+       },
+       {
+        "good": "salt",
+        "amount": 3
+       }
+      ],
+      [
+       {
+        "good": "eggs",
+        "amount": 6
+       },
+       {
+        "good": "fish",
+        "amount": 6
+       },
+       {
+        "good": "meat",
+        "amount": 6
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rainpunk-foundry",
+   "name": "Rainpunk Foundry",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 8
+    },
+    {
+     "good": "bricks",
+     "amount": 2
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "engineWater": "storm-water",
+   "tags": [
+    "Metallurgy",
+    "Engineering",
+    "Rainwater"
+   ],
+   "recipes": [
+    {
+     "good": "parts",
+     "amount": 1,
+     "time": 90,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "copper-bars",
+        "amount": 3
+       },
+       {
+        "good": "crystalized-dew",
+        "amount": 3
+       }
+      ],
+      [
+       {
+        "good": "coal",
+        "amount": 1
+       },
+       {
+        "good": "sea-marrow",
+        "amount": 1
+       },
+       {
+        "good": "oil",
+        "amount": 1
+       },
+       {
+        "good": "wood",
+        "amount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "good": "wildfire-essence",
+     "amount": 1,
+     "time": 90,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "coal",
+        "amount": 5
+       },
+       {
+        "good": "sea-marrow",
+        "amount": 5
+       },
+       {
+        "good": "oil",
+        "amount": 5
+       },
+       {
+        "good": "wood",
+        "amount": 15
+       }
+      ],
+      [
+       {
+        "good": "pottery",
+        "amount": 1
+       },
+       {
+        "good": "waterskins",
+        "amount": 1
+       },
+       {
+        "good": "barrels",
+        "amount": 1
+       }
+      ],
+      [
+       {
+        "good": "drizzle-water",
+        "amount": 10
+       },
+       {
+        "good": "clearance-water",
+        "amount": 10
+       },
+       {
+        "good": "storm-water",
+        "amount": 10
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ranch",
+   "name": "Ranch",
+   "kind": "workshop",
+   "group": "Food Production",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    }
+   ],
+   "engineWater": "drizzle-water",
+   "tags": [
+    "Meat production"
+   ],
+   "recipes": [
+    {
+     "good": "meat",
+     "amount": 10,
+     "time": 84,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "plant-fiber",
+        "amount": 8
+       },
+       {
+        "good": "reed",
+        "amount": 8
+       },
+       {
+        "good": "algae",
+        "amount": 8
+       },
+       {
+        "good": "grain",
+        "amount": 8
+       },
+       {
+        "good": "vegetables",
+        "amount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "good": "leather",
+     "amount": 4,
+     "time": 42,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "algae",
+        "amount": 2
+       },
+       {
+        "good": "reed",
+        "amount": 2
+       },
+       {
+        "good": "grain",
+        "amount": 2
+       },
+       {
+        "good": "vegetables",
+        "amount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "good": "eggs",
+     "amount": 5,
+     "time": 84,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "grain",
+        "amount": 3
+       },
+       {
+        "good": "insects",
+        "amount": 2
+       },
+       {
+        "good": "reed",
+        "amount": 2
+       },
+       {
+        "good": "berries",
+        "amount": 2
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "scribe",
+   "name": "Scribe",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "engineWater": "clearance-water",
+   "tags": [
+    "Brewing"
+   ],
+   "recipes": [
+    {
+     "good": "scrolls",
+     "amount": 8,
+     "time": 63,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "leather",
+        "amount": 2
+       },
+       {
+        "good": "plant-fiber",
+        "amount": 2
+       },
+       {
+        "good": "wood",
+        "amount": 6
+       }
+      ],
+      [
+       {
+        "good": "dye",
+        "amount": 1
+       },
+       {
+        "good": "wine",
+        "amount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pack-of-trade-goods",
+     "amount": 2,
+     "time": 42,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "dye",
+        "amount": 6
+       },
+       {
+        "good": "oil",
+        "amount": 6
+       },
+       {
+        "good": "flour",
+        "amount": 4
+       },
+       {
+        "good": "pottery",
+        "amount": 4
+       },
+       {
+        "good": "barrels",
+        "amount": 4
+       },
+       {
+        "good": "waterskins",
+        "amount": 4
+       }
+      ]
+     ]
+    },
+    {
+     "good": "ale",
+     "amount": 10,
+     "time": 126,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "grain",
+        "amount": 6
+       },
+       {
+        "good": "roots",
+        "amount": 6
+       }
+      ],
+      [
+       {
+        "good": "pottery",
+        "amount": 3
+       },
+       {
+        "good": "barrels",
+        "amount": 2
+       },
+       {
+        "good": "waterskins",
+        "amount": 3
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "small-farm",
+   "name": "Small Farm",
+   "kind": "farm",
+   "group": "Food Production",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 2
+    }
+   ],
+   "tags": [
+    "Farming"
+   ],
+   "recipes": [
+    {
+     "good": "vegetables",
+     "amount": 3,
+     "stars": 1,
+     "plant": 30,
+     "harvest": 30
+    },
+    {
+     "good": "grain",
+     "amount": 6,
+     "stars": 2,
+     "plant": 30,
+     "harvest": 30
+    }
+   ]
+  },
+  {
+   "id": "small-fishing-hut",
+   "name": "Small Fishing Hut",
+   "kind": "camp",
+   "group": "Resource Gathering",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "wood",
+     "amount": 10
+    },
+    {
+     "good": "parts",
+     "amount": 3
+    }
+   ],
+   "recipes": [
+    {
+     "good": "fish",
+     "amount": 1,
+     "time": 20,
+     "stars": 1
+    },
+    {
+     "good": "scales",
+     "amount": 1,
+     "time": 12,
+     "stars": 1
+    },
+    {
+     "good": "algae",
+     "amount": 1,
+     "time": 12,
+     "stars": 1
+    }
+   ]
+  },
+  {
+   "id": "small-foragers-camp",
+   "name": "Small Foragers' Camp",
+   "kind": "camp",
+   "group": "Resource Gathering",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "wood",
+     "amount": 10
+    },
+    {
+     "good": "parts",
+     "amount": 3
+    }
+   ],
+   "tags": [
+    "Farming"
+   ],
+   "recipes": [
+    {
+     "good": "grain",
+     "amount": 1,
+     "time": 25,
+     "stars": 1
+    },
+    {
+     "good": "roots",
+     "amount": 1,
+     "time": 25,
+     "stars": 1
+    },
+    {
+     "good": "vegetables",
+     "amount": 1,
+     "time": 25,
+     "stars": 1
+    }
+   ]
+  },
+  {
+   "id": "small-herbalists-camp",
+   "name": "Small Herbalists' Camp",
+   "kind": "camp",
+   "group": "Resource Gathering",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "wood",
+     "amount": 10
+    },
+    {
+     "good": "parts",
+     "amount": 3
+    }
+   ],
+   "tags": [
+    "Alchemy"
+   ],
+   "recipes": [
+    {
+     "good": "herbs",
+     "amount": 1,
+     "time": 25,
+     "stars": 1
+    },
+    {
+     "good": "berries",
+     "amount": 1,
+     "time": 25,
+     "stars": 1
+    },
+    {
+     "good": "mushrooms",
+     "amount": 1,
+     "time": 25,
+     "stars": 1
+    }
+   ]
+  },
+  {
+   "id": "small-trappers-camp",
+   "name": "Small Trappers' Camp",
+   "kind": "camp",
+   "group": "Resource Gathering",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "wood",
+     "amount": 10
+    },
+    {
+     "good": "parts",
+     "amount": 3
+    }
+   ],
+   "tags": [
+    "Meat production"
+   ],
+   "recipes": [
+    {
+     "good": "meat",
+     "amount": 1,
+     "time": 25,
+     "stars": 1
+    },
+    {
+     "good": "insects",
+     "amount": 1,
+     "time": 25,
+     "stars": 1
+    },
+    {
+     "good": "eggs",
+     "amount": 1,
+     "time": 25,
+     "stars": 1
+    }
+   ]
+  },
+  {
+   "id": "smelter",
+   "name": "Smelter",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "bricks",
+     "amount": 4
+    }
+   ],
+   "engineWater": "storm-water",
+   "tags": [
+    "Metallurgy",
+    "Warmth"
+   ],
+   "recipes": [
+    {
+     "good": "copper-bars",
+     "amount": 2,
+     "time": 28,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "copper-ore",
+        "amount": 4
+       },
+       {
+        "good": "scales",
+        "amount": 4
+       }
+      ],
+      [
+       {
+        "good": "wood",
+        "amount": 5
+       },
+       {
+        "good": "oil",
+        "amount": 2
+       },
+       {
+        "good": "coal",
+        "amount": 1
+       },
+       {
+        "good": "sea-marrow",
+        "amount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "good": "training-gear",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "stone",
+        "amount": 5
+       },
+       {
+        "good": "copper-bars",
+        "amount": 2
+       },
+       {
+        "good": "crystalized-dew",
+        "amount": 2
+       }
+      ],
+      [
+       {
+        "good": "planks",
+        "amount": 3
+       },
+       {
+        "good": "reed",
+        "amount": 3
+       },
+       {
+        "good": "leather",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pie",
+     "amount": 10,
+     "time": 126,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "flour",
+        "amount": 6
+       }
+      ],
+      [
+       {
+        "good": "herbs",
+        "amount": 5
+       },
+       {
+        "good": "meat",
+        "amount": 5
+       },
+       {
+        "good": "insects",
+        "amount": 5
+       },
+       {
+        "good": "berries",
+        "amount": 5
+       },
+       {
+        "good": "fish",
+        "amount": 5
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "smithy",
+   "name": "Smithy",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "bricks",
+     "amount": 2
+    }
+   ],
+   "engineWater": "storm-water",
+   "tags": [
+    "Engineering",
+    "Metallurgy",
+    "Warmth"
+   ],
+   "recipes": [
+    {
+     "good": "tools",
+     "amount": 2,
+     "time": 75,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "wood",
+        "amount": 8
+       },
+       {
+        "good": "planks",
+        "amount": 2
+       }
+      ],
+      [
+       {
+        "good": "copper-bars",
+        "amount": 3
+       },
+       {
+        "good": "crystalized-dew",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pipes",
+     "amount": 3,
+     "time": 60,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "copper-bars",
+        "amount": 2
+       },
+       {
+        "good": "crystalized-dew",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pack-of-trade-goods",
+     "amount": 2,
+     "time": 42,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "dye",
+        "amount": 6
+       },
+       {
+        "good": "oil",
+        "amount": 6
+       },
+       {
+        "good": "flour",
+        "amount": 4
+       },
+       {
+        "good": "pottery",
+        "amount": 4
+       },
+       {
+        "good": "barrels",
+        "amount": 4
+       },
+       {
+        "good": "waterskins",
+        "amount": 4
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "smokehouse",
+   "name": "Smokehouse",
+   "kind": "workshop",
+   "group": "Food Production",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "engineWater": "drizzle-water",
+   "tags": [
+    "Warmth",
+    "Meat production"
+   ],
+   "recipes": [
+    {
+     "good": "jerky",
+     "amount": 10,
+     "time": 105,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "insects",
+        "amount": 4
+       },
+       {
+        "good": "meat",
+        "amount": 4
+       }
+      ],
+      [
+       {
+        "good": "wood",
+        "amount": 5
+       },
+       {
+        "good": "oil",
+        "amount": 2
+       },
+       {
+        "good": "salt",
+        "amount": 2
+       },
+       {
+        "good": "coal",
+        "amount": 1
+       },
+       {
+        "good": "sea-marrow",
+        "amount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pottery",
+     "amount": 5,
+     "time": 84,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "clay",
+        "amount": 4
+       }
+      ],
+      [
+       {
+        "good": "wood",
+        "amount": 5
+       },
+       {
+        "good": "oil",
+        "amount": 2
+       },
+       {
+        "good": "coal",
+        "amount": 1
+       },
+       {
+        "good": "sea-marrow",
+        "amount": 1
+       }
+      ]
+     ]
+    },
+    {
+     "good": "incense",
+     "amount": 10,
+     "time": 126,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "herbs",
+        "amount": 6
+       },
+       {
+        "good": "roots",
+        "amount": 6
+       },
+       {
+        "good": "insects",
+        "amount": 6
+       },
+       {
+        "good": "scales",
+        "amount": 6
+       },
+       {
+        "good": "salt",
+        "amount": 6
+       },
+       {
+        "good": "resin",
+        "amount": 8
+       }
+      ],
+      [
+       {
+        "good": "wood",
+        "amount": 6
+       },
+       {
+        "good": "oil",
+        "amount": 3
+       },
+       {
+        "good": "coal",
+        "amount": 2
+       },
+       {
+        "good": "sea-marrow",
+        "amount": 2
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "stamping-mill",
+   "name": "Stamping Mill",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "bricks",
+     "amount": 2
+    }
+   ],
+   "engineWater": "clearance-water",
+   "tags": [
+    "Metallurgy",
+    "Engineering",
+    "Masonry"
+   ],
+   "recipes": [
+    {
+     "good": "bricks",
+     "amount": 2,
+     "time": 42,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "clay",
+        "amount": 3
+       },
+       {
+        "good": "stone",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "flour",
+     "amount": 10,
+     "time": 63,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "grain",
+        "amount": 7
+       },
+       {
+        "good": "mushrooms",
+        "amount": 7
+       },
+       {
+        "good": "roots",
+        "amount": 7
+       },
+       {
+        "good": "algae",
+        "amount": 7
+       }
+      ]
+     ]
+    },
+    {
+     "good": "copper-bars",
+     "amount": 2,
+     "time": 42,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "copper-ore",
+        "amount": 5
+       },
+       {
+        "good": "scales",
+        "amount": 5
+       }
+      ],
+      [
+       {
+        "good": "wood",
+        "amount": 5
+       },
+       {
+        "good": "oil",
+        "amount": 2
+       },
+       {
+        "good": "coal",
+        "amount": 1
+       },
+       {
+        "good": "sea-marrow",
+        "amount": 1
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "stonecutters-camp",
+   "name": "Stonecutters' Camp",
+   "kind": "camp",
+   "group": "Resource Gathering",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "wood",
+     "amount": 10
+    },
+    {
+     "good": "parts",
+     "amount": 3
+    }
+   ],
+   "tags": [
+    "Masonry"
+   ],
+   "recipes": [
+    {
+     "good": "stone",
+     "amount": 1,
+     "time": 8,
+     "stars": 2
+    },
+    {
+     "good": "clay",
+     "amount": 1,
+     "time": 8,
+     "stars": 2
+    },
+    {
+     "good": "sea-marrow",
+     "amount": 1,
+     "time": 8,
+     "stars": 2
+    }
+   ]
+  },
+  {
+   "id": "supplier",
+   "name": "Supplier",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "bricks",
+     "amount": 2
+    }
+   ],
+   "engineWater": "clearance-water",
+   "tags": [
+    "Tailoring"
+   ],
+   "recipes": [
+    {
+     "good": "flour",
+     "amount": 10,
+     "time": 63,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "grain",
+        "amount": 7
+       },
+       {
+        "good": "mushrooms",
+        "amount": 7
+       },
+       {
+        "good": "roots",
+        "amount": 7
+       },
+       {
+        "good": "algae",
+        "amount": 7
+       }
+      ]
+     ]
+    },
+    {
+     "good": "planks",
+     "amount": 2,
+     "time": 42,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "wood",
+        "amount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "good": "waterskins",
+     "amount": 10,
+     "time": 84,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "leather",
+        "amount": 5
+       },
+       {
+        "good": "scales",
+        "amount": 5
+       }
+      ],
+      [
+       {
+        "good": "oil",
+        "amount": 3
+       },
+       {
+        "good": "meat",
+        "amount": 3
+       },
+       {
+        "good": "salt",
+        "amount": 3
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tavern",
+   "name": "Tavern",
+   "kind": "service",
+   "group": "City Buildings",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 20
+    },
+    {
+     "good": "bricks",
+     "amount": 4
+    },
+    {
+     "good": "fabric",
+     "amount": 8
+    }
+   ],
+   "tags": [
+    "Brewing"
+   ],
+   "recipes": [
+    {
+     "need": "leisure",
+     "good": "ale",
+     "consumed": true,
+     "stars": 1
+    },
+    {
+     "need": "luxury",
+     "good": "wine",
+     "consumed": true,
+     "stars": 1
+    }
+   ]
+  },
+  {
+   "id": "tea-doctor",
+   "name": "Tea Doctor",
+   "kind": "service",
+   "group": "City Buildings",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 10
+    },
+    {
+     "good": "bricks",
+     "amount": 8
+    },
+    {
+     "good": "fabric",
+     "amount": 8
+    }
+   ],
+   "recipes": [
+    {
+     "need": "treatment",
+     "good": "tea",
+     "consumed": true,
+     "stars": 1
+    },
+    {
+     "need": "religion",
+     "good": "incense",
+     "consumed": true,
+     "stars": 1
+    }
+   ]
+  },
+  {
+   "id": "teahouse",
+   "name": "Teahouse",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "bricks",
+     "amount": 2
+    }
+   ],
+   "engineWater": "drizzle-water",
+   "tags": [
+    "Alchemy",
+    "Rainwater"
+   ],
+   "recipes": [
+    {
+     "good": "tea",
+     "amount": 10,
+     "time": 105,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "herbs",
+        "amount": 2
+       },
+       {
+        "good": "dye",
+        "amount": 2
+       },
+       {
+        "good": "resin",
+        "amount": 2
+       },
+       {
+        "good": "mushrooms",
+        "amount": 2
+       },
+       {
+        "good": "roots",
+        "amount": 2
+       }
+      ],
+      [
+       {
+        "good": "drizzle-water",
+        "amount": 2
+       },
+       {
+        "good": "clearance-water",
+        "amount": 3
+       },
+       {
+        "good": "storm-water",
+        "amount": 4
+       }
+      ],
+      [
+       {
+        "good": "pottery",
+        "amount": 2
+       },
+       {
+        "good": "barrels",
+        "amount": 1
+       },
+       {
+        "good": "waterskins",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "incense",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "herbs",
+        "amount": 5
+       },
+       {
+        "good": "roots",
+        "amount": 5
+       },
+       {
+        "good": "insects",
+        "amount": 5
+       },
+       {
+        "good": "scales",
+        "amount": 5
+       },
+       {
+        "good": "salt",
+        "amount": 5
+       },
+       {
+        "good": "resin",
+        "amount": 7
+       }
+      ],
+      [
+       {
+        "good": "wood",
+        "amount": 6
+       },
+       {
+        "good": "oil",
+        "amount": 3
+       },
+       {
+        "good": "coal",
+        "amount": 2
+       },
+       {
+        "good": "sea-marrow",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "waterskins",
+     "amount": 10,
+     "time": 84,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "leather",
+        "amount": 6
+       },
+       {
+        "good": "scales",
+        "amount": 6
+       }
+      ],
+      [
+       {
+        "good": "oil",
+        "amount": 4
+       },
+       {
+        "good": "meat",
+        "amount": 4
+       },
+       {
+        "good": "salt",
+        "amount": 4
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "temple",
+   "name": "Temple",
+   "kind": "service",
+   "group": "City Buildings",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 10
+    },
+    {
+     "good": "bricks",
+     "amount": 8
+    },
+    {
+     "good": "fabric",
+     "amount": 8
+    }
+   ],
+   "tags": [
+    "Warmth"
+   ],
+   "recipes": [
+    {
+     "need": "religion",
+     "good": "incense",
+     "consumed": true,
+     "stars": 1
+    },
+    {
+     "need": "education",
+     "good": "scrolls",
+     "consumed": true,
+     "stars": 1
+    }
+   ]
+  },
+  {
+   "id": "tinctury",
+   "name": "Tinctury",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "engineWater": "drizzle-water",
+   "tags": [
+    "Brewing",
+    "Alchemy"
+   ],
+   "recipes": [
+    {
+     "good": "dye",
+     "amount": 10,
+     "time": 105,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "insects",
+        "amount": 3
+       },
+       {
+        "good": "berries",
+        "amount": 3
+       },
+       {
+        "good": "copper-ore",
+        "amount": 3
+       },
+       {
+        "good": "scales",
+        "amount": 3
+       },
+       {
+        "good": "coal",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "ale",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "grain",
+        "amount": 5
+       },
+       {
+        "good": "roots",
+        "amount": 5
+       }
+      ],
+      [
+       {
+        "good": "pottery",
+        "amount": 3
+       },
+       {
+        "good": "barrels",
+        "amount": 2
+       },
+       {
+        "good": "waterskins",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "wine",
+     "amount": 10,
+     "time": 84,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "berries",
+        "amount": 4
+       },
+       {
+        "good": "mushrooms",
+        "amount": 4
+       },
+       {
+        "good": "reed",
+        "amount": 4
+       }
+      ],
+      [
+       {
+        "good": "pottery",
+        "amount": 3
+       },
+       {
+        "good": "barrels",
+        "amount": 3
+       },
+       {
+        "good": "waterskins",
+        "amount": 3
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tinkerer",
+   "name": "Tinkerer",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "bricks",
+     "amount": 2
+    }
+   ],
+   "engineWater": "storm-water",
+   "tags": [
+    "Metallurgy",
+    "Engineering"
+   ],
+   "recipes": [
+    {
+     "good": "tools",
+     "amount": 2,
+     "time": 75,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "wood",
+        "amount": 8
+       },
+       {
+        "good": "planks",
+        "amount": 2
+       }
+      ],
+      [
+       {
+        "good": "copper-bars",
+        "amount": 3
+       },
+       {
+        "good": "crystalized-dew",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "training-gear",
+     "amount": 10,
+     "time": 126,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "stone",
+        "amount": 5
+       },
+       {
+        "good": "copper-bars",
+        "amount": 2
+       },
+       {
+        "good": "crystalized-dew",
+        "amount": 2
+       }
+      ],
+      [
+       {
+        "good": "planks",
+        "amount": 3
+       },
+       {
+        "good": "reed",
+        "amount": 3
+       },
+       {
+        "good": "leather",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pottery",
+     "amount": 5,
+     "time": 84,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "clay",
+        "amount": 3
+       }
+      ],
+      [
+       {
+        "good": "wood",
+        "amount": 5
+       },
+       {
+        "good": "oil",
+        "amount": 2
+       },
+       {
+        "good": "coal",
+        "amount": 1
+       },
+       {
+        "good": "sea-marrow",
+        "amount": 1
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "toolshop",
+   "name": "Toolshop",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 5
+    },
+    {
+     "good": "fabric",
+     "amount": 2
+    }
+   ],
+   "engineWater": "storm-water",
+   "tags": [
+    "Engineering"
+   ],
+   "recipes": [
+    {
+     "good": "tools",
+     "amount": 2,
+     "time": 60,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "wood",
+        "amount": 6
+       },
+       {
+        "good": "planks",
+        "amount": 1
+       }
+      ],
+      [
+       {
+        "good": "copper-bars",
+        "amount": 2
+       },
+       {
+        "good": "crystalized-dew",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pipes",
+     "amount": 3,
+     "time": 60,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "copper-bars",
+        "amount": 2
+       },
+       {
+        "good": "crystalized-dew",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "boots",
+     "amount": 10,
+     "time": 168,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "leather",
+        "amount": 4
+       },
+       {
+        "good": "scales",
+        "amount": 4
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "trappers-camp",
+   "name": "Trappers' Camp",
+   "kind": "camp",
+   "group": "Resource Gathering",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "wood",
+     "amount": 10
+    },
+    {
+     "good": "parts",
+     "amount": 3
+    }
+   ],
+   "tags": [
+    "Meat production"
+   ],
+   "recipes": [
+    {
+     "good": "meat",
+     "amount": 1,
+     "time": 17,
+     "stars": 2
+    },
+    {
+     "good": "insects",
+     "amount": 1,
+     "time": 17,
+     "stars": 2
+    },
+    {
+     "good": "eggs",
+     "amount": 1,
+     "time": 17,
+     "stars": 2
+    }
+   ]
+  },
+  {
+   "id": "weaver",
+   "name": "Weaver",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 8
+    }
+   ],
+   "engineWater": "clearance-water",
+   "tags": [
+    "Tailoring"
+   ],
+   "recipes": [
+    {
+     "good": "fabric",
+     "amount": 2,
+     "time": 28,
+     "stars": 3,
+     "slots": [
+      [
+       {
+        "good": "plant-fiber",
+        "amount": 2
+       },
+       {
+        "good": "reed",
+        "amount": 2
+       },
+       {
+        "good": "algae",
+        "amount": 2
+       }
+      ]
+     ]
+    },
+    {
+     "good": "boots",
+     "amount": 10,
+     "time": 168,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "leather",
+        "amount": 5
+       },
+       {
+        "good": "scales",
+        "amount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "good": "training-gear",
+     "amount": 10,
+     "time": 126,
+     "stars": 1,
+     "slots": [
+      [
+       {
+        "good": "stone",
+        "amount": 8
+       },
+       {
+        "good": "copper-bars",
+        "amount": 3
+       },
+       {
+        "good": "crystalized-dew",
+        "amount": 3
+       }
+      ],
+      [
+       {
+        "good": "planks",
+        "amount": 3
+       },
+       {
+        "good": "reed",
+        "amount": 3
+       },
+       {
+        "good": "leather",
+        "amount": 3
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "woodcutters-camp",
+   "name": "Woodcutters' Camp",
+   "kind": "camp",
+   "group": "Resource Gathering",
+   "workers": 3,
+   "cost": [
+    {
+     "good": "parts",
+     "amount": 2
+    }
+   ],
+   "tags": [
+    "Woodworking"
+   ],
+   "recipes": [
+    {
+     "good": "wood",
+     "amount": 1,
+     "time": 7,
+     "stars": 1
+    }
+   ]
+  },
+  {
+   "id": "workshop",
+   "name": "Workshop",
+   "kind": "workshop",
+   "group": "Industry",
+   "workers": 2,
+   "cost": [
+    {
+     "good": "planks",
+     "amount": 4
+    },
+    {
+     "good": "bricks",
+     "amount": 4
+    },
+    {
+     "good": "fabric",
+     "amount": 4
+    }
+   ],
+   "engineWater": "storm-water",
+   "recipes": [
+    {
+     "good": "planks",
+     "amount": 2,
+     "time": 42,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "wood",
+        "amount": 5
+       }
+      ]
+     ]
+    },
+    {
+     "good": "fabric",
+     "amount": 2,
+     "time": 42,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "plant-fiber",
+        "amount": 3
+       },
+       {
+        "good": "reed",
+        "amount": 3
+       },
+       {
+        "good": "algae",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "bricks",
+     "amount": 2,
+     "time": 42,
+     "stars": 2,
+     "slots": [
+      [
+       {
+        "good": "clay",
+        "amount": 3
+       },
+       {
+        "good": "stone",
+        "amount": 3
+       }
+      ]
+     ]
+    },
+    {
+     "good": "pipes",
+     "amount": 2,
+     "time": 60,
+     "stars": 0,
+     "slots": [
+      [
+       {
+        "good": "copper-bars",
+        "amount": 3
+       },
+       {
+        "good": "crystalized-dew",
+        "amount": 3
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "species": [
+  {
+   "id": "human",
+   "name": "Humans",
+   "order": 0,
+   "needs": [
+    "porridge",
+    "biscuits",
+    "pie",
+    "coats",
+    "leisure",
+    "religion"
+   ],
+   "specializations": [
+    "Farming",
+    "Brewing"
+   ]
+  },
+  {
+   "id": "beaver",
+   "name": "Beavers",
+   "order": 1,
+   "needs": [
+    "biscuits",
+    "pickled-goods",
+    "coats",
+    "leisure",
+    "education",
+    "luxury"
+   ],
+   "specializations": [
+    "Woodworking",
+    "Engineering"
+   ]
+  },
+  {
+   "id": "lizard",
+   "name": "Lizards",
+   "order": 2,
+   "needs": [
+    "jerky",
+    "skewers",
+    "pie",
+    "pickled-goods",
+    "boots",
+    "brawling"
+   ],
+   "specializations": [
+    "Meat production",
+    "Warmth"
+   ]
+  },
+  {
+   "id": "harpy",
+   "name": "Harpies",
+   "order": 3,
+   "needs": [
+    "jerky",
+    "paste",
+    "boots",
+    "coats",
+    "education",
+    "treatment"
+   ],
+   "specializations": [
+    "Alchemy",
+    "Tailoring"
+   ]
+  },
+  {
+   "id": "fox",
+   "name": "Foxes",
+   "order": 4,
+   "needs": [
+    "porridge",
+    "skewers",
+    "pickled-goods",
+    "boots",
+    "religion",
+    "treatment"
+   ],
+   "specializations": [
+    "Forest"
+   ],
+   "note": "Comfortable in any building where 3 or more Foxes work together."
+  },
+  {
+   "id": "frog",
+   "name": "Frogs",
+   "order": 5,
+   "needs": [
+    "porridge",
+    "paste",
+    "pie",
+    "boots",
+    "brawling",
+    "religion",
+    "luxury"
+   ],
+   "specializations": [
+    "Masonry",
+    "Rainwater"
+   ],
+   "dlc": "Keepers of the Stone"
+  },
+  {
+   "id": "bat",
+   "name": "Bats",
+   "order": 7,
+   "needs": [
+    "biscuits",
+    "paste",
+    "skewers",
+    "coats",
+    "brawling",
+    "education"
+   ],
+   "specializations": [
+    "Metallurgy"
+   ],
+   "dlc": "Nightwatchers"
+  }
+ ],
+ "deposits": [
+  {
+   "name": "Abyssal Tree",
+   "tree": true,
+   "good": "wood",
+   "extra": [
+    {
+     "good": "meat",
+     "amount": 1,
+     "chance": 0.1
+    },
+    {
+     "good": "sea-marrow",
+     "amount": 1,
+     "chance": 0.1
+    },
+    {
+     "good": "leather",
+     "amount": 1,
+     "chance": 0.1
+    }
+   ],
+   "charges": [
+    2
+   ]
+  },
+  {
+   "name": "Ancient Proto Wheat",
+   "tree": false,
+   "good": "grain",
+   "extra": [
+    {
+     "good": "reed",
+     "amount": 1,
+     "chance": 0.4
+    },
+    {
+     "good": "herbs",
+     "amount": 1,
+     "chance": 0.4
+    },
+    {
+     "good": "oil",
+     "amount": 1,
+     "chance": 0.3
+    },
+    {
+     "good": "amber",
+     "amount": 1,
+     "chance": 0.05
+    }
+   ],
+   "charges": [
+    999
+   ]
+  },
+  {
+   "name": "Ashen Tree",
+   "tree": true,
+   "good": "wood",
+   "extra": [
+    {
+     "good": "resin",
+     "amount": 1,
+     "chance": 0.15
+    },
+    {
+     "good": "berries",
+     "amount": 1,
+     "chance": 0.1
+    },
+    {
+     "good": "sea-marrow",
+     "amount": 1,
+     "chance": 0.1
+    }
+   ],
+   "charges": [
+    2
+   ]
+  },
+  {
+   "name": "Basalt Tree",
+   "tree": true,
+   "good": "stone",
+   "extra": [
+    {
+     "good": "reed",
+     "amount": 1,
+     "chance": 0.1
+    },
+    {
+     "good": "scales",
+     "amount": 1,
+     "chance": 0.1
+    },
+    {
+     "good": "coal",
+     "amount": 1,
+     "chance": 0.05
+    },
+    {
+     "good": "amber",
+     "amount": 1,
+     "chance": 0.05
+    }
+   ],
+   "charges": [
+    2
+   ]
+  },
+  {
+   "name": "Bleeding Tooth Mushroom (Large)",
+   "tree": false,
+   "good": "mushrooms",
+   "extra": [
+    {
+     "good": "insects",
+     "amount": 1,
+     "chance": 0.4
+    }
+   ],
+   "charges": [
+    70
+   ]
+  },
+  {
+   "name": "Bleeding Tooth Mushroom (Small)",
+   "tree": false,
+   "good": "mushrooms",
+   "extra": [
+    {
+     "good": "insects",
+     "amount": 1,
+     "chance": 0.2
+    }
+   ],
+   "charges": [
+    15
+   ]
+  },
+  {
+   "name": "Clay Node (Large)",
+   "tree": false,
+   "good": "clay",
+   "extra": [
+    {
+     "good": "copper-ore",
+     "amount": 1,
+     "chance": 0.75
+    },
+    {
+     "good": "roots",
+     "amount": 1,
+     "chance": 0.3
+    }
+   ],
+   "charges": [
+    60
+   ]
+  },
+  {
+   "name": "Clay Node (Small)",
+   "tree": false,
+   "good": "clay",
+   "extra": [
+    {
+     "good": "copper-ore",
+     "amount": 1,
+     "chance": 0.5
+    },
+    {
+     "good": "roots",
+     "amount": 1,
+     "chance": 0.2
+    }
+   ],
+   "charges": [
+    20
+   ]
+  },
+  {
+   "name": "Coppervein Tree",
+   "tree": true,
+   "good": "wood",
+   "extra": [
+    {
+     "good": "wood",
+     "amount": 1,
+     "chance": 0.6
+    },
+    {
+     "good": "copper-ore",
+     "amount": 1,
+     "chance": 0.1
+    },
+    {
+     "good": "dye",
+     "amount": 1,
+     "chance": 0.05
+    },
+    {
+     "good": "plant-fiber",
+     "amount": 1,
+     "chance": 0.05
+    }
+   ],
+   "charges": [
+    2
+   ]
+  },
+  {
+   "name": "Crimsonreach Tree",
+   "tree": true,
+   "good": "wood",
+   "extra": [
+    {
+     "good": "stone",
+     "amount": 1,
+     "chance": 0.4
+    },
+    {
+     "good": "incense",
+     "amount": 1,
+     "chance": 0.2
+    }
+   ],
+   "charges": [
+    2
+   ]
+  },
+  {
+   "name": "Dead Leviathan",
+   "tree": false,
+   "good": "meat",
+   "extra": [
+    {
+     "good": "leather",
+     "amount": 1,
+     "chance": 0.4
+    },
+    {
+     "good": "sea-marrow",
+     "amount": 1,
+     "chance": 0.3
+    },
+    {
+     "good": "jerky",
+     "amount": 1,
+     "chance": 0.3
+    },
+    {
+     "good": "crystalized-dew",
+     "amount": 1,
+     "chance": 0.3
+    }
+   ],
+   "charges": [
+    999
+   ]
+  },
+  {
+   "name": "Dewberry Bush (Large)",
+   "tree": false,
+   "good": "berries",
+   "extra": [
+    {
+     "good": "berries",
+     "amount": 1,
+     "chance": 0.8
+    }
+   ],
+   "charges": [
+    70
+   ]
+  },
+  {
+   "name": "Dewberry Bush (Small)",
+   "tree": false,
+   "good": "berries",
+   "extra": [
+    {
+     "good": "berries",
+     "amount": 1,
+     "chance": 0.2
+    }
+   ],
+   "charges": [
+    15
+   ]
+  },
+  {
+   "name": "Drizzlewing Nest (Large)",
+   "tree": false,
+   "good": "eggs",
+   "extra": [
+    {
+     "good": "meat",
+     "amount": 1,
+     "chance": 0.4
+    }
+   ],
+   "charges": [
+    70
+   ]
+  },
+  {
+   "name": "Drizzlewing Nest (Small)",
+   "tree": false,
+   "good": "eggs",
+   "extra": [
+    {
+     "good": "meat",
+     "amount": 1,
+     "chance": 0.2
+    }
+   ],
+   "charges": [
+    15
+   ]
+  },
+  {
+   "name": "Dying Tree",
+   "tree": true,
+   "good": "wood",
+   "extra": [
+    {
+     "good": "wood",
+     "amount": 1,
+     "chance": 0.6
+    },
+    {
+     "good": "insects",
+     "amount": 1,
+     "chance": 0.1
+    },
+    {
+     "good": "plant-fiber",
+     "amount": 1,
+     "chance": 0.1
+    },
+    {
+     "good": "roots",
+     "amount": 1,
+     "chance": 0.1
+    }
+   ],
+   "charges": [
+    2
+   ]
+  },
+  {
+   "name": "Flax Field (Large)",
+   "tree": false,
+   "good": "plant-fiber",
+   "extra": [
+    {
+     "good": "clay",
+     "amount": 1,
+     "chance": 0.5
+    },
+    {
+     "good": "insects",
+     "amount": 1,
+     "chance": 0.3
+    }
+   ],
+   "charges": [
+    60
+   ]
+  },
+  {
+   "name": "Flax Field (Small)",
+   "tree": false,
+   "good": "plant-fiber",
+   "extra": [
+    {
+     "good": "clay",
+     "amount": 1,
+     "chance": 0.25
+    },
+    {
+     "good": "insects",
+     "amount": 1,
+     "chance": 0.2
+    }
+   ],
+   "charges": [
+    20
+   ]
+  },
+  {
+   "name": "Giant Proto Fungus",
+   "tree": false,
+   "good": "mushrooms",
+   "extra": [
+    {
+     "good": "dye",
+     "amount": 1,
+     "chance": 0.4
+    },
+    {
+     "good": "waterskins",
+     "amount": 1,
+     "chance": 0.4
+    },
+    {
+     "good": "insects",
+     "amount": 1,
+     "chance": 0.4
+    },
+    {
+     "good": "pickled-goods",
+     "amount": 1,
+     "chance": 0.3
+    }
+   ],
+   "charges": [
+    999
+   ]
+  },
+  {
+   "name": "Grasscap Mushrooms (Large)",
+   "tree": false,
+   "good": "mushrooms",
+   "extra": [
+    {
+     "good": "insects",
+     "amount": 1,
+     "chance": 0.4
+    }
+   ],
+   "charges": [
+    70
+   ]
+  },
+  {
+   "name": "Grasscap Mushrooms (Small)",
+   "tree": false,
+   "good": "mushrooms",
+   "extra": [
+    {
+     "good": "insects",
+     "amount": 1,
+     "chance": 0.2
+    }
+   ],
+   "charges": [
+    15
+   ]
+  },
+  {
+   "name": "Herb Node (Large)",
+   "tree": false,
+   "good": "herbs",
+   "extra": [
+    {
+     "good": "berries",
+     "amount": 1,
+     "chance": 0.4
+    },
+    {
+     "good": "plant-fiber",
+     "amount": 1,
+     "chance": 0.2
+    }
+   ],
+   "charges": [
+    70
+   ]
+  },
+  {
+   "name": "Herb Node (Small)",
+   "tree": false,
+   "good": "herbs",
+   "extra": [
+    {
+     "good": "berries",
+     "amount": 1,
+     "chance": 0.2
+    }
+   ],
+   "charges": [
+    15
+   ]
+  },
+  {
+   "name": "Kelpwood",
+   "tree": true,
+   "good": "wood",
+   "extra": [
+    {
+     "good": "algae",
+     "amount": 1,
+     "chance": 0.3
+    },
+    {
+     "good": "vegetables",
+     "amount": 1,
+     "chance": 0.1
+    },
+    {
+     "good": "salt",
+     "amount": 1,
+     "chance": 0.1
+    }
+   ],
+   "charges": [
+    2
+   ]
+  },
+  {
+   "name": "Leech Broodmother (Large)",
+   "tree": false,
+   "good": "meat",
+   "extra": [
+    {
+     "good": "leather",
+     "amount": 1,
+     "chance": 1
+    },
+    {
+     "good": "leather",
+     "amount": 1,
+     "chance": 0.6
+    },
+    {
+     "good": "eggs",
+     "amount": 1,
+     "chance": 0.2
+    }
+   ],
+   "charges": [
+    70
+   ]
+  },
+  {
+   "name": "Leech Broodmother (Small)",
+   "tree": false,
+   "good": "meat",
+   "extra": [
+    {
+     "good": "leather",
+     "amount": 1,
+     "chance": 0.2
+    }
+   ],
+   "charges": [
+    15
+   ]
+  },
+  {
+   "name": "Lush Tree",
+   "tree": true,
+   "good": "wood",
+   "extra": [
+    {
+     "good": "wood",
+     "amount": 1,
+     "chance": 1
+    },
+    {
+     "good": "resin",
+     "amount": 1,
+     "chance": 0.15
+    },
+    {
+     "good": "plant-fiber",
+     "amount": 1,
+     "chance": 0.1
+    },
+    {
+     "good": "eggs",
+     "amount": 1,
+     "chance": 0.05
+    }
+   ],
+   "charges": [
+    2
+   ]
+  },
+  {
+   "name": "Moss Broccoli Patch (Large)",
+   "tree": false,
+   "good": "vegetables",
+   "extra": [
+    {
+     "good": "insects",
+     "amount": 1,
+     "chance": 0.4
+    },
+    {
+     "good": "roots",
+     "amount": 1,
+     "chance": 0.2
+    }
+   ],
+   "charges": [
+    70
+   ]
+  },
+  {
+   "name": "Moss Broccoli Patch (Small)",
+   "tree": false,
+   "good": "vegetables",
+   "extra": [
+    {
+     "good": "insects",
+     "amount": 1,
+     "chance": 0.3
+    }
+   ],
+   "charges": [
+    15
+   ]
+  },
+  {
+   "name": "Mushwood",
+   "tree": true,
+   "good": "wood",
+   "extra": [
+    {
+     "good": "mushrooms",
+     "amount": 1,
+     "chance": 0.15
+    },
+    {
+     "good": "leather",
+     "amount": 1,
+     "chance": 0.05
+    }
+   ],
+   "charges": [
+    2
+   ]
+  },
+  {
+   "name": "Musselsprout Tree",
+   "tree": true,
+   "good": "wood",
+   "extra": [
+    {
+     "good": "meat",
+     "amount": 1,
+     "chance": 0.4
+    },
+    {
+     "good": "crystalized-dew",
+     "amount": 1,
+     "chance": 0.2
+    }
+   ],
+   "charges": [
+    2
+   ]
+  },
+  {
+   "name": "Overgrown Abyssal Tree",
+   "tree": true,
+   "good": "wood",
+   "extra": [
+    {
+     "good": "meat",
+     "amount": 1,
+     "chance": 0.1
+    },
+    {
+     "good": "sea-marrow",
+     "amount": 1,
+     "chance": 0.1
+    },
+    {
+     "good": "leather",
+     "amount": 1,
+     "chance": 0.1
+    }
+   ],
+   "charges": [
+    20
+   ]
+  },
+  {
+   "name": "Overgrown Stone Node (Large)",
+   "tree": false,
+   "good": "stone",
+   "extra": [
+    {
+     "good": "algae",
+     "amount": 1,
+     "chance": 0.4
+    },
+    {
+     "good": "insects",
+     "amount": 1,
+     "chance": 0.3
+    },
+    {
+     "good": "copper-ore",
+     "amount": 1,
+     "chance": 0.1
+    }
+   ],
+   "charges": [
+    60
+   ]
+  },
+  {
+   "name": "Overgrown Stone Node (Small)",
+   "tree": false,
+   "good": "stone",
+   "extra": [
+    {
+     "good": "algae",
+     "amount": 1,
+     "chance": 0.3
+    },
+    {
+     "good": "insects",
+     "amount": 1,
+     "chance": 0.2
+    }
+   ],
+   "charges": [
+    20
+   ]
+  },
+  {
+   "name": "Plateleaf Tree",
+   "tree": true,
+   "good": "wood",
+   "extra": [
+    {
+     "good": "plant-fiber",
+     "amount": 1,
+     "chance": 0.3
+    }
+   ],
+   "charges": [
+    2
+   ]
+  },
+  {
+   "name": "Reed Field (Large)",
+   "tree": false,
+   "good": "reed",
+   "extra": [
+    {
+     "good": "roots",
+     "amount": 1,
+     "chance": 0.4
+    },
+    {
+     "good": "clay",
+     "amount": 1,
+     "chance": 0.4
+    }
+   ],
+   "charges": [
+    60
+   ]
+  },
+  {
+   "name": "Reed Field (Small)",
+   "tree": false,
+   "good": "reed",
+   "extra": [
+    {
+     "good": "roots",
+     "amount": 1,
+     "chance": 0.2
+    },
+    {
+     "good": "clay",
+     "amount": 1,
+     "chance": 0.2
+    }
+   ],
+   "charges": [
+    20
+   ]
+  },
+  {
+   "name": "Root Node (Large)",
+   "tree": false,
+   "good": "roots",
+   "extra": [
+    {
+     "good": "herbs",
+     "amount": 1,
+     "chance": 0.3
+    },
+    {
+     "good": "resin",
+     "amount": 1,
+     "chance": 0.3
+    }
+   ],
+   "charges": [
+    70
+   ]
+  },
+  {
+   "name": "Root Node (Small)",
+   "tree": false,
+   "good": "roots",
+   "extra": [
+    {
+     "good": "herbs",
+     "amount": 1,
+     "chance": 0.2
+    }
+   ],
+   "charges": [
+    15
+   ]
+  },
+  {
+   "name": "Sea Marrow Node (Large)",
+   "tree": false,
+   "good": "sea-marrow",
+   "extra": [
+    {
+     "good": "sea-marrow",
+     "amount": 1,
+     "chance": 1
+    },
+    {
+     "good": "stone",
+     "amount": 1,
+     "chance": 0.5
+    }
+   ],
+   "charges": [
+    60
+   ]
+  },
+  {
+   "name": "Sea Marrow Node (Small)",
+   "tree": false,
+   "good": "sea-marrow",
+   "extra": [
+    {
+     "good": "sea-marrow",
+     "amount": 1,
+     "chance": 0.8
+    },
+    {
+     "good": "stone",
+     "amount": 1,
+     "chance": 0.4
+    }
+   ],
+   "charges": [
+    20
+   ]
+  },
+  {
+   "name": "Slickshell Broodmother (Large)",
+   "tree": false,
+   "good": "meat",
+   "extra": [
+    {
+     "good": "leather",
+     "amount": 1,
+     "chance": 1
+    }
+   ],
+   "charges": [
+    70
+   ]
+  },
+  {
+   "name": "Slickshell Broodmother (Small)",
+   "tree": false,
+   "good": "meat",
+   "extra": [
+    {
+     "good": "leather",
+     "amount": 1,
+     "chance": 0.2
+    }
+   ],
+   "charges": [
+    15
+   ]
+  },
+  {
+   "name": "Snake Nest (Large)",
+   "tree": false,
+   "good": "eggs",
+   "extra": [
+    {
+     "good": "leather",
+     "amount": 1,
+     "chance": 0.4
+    },
+    {
+     "good": "meat",
+     "amount": 1,
+     "chance": 0.2
+    }
+   ],
+   "charges": [
+    70
+   ]
+  },
+  {
+   "name": "Snake Nest (Small)",
+   "tree": false,
+   "good": "eggs",
+   "extra": [
+    {
+     "good": "leather",
+     "amount": 1,
+     "chance": 0.2
+    }
+   ],
+   "charges": [
+    15
+   ]
+  },
+  {
+   "name": "Stone Node (Large)",
+   "tree": false,
+   "good": "stone",
+   "extra": [
+    {
+     "good": "roots",
+     "amount": 1,
+     "chance": 0.3
+    },
+    {
+     "good": "insects",
+     "amount": 1,
+     "chance": 0.3
+    },
+    {
+     "good": "copper-ore",
+     "amount": 1,
+     "chance": 0.1
+    }
+   ],
+   "charges": [
+    60
+   ]
+  },
+  {
+   "name": "Stone Node (Small)",
+   "tree": false,
+   "good": "stone",
+   "extra": [
+    {
+     "good": "meat",
+     "amount": 1,
+     "chance": 0.3
+    },
+    {
+     "good": "sea-marrow",
+     "amount": 1,
+     "chance": 0.1
+    }
+   ],
+   "charges": [
+    20
+   ]
+  },
+  {
+   "name": "Stone Node (Small)",
+   "tree": false,
+   "good": "stone",
+   "extra": [
+    {
+     "good": "roots",
+     "amount": 1,
+     "chance": 0.2
+    },
+    {
+     "good": "insects",
+     "amount": 1,
+     "chance": 0.2
+    }
+   ],
+   "charges": [
+    20
+   ]
+  },
+  {
+   "name": "Swamp Wheat Field (Large)",
+   "tree": false,
+   "good": "grain",
+   "extra": [
+    {
+     "good": "plant-fiber",
+     "amount": 1,
+     "chance": 1
+    },
+    {
+     "good": "plant-fiber",
+     "amount": 1,
+     "chance": 0.2
+    }
+   ],
+   "charges": [
+    70
+   ]
+  },
+  {
+   "name": "Swamp Wheat Field (Small)",
+   "tree": false,
+   "good": "grain",
+   "extra": [
+    {
+     "good": "plant-fiber",
+     "amount": 1,
+     "chance": 0.2
+    }
+   ],
+   "charges": [
+    12
+   ]
+  },
+  {
+   "name": "Tearsap Bamboo",
+   "tree": true,
+   "good": "wood",
+   "extra": [
+    {
+     "good": "wood",
+     "amount": 1,
+     "chance": 0.4
+    },
+    {
+     "good": "plant-fiber",
+     "amount": 1,
+     "chance": 0.1
+    },
+    {
+     "good": "oil",
+     "amount": 1,
+     "chance": 0.1
+    }
+   ],
+   "charges": [
+    2
+   ]
+  },
+  {
+   "name": "Water Strider Molt (Large)",
+   "tree": false,
+   "good": "leather",
+   "extra": [
+    {
+     "good": "leather",
+     "amount": 1,
+     "chance": 1
+    },
+    {
+     "good": "meat",
+     "amount": 1,
+     "chance": 0.4
+    },
+    {
+     "good": "salt",
+     "amount": 1,
+     "chance": 0.2
+    }
+   ],
+   "charges": [
+    60
+   ]
+  },
+  {
+   "name": "Water Strider Molt (Small)",
+   "tree": false,
+   "good": "leather",
+   "extra": [
+    {
+     "good": "meat",
+     "amount": 1,
+     "chance": 0.2
+    },
+    {
+     "good": "salt",
+     "amount": 1,
+     "chance": 0.1
+    }
+   ],
+   "charges": [
+    20
+   ]
+  },
+  {
+   "name": "Wormtongue Nest (Large)",
+   "tree": false,
+   "good": "insects",
+   "extra": [
+    {
+     "good": "insects",
+     "amount": 1,
+     "chance": 0.6
+    }
+   ],
+   "charges": [
+    70
+   ]
+  },
+  {
+   "name": "Wormtongue Nest (Large)",
+   "tree": false,
+   "good": "insects",
+   "extra": [
+    {
+     "good": "meat",
+     "amount": 1,
+     "chance": 0.4
+    },
+    {
+     "good": "eggs",
+     "amount": 1,
+     "chance": 0.2
+    }
+   ],
+   "charges": [
+    70
+   ]
+  },
+  {
+   "name": "Wormtongue Nest (Small)",
+   "tree": false,
+   "good": "insects",
+   "extra": [
+    {
+     "good": "insects",
+     "amount": 1,
+     "chance": 0.2
+    }
+   ],
+   "charges": [
+    15
+   ]
+  },
+  {
+   "name": "Wormtongue Nest (Small)",
+   "tree": false,
+   "good": "insects",
+   "extra": [
+    {
+     "good": "meat",
+     "amount": 1,
+     "chance": 0.2
+    }
+   ],
+   "charges": [
+    15
+   ]
+  }
+ ],
+ "needs": [
+  {
+   "id": "biscuits",
+   "name": "Biscuits",
+   "good": "biscuits",
+   "service": false
+  },
+  {
+   "id": "jerky",
+   "name": "Jerky",
+   "good": "jerky",
+   "service": false
+  },
+  {
+   "id": "paste",
+   "name": "Paste",
+   "good": "paste",
+   "service": false
+  },
+  {
+   "id": "pickled-goods",
+   "name": "Pickled Goods",
+   "good": "pickled-goods",
+   "service": false
+  },
+  {
+   "id": "pie",
+   "name": "Pie",
+   "good": "pie",
+   "service": false
+  },
+  {
+   "id": "porridge",
+   "name": "Porridge",
+   "good": "porridge",
+   "service": false
+  },
+  {
+   "id": "skewers",
+   "name": "Skewers",
+   "good": "skewers",
+   "service": false
+  },
+  {
+   "id": "brawling",
+   "name": "Brawling",
+   "good": "training-gear",
+   "service": true
+  },
+  {
+   "id": "boots",
+   "name": "Boots",
+   "good": "boots",
+   "service": false
+  },
+  {
+   "id": "coats",
+   "name": "Coats",
+   "good": "coats",
+   "service": false
+  },
+  {
+   "id": "education",
+   "name": "Education",
+   "good": "scrolls",
+   "service": true
+  },
+  {
+   "id": "leisure",
+   "name": "Leisure",
+   "good": "ale",
+   "service": true
+  },
+  {
+   "id": "luxury",
+   "name": "Luxury",
+   "good": "wine",
+   "service": true
+  },
+  {
+   "id": "religion",
+   "name": "Religion",
+   "good": "incense",
+   "service": true
+  },
+  {
+   "id": "treatment",
+   "name": "Treatment",
+   "good": "tea",
+   "service": true
+  }
+ ],
+ "version": "1.11.5R"
+}

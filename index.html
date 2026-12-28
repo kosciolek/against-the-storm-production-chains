@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Production Chains: an Against the Storm reference</title>
+  <meta name="description" content="Explore every production chain in Against the Storm: what each good is made from, where, and what it feeds into. Unofficial fan project.">
+  <meta name="theme-color" content="#0b141b">
+  <link rel="icon" href="assets/goods/planks.webp">
+  <link rel="preload" href="assets/fonts/spectral-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="data/game.json" as="fetch" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="rain" aria-hidden="true"></canvas>
+
+  <main id="stage" aria-label="Production chain">
+    <div id="world">
+      <svg id="edges" aria-hidden="true"></svg>
+      <div id="nodes"></div>
+    </div>
+  </main>
+
+  <header id="topbar" class="frame bar">
+    <button id="open-codex" class="btn" type="button" aria-controls="codex">Browse</button>
+    <a id="title" href="#/"><h1>Production Chains</h1></a>
+    <div id="controls"></div>
+    <a id="to-map" class="btn" href="#/" title="Back to the map of all goods">Map</a>
+  </header>
+
+  <aside id="codex" aria-label="Browse goods, buildings and species">
+    <nav id="tabs"></nav>
+    <div class="side-panel left">
+      <label id="search" class="frame input">
+        <img src="assets/ui/magnifier.webp" alt="" width="26" height="26">
+        <input type="search" placeholder="Search" aria-label="Search goods, buildings and species" autocomplete="off" spellcheck="false">
+        <kbd>/</kbd>
+      </label>
+      <div id="filters" role="group" aria-label="Filter by category"></div>
+      <div id="list" class="scroll"></div>
+      <footer id="credit"></footer>
+    </div>
+  </aside>
+
+  <aside id="details" aria-label="Details" hidden>
+    <div class="side-panel right">
+      <button id="close-details" type="button" aria-label="Close details" title="Close details"></button>
+      <div id="details-body" class="scroll"></div>
+    </div>
+  </aside>
+  <button id="open-details" class="btn" type="button" hidden>Details</button>
+
+  <div id="zoom" role="group" aria-label="Zoom">
+    <button type="button" data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button>
+    <button type="button" data-zoom="fit" aria-label="Fit to screen" title="Fit to screen">Fit</button>
+    <button type="button" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button>
+  </div>
+
+  <div id="tooltip" class="frame" role="tooltip" hidden></div>
+  <p id="fatal" class="frame" role="alert" hidden></p>
+  <noscript><p class="frame" id="noscript">This page needs JavaScript to draw the production chains.</p></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
