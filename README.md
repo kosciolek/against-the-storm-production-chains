@@ -22,7 +22,7 @@ npm test
 
 ## Publish
 
-Cloudflare serves the site as static files (`wrangler.jsonc`; `.assetsignore` lists what is public). To publish by hand, run `npm run deploy`. The old github.io address only redirects here (`CNAME`).
+Cloudflare serves the site as static files (`wrangler.jsonc`; `.assetsignore` lists what is public). Every push to `main` is tested and published automatically; `npm run deploy` publishes by hand. The old github.io address only redirects here (`CNAME`).
 
 ## Update after a game patch
 
