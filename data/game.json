@@ -4740,19 +4740,19 @@
      "good": "clearance-water",
      "amount": 2,
      "time": 10,
-     "note": "only from its geyser"
+     "note": "built on geyser"
     },
     {
      "good": "drizzle-water",
      "amount": 2,
      "time": 10,
-     "note": "only from its geyser"
+     "note": "built on geyser"
     },
     {
      "good": "storm-water",
      "amount": 2,
      "time": 10,
-     "note": "only from its geyser"
+     "note": "built on geyser"
     }
    ]
   },

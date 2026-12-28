@@ -163,7 +163,7 @@ test('waters say when a building collects them', () => {
   for (const [good, season] of [['drizzle-water', 'Drizzle'], ['clearance-water', 'Clearance'], ['storm-water', 'Storm']]) {
     for (const id of ['rain-collector', 'advanced-rain-collector']) assert.equal(source(good, id).note, `only in ${season}`, id);
     const pump = source(good, 'geyser-pump');
-    assert.deepEqual([pump.note, pump.stars], ['only from its geyser', undefined], 'and a pump has no grade');
+    assert.deepEqual([pump.note, pump.stars], ['built on geyser', undefined], 'and a pump has no grade');
   }
 });
 

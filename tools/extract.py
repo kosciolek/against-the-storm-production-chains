@@ -233,7 +233,7 @@ def main(folder):
                     recipes.append({**entry_r, **({"extra": extra} if extra else {})})
             if cls == "ExtractorModel":
                 recipes = [{"good": good_id[w["good"]["m_PathID"]], "amount": b["producedAmount"],
-                            "time": num(b["productionTime"]), "note": "only from its geyser"} for w in g.by["WaterModel"]]
+                            "time": num(b["productionTime"]), "note": "built on geyser"} for w in g.by["WaterModel"]]
             entry["recipes"] = recipes
             out["buildings"].append(entry)
             built[cls].append(entry)
