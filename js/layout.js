@@ -1,6 +1,5 @@
 // Turns a focus into a tree of ingredient and use stacks, and gives everything a position. Pure: no DOM.
 
-export const ALL = Infinity;
 export const SIZE = {
   row: 46, boxPad: 9, title: 26, boxWidth: 224, maker: 25, join: 24, stackGap: 26,
   gap: 64, lane: 9, // room between columns, plus one lane for each line that has to bend
@@ -10,25 +9,24 @@ export const SIZE = {
 const CATEGORIES = ['food', 'consumable', 'building', 'crafting', 'fuel', 'trade'];
 
 /**
+ * Everything opens by itself, except raw goods and goods already opened nearer the centre.
  * focus:   { kind: 'good' | 'building' | 'species', id }
- * options: up, down  how many steps open by themselves on each side
- *          toggled   Map of row key -> true (opened by hand) or false (closed by hand)
+ * options: toggled   Map of row key -> true (opened by hand) or false (closed by hand)
  *          makers    Map of good -> building id whose amounts to show
  */
-export function buildTree(model, focus, { up = 1, down = 1, toggled = new Map(), makers = new Map() } = {}) {
+export function buildTree(model, focus, { toggled = new Map(), makers = new Map() } = {}) {
   const center = { focus, rows: centerRows(model, focus) };
   const seeds = center.rows.map((r) => r.good);
-  const sides = [['up', up], ['down', down]];
 
-  for (const [side, depth] of sides) {
+  for (const side of ['up', 'down']) {
     const opened = new Set(seeds);
     let level = center.rows.map((row) => ({ row, key: (row[`${side}Key`] = `${side}:${row.good}`), root: true }));
-    for (let step = 0; level.length; step += 1) {
+    while (level.length) {
       const next = [];
       for (const { row, key, root } of level) {
         const stack = side === 'up' ? ingredients(model, row, key, root && focus, makers) : usesOf(model, row, key, root && focus);
         row[root ? `${side}Expandable` : 'expandable'] = Boolean(stack);
-        const auto = step < depth && (root || (!model.isRaw(row.good) && !opened.has(row.good)));
+        const auto = root || (!model.isRaw(row.good) && !opened.has(row.good));
         const open = Boolean(stack) && (toggled.get(key) ?? auto);
         row[side] = open ? stack : null;
         if (!open) continue;

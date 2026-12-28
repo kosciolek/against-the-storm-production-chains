@@ -1,5 +1,5 @@
 import { buildModel } from './model.js';
-import { ALL, SIZE, buildTree, layoutMap, layoutTree } from './layout.js';
+import { SIZE, buildTree, layoutMap, layoutTree } from './layout.js';
 import { createViewport } from './viewport.js';
 import { createGraph } from './graph.js';
 import { createCodex } from './codex.js';
@@ -8,8 +8,6 @@ import { createTooltip } from './tooltip.js';
 import { startRain } from './rain.js';
 
 const REPOSITORY = 'https://github.com/kosciolek/against-the-storm-production-chains';
-const STEPS = [0, 1, 2, 3, 4, ALL];
-const DEFAULT_STEPS = { up: ALL, down: ALL };
 const $ = (selector) => document.querySelector(selector);
 const narrow = matchMedia('(max-width: 860px)');
 
@@ -22,7 +20,7 @@ async function start() {
   const world = $('#world');
   const details = $('#details');
   const known = { good: model.goods, building: model.buildings, species: model.species };
-  const state = { focus: null, steps: {}, toggled: new Map(), makers: new Map(), detailsOpen: !narrow.matches, layout: null };
+  const state = { focus: null, toggled: new Map(), makers: new Map(), detailsOpen: !narrow.matches, layout: null };
 
   const viewport = createViewport(stage, world, () => {
     const pad = narrow.matches ? 14 : 44;
@@ -39,12 +37,8 @@ async function start() {
   const panel = createDetails({ model, body: $('#details-body') });
   const tooltip = createTooltip({ model, el: $('#tooltip'), viewport });
 
-  const steps = () => ({ ...DEFAULT_STEPS, ...state.steps });
-
   function draw(fresh) {
-    const tree = buildTree(model, state.focus, { ...steps(), toggled: state.toggled, makers: state.makers });
-    state.sides = ['up', 'down'].filter((side) => tree.center.rows.some((row) => row[`${side}Expandable`]));
-    state.layout = layoutTree(tree);
+    state.layout = layoutTree(buildTree(model, state.focus, { toggled: state.toggled, makers: state.makers }));
     graph.showTree(state.layout, fresh);
   }
   /** Centres on what was opened, with its neighbours beside it if they fit. `whole` shows the entire tree instead. */
@@ -64,18 +58,6 @@ async function start() {
     $('#open-details').hidden = !state.focus || state.detailsOpen;
     document.body.classList.toggle('has-details', !details.hidden);
   }
-  function renderControls() {
-    if (!state.focus) {
-      $('#controls').innerHTML = '<span class="label hint">Each line has the color of the good it carries</span>';
-      return;
-    }
-    const now = steps();
-    const stepper = (side, label) => {
-      const at = STEPS.indexOf(now[side]);
-      return `<div class="stepper" role="group" aria-label="${label} steps"><span class="label">${label}</span><button type="button" class="arrow left" data-step="${side}:-1" aria-label="Fewer steps" ${at === 0 ? 'disabled' : ''}></button><output class="frame input">${now[side] === ALL ? 'All' : now[side]}</output><button type="button" class="arrow right" data-step="${side}:1" aria-label="More steps" ${at === STEPS.length - 1 ? 'disabled' : ''}></button></div>`;
-    };
-    $('#controls').innerHTML = state.sides.map((side) => stepper(side, side === 'up' ? 'Ingredients' : 'Uses')).join('');
-  }
 
   function route() {
     const [, kind, id] = location.hash.split('/');
@@ -83,14 +65,12 @@ async function start() {
     if (!focus && location.hash && location.hash !== '#/') history.replaceState(null, '', '#/');
     state.focus = focus;
     document.body.classList.toggle('focused', Boolean(focus));
-    state.steps = {};
     state.toggled.clear();
     tooltip.hide();
     document.body.classList.remove('codex-open');
     showDetails();
     codex.show(focus);
     if (focus) { panel.show(focus); draw(true); } else graph.showMap(map);
-    renderControls();
     graph.trace(null);
     fit({ glide: false });
     const subject = focus && known[focus.kind].get(focus.id).name;
@@ -116,19 +96,6 @@ async function start() {
   });
   stage.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && !viewport.dragging) graph.trace(e.target); });
   stage.addEventListener('focusin', (e) => graph.trace(e.target));
-  $('#controls').addEventListener('click', (e) => {
-    const step = e.target.closest('[data-step]')?.dataset.step;
-    if (!step) return;
-    const [side, by] = step.split(':');
-    const now = steps();
-    state.steps = { ...now, [side]: STEPS[STEPS.indexOf(now[side]) + Number(by)] };
-    for (const key of [...state.toggled.keys()]) if (key.startsWith(side)) state.toggled.delete(key);
-    draw(false);
-    renderControls();
-    fit();
-    const again = $(`[data-step="${step}"]`);
-    (again.disabled ? $(`[data-step="${side}:${-by}"]`) : again).focus();
-  });
   $('#zoom').addEventListener('click', (e) => {
     const how = e.target.closest('[data-zoom]')?.dataset.zoom;
     if (how === 'fit') fit({ whole: true });

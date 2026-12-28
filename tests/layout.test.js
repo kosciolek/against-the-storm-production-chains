@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { model } from './fixtures.js';
-import { buildTree, layoutTree, layoutMap, ALL, SIZE } from '../js/layout.js';
+import { buildTree, layoutTree, layoutMap, SIZE } from '../js/layout.js';
 
 const focuses = [
   ...[...model.goods.keys()].map((id) => ({ kind: 'good', id })),
   ...[...model.buildings.keys()].map((id) => ({ kind: 'building', id })),
   ...[...model.species.keys()].map((id) => ({ kind: 'species', id })),
 ];
-const lay = (focus, options) => layoutTree(buildTree(model, focus, options));
+const lay = (focus) => layoutTree(buildTree(model, focus));
 const rows = (stack) => stack.boxes.flatMap((b) => b.rows);
 
 function assertNoOverlap(boxes, label) {
@@ -21,18 +21,24 @@ function assertNoOverlap(boxes, label) {
   }
 }
 
-test('ingredients expand to the requested depth and stop at raw goods', () => {
-  const one = buildTree(model, { kind: 'good', id: 'pie' }, { up: 1, down: 0 });
-  assert.equal(rows(one.center.rows[0].up).find((r) => r.good === 'flour').up, null);
-  const two = buildTree(model, { kind: 'good', id: 'pie' }, { up: 2, down: 0 });
-  const second = rows(two.center.rows[0].up);
-  assert.ok(second.find((r) => r.good === 'flour').up);
-  assert.equal(second.find((r) => r.good === 'meat').up, null, 'meat is gathered, so it does not open by itself');
-  assert.ok(second.find((r) => r.good === 'meat').expandable, 'but it can be opened by hand');
+test('everything is unfolded, except raw goods and repeats of an opened good', () => {
+  for (const focus of focuses) {
+    const { center } = buildTree(model, focus);
+    for (const side of ['up', 'down']) {
+      const closed = [];
+      const opened = new Set(center.rows.map((r) => r.good));
+      const walk = (stack) => rows(stack).filter((r) => r.expandable).forEach((r) => (r[side] ? (opened.add(r.good), walk(r[side])) : closed.push(r.good)));
+      for (const row of center.rows) {
+        assert.equal(Boolean(row[side]), row[`${side}Expandable`], `${focus.id} ${row.good}`);
+        if (row[side]) walk(row[side]);
+      }
+      for (const good of closed) assert.ok(model.isRaw(good) || opened.has(good), `${focus.id}: ${good} is folded`);
+    }
+  }
 });
 
 test('a good opens by itself only once, at its shallowest place', () => {
-  const tree = buildTree(model, { kind: 'good', id: 'pack-of-luxury-goods' }, { up: ALL, down: 0 });
+  const tree = buildTree(model, { kind: 'good', id: 'pack-of-luxury-goods' });
   const opened = [];
   const walk = (stack) => rows(stack).forEach((r) => r.up && (opened.push(r.good), walk(r.up)));
   walk(tree.center.rows[0].up);
@@ -40,22 +46,23 @@ test('a good opens by itself only once, at its shallowest place', () => {
   assert.ok(opened.includes('barrels'));
 });
 
-test('toggles override the depth in both directions', () => {
-  const options = { up: 1, down: 0 };
-  const flour = rows(buildTree(model, { kind: 'good', id: 'pie' }, options).center.rows[0].up).find((r) => r.good === 'flour');
-  const opened = buildTree(model, { kind: 'good', id: 'pie' }, { ...options, toggled: new Map([[flour.key, true]]) });
-  assert.ok(rows(opened.center.rows[0].up).find((r) => r.good === 'flour').up);
-  const root = opened.center.rows[0].upKey;
-  const closed = buildTree(model, { kind: 'good', id: 'pie' }, { ...options, toggled: new Map([[root, false]]) });
-  assert.equal(closed.center.rows[0].up, null);
+test('a branch can be folded, and a raw good unfolded, by hand', () => {
+  const pie = { kind: 'good', id: 'pie' };
+  const find = (tree, good) => rows(tree.center.rows[0].up).find((r) => r.good === good);
+  const [flour, meat] = ['flour', 'meat'].map((good) => find(buildTree(model, pie), good));
+  assert.ok(flour.up);
+  assert.ok(!meat.up && meat.expandable);
+  const tree = buildTree(model, pie, { toggled: new Map([[flour.key, false], [meat.key, true]]) });
+  assert.equal(find(tree, 'flour').up, null);
+  assert.ok(find(tree, 'meat').up);
 });
 
-test('nothing overlaps, for any focus, fully expanded', () => {
-  for (const focus of focuses) assertNoOverlap(lay(focus, { up: ALL, down: ALL }).boxes, `${focus.kind}/${focus.id}`);
+test('nothing overlaps, for any focus', () => {
+  for (const focus of focuses) assertNoOverlap(lay(focus).boxes, `${focus.kind}/${focus.id}`);
 });
 
 test('ingredients sit left of the centre and uses sit right of it', () => {
-  const { boxes, center } = lay({ kind: 'good', id: 'flour' }, { up: 2, down: 2 });
+  const { boxes, center } = lay({ kind: 'good', id: 'flour' });
   for (const b of boxes) {
     if (b.side === 'up') assert.ok(b.x + b.w < center.x);
     if (b.side === 'down') assert.ok(b.x > center.x + center.w);
@@ -64,19 +71,19 @@ test('ingredients sit left of the centre and uses sit right of it', () => {
 });
 
 test('a building centre lists its products and uses its own recipe amounts', () => {
-  const tree = buildTree(model, { kind: 'building', id: 'crude-workstation' }, { up: 1, down: 0 });
+  const tree = buildTree(model, { kind: 'building', id: 'crude-workstation' });
   const planks = tree.center.rows.find((r) => r.good === 'planks');
   assert.equal(planks.up.maker.building.id, 'crude-workstation');
   assert.equal(rows(planks.up)[0].amount, 8);
 });
 
 test('a raw good shows where it is gathered', () => {
-  const tree = buildTree(model, { kind: 'good', id: 'wood' }, { up: 1, down: 0 });
+  const tree = buildTree(model, { kind: 'good', id: 'wood' });
   assert.deepEqual(rows(tree.center.rows[0].up).map((r) => r.building), ['woodcutters-camp']);
 });
 
 test('the list of buildings above a box has room for a line each', () => {
-  const { boxes } = lay({ kind: 'good', id: 'pie' }, { up: 1 });
+  const { boxes } = lay({ kind: 'good', id: 'pie' });
   const list = boxes.find((b) => b.part === 'makers');
   const box = boxes.find((b) => b.part === 'box' && b.side === 'up');
   assert.equal(list.stack.makers.length, 5);
@@ -93,7 +100,7 @@ test('the map places every good once, in tier order, without overlap', () => {
 
 test('lines never cross or run on top of each other', () => {
   for (const focus of focuses) {
-    const { edges } = lay(focus, { up: ALL, down: ALL });
+    const { edges } = lay(focus);
     const vertical = (e) => ({ x: e.mid, from: Math.min(e.y1, e.y2), to: Math.max(e.y1, e.y2) });
     for (const e of edges) {
       const flat = [[e.x1, e.mid, e.y1], [e.mid, e.x2, e.y2]].map(([a, b, y]) => ({ from: Math.min(a, b), to: Math.max(a, b), y }));
