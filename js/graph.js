@@ -2,14 +2,16 @@
 
 import { COLORS } from './colors.js';
 import { carries, feeds } from './layout.js';
-import { CATEGORY, clock, esc, icon, link, src, stars } from './html.js';
+import { CATEGORY, chances, clock, esc, icon, link, src, stars } from './html.js';
 
 const color = (good) => (good ? ` style="--good:${COLORS[good]}"` : '');
 
 export function createGraph({ model, nodes, edges, world }) {
   const elements = new Map(); // key -> element, so boxes glide to their new place instead of jumping
 
-  const clear = () => { nodes.replaceChildren(); edges.replaceChildren(); elements.clear(); };
+  let lines = []; // [{ line, back }]
+
+  const clear = () => { nodes.replaceChildren(); edges.replaceChildren(); elements.clear(); lines = []; };
 
   function put(key, className, html, { x, y, w, h }, seen) {
     let el = elements.get(key);
@@ -41,10 +43,11 @@ export function createGraph({ model, nodes, edges, world }) {
       else put(`${b.stack.key}|${b.stack.boxes.indexOf(b.box)}`, 'frame box', boxHtml(b.box, b.side), b, seen);
     }
     for (const [key, el] of elements) if (!seen.has(key)) { el.remove(); elements.delete(key); }
-    edges.innerHTML = layout.edges.map((e) => {
-      const d = elbow(e);
-      return `<path class="edge-back" d="${d}"/><path class="edge" data-key="${esc(e.key)}" data-type="${e.type}"${color(carries(e.key, e.key))} d="${d}"/>`;
-    }).join('');
+    // The outlines go below all lines, as one shape, so that lines meet without seams.
+    const paths = layout.edges.map(elbow);
+    edges.innerHTML = `<g class="backs">${paths.map((d) => `<path d="${d}"/>`).join('')}</g>${layout.edges.map((e, i) => `<path class="edge" data-key="${esc(e.key)}" data-type="${e.type}"${color(carries(e.key, e.key))} d="${paths[i]}"/>`).join('')}`;
+    const backs = edges.querySelectorAll('.backs path');
+    lines = [...edges.querySelectorAll('.edge')].map((line, i) => ({ line, back: backs[i] }));
   }
 
   const toggle = (side, key, open) => {
@@ -77,7 +80,13 @@ export function createGraph({ model, nodes, edges, world }) {
   }
 
   function boxHtml(box, side) {
-    return `${box.join ? `<div class="join ${box.join === 'OR' ? 'or' : ''}">${box.join}</div>` : ''}${box.title ? `<h3 class="caps">${box.title}</h3>` : ''}${box.rows.map((row) => rowHtml(row, side)).join('')}`;
+    return `${box.join ? `<div class="join ${box.join === 'OR' ? 'or' : ''}"${box.lift ? ` style="margin-top:${-box.lift}px"` : ''}>${box.join}</div>` : ''}${box.title ? `<h3 class="caps">${box.title}</h3>` : ''}${box.rows.map((row) => (row.place ? placeHtml(row) : rowHtml(row, side))).join('')}`;
+  }
+
+  /** A place where the good turns up by chance, with the icon of what you harvest there. */
+  function placeHtml({ key, place }) {
+    const good = key.split(/[:/]/)[1];
+    return `<div class="row slim" data-key="${esc(key)}"><a href="${link('good', place.good)}" data-tip="place:${good}:${place.id}">${icon('good', place.good)}<span class="name">${esc(place.name)}</span><span class="yields">${chances(place)}</span></a></div>`;
   }
 
   function rowHtml(row, side) {
@@ -93,12 +102,15 @@ export function createGraph({ model, nodes, edges, world }) {
   function traceRow(el) {
     const { key, root, good } = el?.dataset ?? {};
     const passes = (k) => Boolean(key) && (key === k || key.startsWith(`${k}/`));
-    for (const path of edges.querySelectorAll('.edge')) {
-      const k = path.dataset.key;
-      const lit = root ? k === `up:${root}` || k === `down:${root}` : Boolean(key) && feeds(path.dataset, key);
-      path.classList.toggle('lit', lit);
-      path.style.setProperty('--good', COLORS[carries(k, lit && !root ? key : k)]);
+    for (const { line, back } of lines) {
+      const k = line.dataset.key;
+      const lit = root ? k === `up:${root}` || k === `down:${root}` : Boolean(key) && feeds(line.dataset, key);
+      line.classList.toggle('lit', lit);
+      back.classList.toggle('lit', lit);
+      line.style.setProperty('--good', COLORS[carries(k, lit && !root ? key : k)]);
     }
+    const isLit = ({ line }) => line.classList.contains('lit');
+    edges.append(...[...lines.filter((x) => !isLit(x)), ...lines.filter(isLit)].map((x) => x.line)); // the route on top
     for (const row of nodes.querySelectorAll('.row')) {
       const { key: k, root: r, good: g } = row.dataset;
       row.classList.toggle('lit', Boolean(el) && (row === el || (r ? passes(`up:${r}`) || passes(`down:${r}`) : passes(k))));
@@ -115,14 +127,16 @@ export function createGraph({ model, nodes, edges, world }) {
 
 // ---- line shapes ---------------------------------------------------------------------------------------
 
-/** From the edge of a stack, along a bracket that spans it, to the row it belongs to. */
-function elbow({ side, x1, y1, x2, y2, mid, top, bottom }) {
+/** The edge of a node's backdrop, and from there to the row the node belongs to. */
+function elbow({ side, x1, y1, y2, end, mid, top, bottom }) {
   const out = side === 'up' ? 1 : -1;
-  const spine = x1 + out * 12;
-  const end = x2 - out * 25;
-  const bracket = `M${x1 + out * 5} ${top + 4}H${spine}V${bottom - 4}H${x1 + out * 5}`;
-  if (Math.abs(y1 - y2) < 1) return `${bracket}M${spine} ${y1}H${end}`;
+  const x = x1 - out * 1.5; // the line is 3 wide and stays on the backdrop
+  const [a, b] = [top + 1.5, bottom - 1.5];
+  const [r1, bend] = [8.5, 2.5]; // follows the rounded corners half way
+  const sweep = side === 'up' ? 1 : 0;
+  const border = `M${x - out * bend} ${a + bend}A${r1} ${r1} 0 0 ${sweep} ${x} ${a + r1}V${b - r1}A${r1} ${r1} 0 0 ${sweep} ${x - out * bend} ${b - bend}`;
+  if (Math.abs(y1 - y2) < 1) return `${border}M${x} ${y1}H${end}`;
   const r = Math.min(9, Math.abs(y2 - y1) / 2);
   const s = Math.sign(y2 - y1);
-  return `${bracket}M${spine} ${y1}H${mid - out * r}Q${mid} ${y1} ${mid} ${y1 + s * r}V${y2 - s * r}Q${mid} ${y2} ${mid + out * r} ${y2}H${end}`;
+  return `${border}M${x} ${y1}H${mid - out * r}Q${mid} ${y1} ${mid} ${y1 + s * r}V${y2 - s * r}Q${mid} ${y2} ${mid + out * r} ${y2}H${end}`;
 }

@@ -114,8 +114,20 @@ test('sentences in descriptions are separated by a space', () => {
 
 test('found in lists deposits that give a good as the main or a bonus yield', () => {
   const eggs = model.foundIn('eggs');
-  assert.ok(eggs.some((d) => d.name.startsWith('Snake Nest') && d.chance === 1));
-  assert.ok(eggs.some((d) => d.name.startsWith('Leech Broodmother') && d.chance < 1));
+  assert.ok(eggs.some((d) => d.name === 'Snake Nest' && d.main && d.least === 1));
+  assert.ok(eggs.some((d) => d.name === 'Leech Broodmother (Large)' && !d.main && d.most === 0.2), 'only the large one drops eggs');
+  assert.ok(eggs.findIndex((d) => !d.main) > eggs.findLastIndex((d) => d.main), 'sure finds first');
+});
+
+test('small and large versions of a place are one entry with a range of chances', () => {
+  const place = (good, id) => model.foundIn(good).find((d) => d.id === id);
+  assert.deepEqual(model.foundIn('incense').map((d) => [d.name, d.good, d.least, d.most]), [['Crimsonreach Tree', 'wood', 0.2, 0.2]]);
+  const clay = place('copper-ore', 'clay-node');
+  assert.deepEqual([clay.name, clay.good, clay.least, clay.most, clay.versions.length], ['Clay Node', 'clay', 0.5, 0.75, 2]);
+  assert.equal(place('leather', 'leech-broodmother').most, 1, '100% and another 60% is still a sure find, not 160%');
+  assert.deepEqual(place('stone', 'coal-vein').versions[0].by, ['mine']);
+  assert.deepEqual(place('sea-marrow', 'copperfin-trout-pond').versions.map((v) => v.by.length).sort(), [1, 2], 'a small hut cannot fish the large pond');
+  for (const d of data.deposits) { assert.ok(d.by.length, d.name); for (const id of d.by) assert.ok(model.buildings.has(id), id); for (const x of d.extra) assert.ok(model.goods.has(x.good), x.good); }
 });
 
 test('search ranks a prefix match above a match inside the name', () => {

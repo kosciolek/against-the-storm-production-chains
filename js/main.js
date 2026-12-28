@@ -4,6 +4,7 @@ import { createViewport } from './viewport.js';
 import { createGraph } from './graph.js';
 import { createCodex } from './codex.js';
 import { createDetails } from './details.js';
+import { createMemory } from './memory.js';
 import { createTooltip } from './tooltip.js';
 import { startRain } from './rain.js';
 
@@ -20,6 +21,8 @@ async function start() {
   const details = $('#details');
   const known = { good: model.goods, building: model.buildings, species: model.species };
   const state = { focus: null, toggled: new Map(), makers: new Map(), detailsOpen: !narrow.matches, layout: null };
+
+  const memory = createMemory(() => localStorage);
 
   const viewport = createViewport(stage, world, () => {
     const pad = narrow.matches ? 14 : 44;
@@ -45,8 +48,15 @@ async function start() {
     if (!state.focus) return;
     if (whole) { viewport.fit(state.layout.bounds, { glide }); return; }
     const { x, y, w, h } = state.layout.center;
-    const beside = SIZE.boxWidth.up + SIZE.gap + 20;
-    viewport.fit({ x: x - beside, y, w: w + 2 * beside, h }, { floor: narrow.matches ? 0.55 : 0.75, glide });
+    const zoom = narrow.matches ? { floor: 0.55, least: 0.55, column: 0.55 } : { floor: 0.75, least: 0.57, column: 0.66 };
+    const stacks = new Set(state.layout.center.rows.flatMap((row) => [...(row.up ?? []), ...(row.down ?? [])]));
+    const first = state.layout.boxes.filter((b) => stacks.has(b.stack));
+    const spare = 20; // backdrops and arrows may reach into the margin of the view
+    const beside = Math.max(SIZE.boxWidth.up + SIZE.gap, ...first.flatMap((b) => [x - b.x, b.x + b.w - x - w])) - spare;
+    const wide = { x: x - beside, y, w: w + 2 * beside, h };
+    const reach = Math.max(h / 2, ...first.flatMap((b) => [-b.y, b.y + b.h]));
+    const tall = { ...wide, y: -reach, h: 2 * reach }; // the neighbours from top to bottom, if there is room
+    viewport.fit(viewport.scaleFor(tall) >= zoom.column ? tall : wide, { ...zoom, glide });
   }
 
   function showDetails() {
@@ -61,10 +71,10 @@ async function start() {
     if (!focus && location.hash && location.hash !== '#/') history.replaceState(null, '', '#/');
     state.focus = focus;
     document.body.classList.toggle('focused', Boolean(focus));
-    state.toggled.clear();
-    tooltip.hide();
+    state.toggled = memory.load(focus);
     showDetails();
     codex.show(focus);
+    tooltip.hide();
     if (focus) { panel.show(focus); draw(true); } else graph.clear();
     graph.trace(null);
     fit({ glide: false });
@@ -72,21 +82,35 @@ async function start() {
     document.title = `${subject ? `${subject}: ` : ''}Production Chains, an Against the Storm reference`;
   }
 
+  /** Collapses what the arrows opened, or expands all of it if nothing is open. */
+  function flip(toggles) {
+    const open = toggles.some((t) => t.dataset.open);
+    const keys = toggles.map((t) => t.dataset.toggle);
+    for (const key of keys) state.toggled.set(key, !open);
+    memory.save(state.focus, state.toggled);
+    draw(false);
+    const lines = open ? [] : state.layout.edges.filter((x) => keys.includes(x.key));
+    if (!lines.length) return;
+    const width = (x) => SIZE.boxWidth[x.side] + 2 * SIZE.groupPad;
+    const [left, right] = [Math.min(...lines.map((x) => (x.side === 'up' ? x.x1 - width(x) : x.x2))), Math.max(...lines.map((x) => (x.side === 'up' ? x.x2 : x.x1 + width(x))))];
+    const [top, bottom] = [Math.min(...lines.map((x) => x.top)), Math.max(...lines.map((x) => x.bottom))];
+    viewport.reveal({ x: left, y: top, w: right - left, h: bottom - top });
+  }
+
   $('#nodes').addEventListener('click', (e) => {
     const toggle = e.target.closest('[data-toggle]');
     const maker = e.target.closest('[data-maker]');
     if (toggle) {
-      const { toggle: key, open } = toggle.dataset;
-      state.toggled.set(key, !open);
-      draw(false);
-      const lines = open ? [] : state.layout.edges.filter((x) => x.key === key);
-      if (lines.length) {
-        const [{ side, x1, x2 }] = lines;
-        const y = Math.min(...lines.map((x) => x.top)) - (side === 'up' ? SIZE.head + SIZE.headGap : 0);
-        const w = SIZE.boxWidth[side];
-        viewport.reveal({ x: Math.min(x1, x2) - (side === 'up' ? w : 0), y, w: w + Math.abs(x1 - x2), h: Math.max(...lines.map((x) => x.bottom)) - y });
-      }
-      $(`[data-toggle="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+      flip([toggle]);
+      $(`[data-toggle="${CSS.escape(toggle.dataset.toggle)}"]`)?.focus({ preventScroll: true });
+    } else if (e.shiftKey && !maker) {
+      const row = e.target.closest('.row, .card');
+      if (!row) return;
+      e.preventDefault(); // the browser would open a new window
+      const toggles = [...row.querySelectorAll('.toggle')];
+      const { key } = row.dataset;
+      if (toggles.length) flip(toggles);
+      if (key && !e.detail) $(`.row[data-key="${CSS.escape(key)}"] > a`)?.focus({ preventScroll: true }); // came from the keyboard
     }
     if (maker) {
       const [good, building] = maker.dataset.maker.split(':');
@@ -107,10 +131,14 @@ async function start() {
   $('#open-details').addEventListener('click', () => setDetails(true));
   $('#open-codex').addEventListener('click', () => document.body.classList.toggle('codex-open'));
   stage.addEventListener('pointerdown', () => document.body.classList.remove('codex-open'));
-  $('#codex').addEventListener('click', (e) => { if (e.target.closest('a')) document.body.classList.remove('codex-open'); });
+  $('#codex').addEventListener('click', (e) => {
+    if (!e.target.closest('a')) return;
+    document.body.classList.remove('codex-open');
+    if (innerWidth <= 1080) $('#search input').blur(); // the list is a drawer: close the keyboard with it
+  });
   document.addEventListener('keydown', (e) => {
+    if (e.key === '/') { e.preventDefault(); document.body.classList.add('codex-open'); $('#search input').focus(); $('#search input').select(); }
     if (e.target.matches('input')) return;
-    if (e.key === '/') { e.preventDefault(); document.body.classList.add('codex-open'); $('#search input').focus(); }
     if (e.key === 'Escape' && state.focus) location.hash = '#/';
   });
   addEventListener('hashchange', route);

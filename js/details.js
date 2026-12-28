@@ -1,6 +1,6 @@
 // Right panel: everything about the focused good, building or species, in the game's recipe rows.
 
-import { CATEGORY, KIND, clock, esc, icon, link, percent, perMinute, src, stars, stepsLabel } from './html.js';
+import { CATEGORY, KIND, chances, clock, esc, icon, link, perMinute, percent, src, stars, stepsLabel } from './html.js';
 
 const GIVES = { camp: 'Gathers', farm: 'Grows', mine: 'Mines', water: 'Collects' };
 
@@ -56,7 +56,7 @@ export function createDetails({ model, body }) {
       + facts([recipe && ['Steps', steps(id)], item.burn && ['Fuel', `Burns for ${item.burn} s in a Hearth`]])
       + section('Made in', made, RATE_NOTE)
       + section('Gathered in', model.sources(id).length && `<div class="grid">${model.sources(id).map((s) => yieldCard(s.recipe, buildingTitle(s.building))).join('')}</div>`)
-      + section('Found in', found.length && `<ul class="found">${found.map((d) => `<li>${esc(d.name)}<span>${percent(d.chance)}</span></li>`).join('')}</ul>`, `Deposits and trees, with the chance per harvest.${recipe && !model.isRaw(id) ? ' Not counted as a step above.' : ''}`)
+      + section('Found in', found.length && `<ul class="found">${found.map((d) => `<li data-tip="place:${id}:${d.id}">${esc(d.name)}<span>${chances(d)}</span></li>`).join('')}</ul>`, `The chance per harvest.${recipe && !model.isRaw(id) ? ' Not counted as a step above.' : ''}`)
       + wanted.map((w) => section(w.need.service ? `Wanted for ${esc(w.need.name)}` : 'Wanted by',
         `<div class="chips">${w.species.map((s) => chip('species', s)).join('')}</div>${w.buildings.length ? `<p style="margin:14px 0 10px;text-align:center" class="label">Served in</p><div class="chips">${w.buildings.map((b) => chip('building', b)).join('')}</div>` : ''}`)).join('');
   }

@@ -30,7 +30,7 @@ MODELS = set(BUILDINGS) | set(
     "WorkshopRecipeModel CampRecipeModel GathererHutRecipeModel FishingHutRecipeModel FarmRecipeModel "
     "MineRecipeModel RainCatcherRecipeModel InstitutionRecipeModel RecipeGradeModel BuildingCategoryModel "
     "BuildingTagModel BuildingRainpunkModel GoodModel GoodCategoryModel WaterModel NaturalResourceModel "
-    "ResourceDepositModel NeedModel NeedCategoryModel GoodPresentationModel HousePresentationModel "
+    "ResourceDepositModel LakeModel OreModel NeedModel NeedCategoryModel GoodPresentationModel HousePresentationModel "
     "ResolveEffectModel".split())
 CATEGORY_KEYS = {
     "Food": "food", "Building Materials": "building", "Consumable Items": "consumable",
@@ -199,7 +199,7 @@ def main(folder):
         needs[need["_id"]] = {"name": need["m_Name"], "model": need, "category": category["m_Name"] if category else "", "good": good}
 
     # ---- buildings -------------------------------------------------------
-    service_good = {}
+    service_good, built = {}, defaultdict(list)
     for cls, kind in BUILDINGS.items():
         for b in g.by[cls]:
             name = g.t(b["displayName"])
@@ -241,6 +241,7 @@ def main(folder):
                             "time": num(b["productionTime"]), "stars": 0} for w in g.by["WaterModel"]]
             entry["recipes"] = recipes
             out["buildings"].append(entry)
+            built[cls].append(entry)
             icons["buildings"][entry["id"]] = b["icon"]["m_PathID"]
 
     # ---- needs and species -------------------------------------------------
@@ -278,17 +279,22 @@ def main(folder):
         out["species"].append(entry)
         icons["species"][entry["id"]] = (tree["roundIcon"]["m_PathID"] or tree["icon"]["m_PathID"])
 
-    # ---- where raw goods come from ------------------------------------------
+    # ---- what can be harvested, what else it may drop, and which buildings harvest it ----
     seen = {}
-    for d in g.by["ResourceDepositModel"] + g.by["NaturalResourceModel"]:
-        name, main_good = g.t(d["displayName"]), ref(d["production"])
-        if not name or not main_good or not d.get("isActive", 1):
-            continue
-        entry = {"name": name, "tree": d["_class"] == "NaturalResourceModel", "good": main_good,
-                 "extra": [{"good": ref(x), "amount": x["amount"], "chance": num(x["chance"])} for x in d["extraProduction"] if ref(x)]}
-        key = json.dumps(entry, sort_keys=True)
-        charges = seen.setdefault(key, (entry, set()))[1]
-        charges.add(d["charges"])
+    for cls, kind, harvesters in [("ResourceDepositModel", "deposit", "GathererHutModel"), ("NaturalResourceModel", "tree", "CampModel"),
+                                  ("LakeModel", "lake", "FishingHutModel"), ("OreModel", "ore", "MineModel")]:
+        for d in g.by[cls]:
+            name, main_good = g.t(d["displayName"]), ref(d["refGood" if kind == "ore" else "production"])
+            if not name or not main_good or not d.get("isActive", 1):
+                continue
+            grade = g.get(d["minGradeToCollect"]) if "minGradeToCollect" in d else None
+            level = grade["level"] if grade else 0
+            by = [b["id"] for b in built[harvesters] if kind == "tree" or any(r["good"] == main_good and r["stars"] >= level for r in b["recipes"])]
+            extra = d["displayExtraProducts" if kind == "ore" else "extraProduction"]
+            entry = {"name": name, "kind": kind, "good": main_good, "by": by,
+                     "extra": [{"good": ref(x), "amount": x["amount"], "chance": num(x["chance"])} for x in extra if ref(x)]}
+            charges = seen.setdefault(json.dumps(entry, sort_keys=True), (entry, set()))[1]
+            charges.update([d["charges"]] if "charges" in d else [])
     out["deposits"] = [{**e, "charges": sorted(c)} for e, c in seen.values()]
 
     # ---- goods: only those that take part in production ---------------------------

@@ -53,11 +53,32 @@ export function buildModel(data) {
     buildings: services.get(need.id) ?? [],
   }));
 
-  const foundIn = (id) => data.deposits.flatMap((d) => {
-    if (d.good === id) return [{ name: d.name, tree: d.tree, chance: 1 }];
-    const extra = d.extra.filter((x) => x.good === id);
-    return extra.length ? [{ name: d.name, tree: d.tree, chance: Math.max(...extra.map((x) => x.chance)) }] : [];
-  }).sort((a, b) => b.chance - a.chance || a.name.localeCompare(b.name));
+  /**
+   * Places that give a good when harvested: always (`main`) or by chance. The chance belongs to the place, not to the building.
+   * Small and large versions are one entry; `least` and `most` are the chances of getting at least one.
+   */
+  const foundIn = (id) => {
+    const places = new Map();
+    for (const d of data.deposits) {
+      const main = d.good === id;
+      const drops = d.extra.filter((x) => x.good === id);
+      if (!main && !drops.length) continue;
+      const [, name, size = null] = d.name.match(/^(.*?)(?: \((Small|Large)\))?$/);
+      const chance = main ? 1 : Math.round((1 - drops.reduce((none, x) => none * (1 - x.chance), 1)) * 1000) / 1000;
+      const key = fold(name).replace(/[^a-z0-9]+/g, '-');
+      const place = places.get(key) ?? { id: key, name, good: d.good, main, least: 1, most: 0, versions: [] };
+      place.least = Math.min(place.least, chance);
+      place.most = Math.max(place.most, chance);
+      place.versions.push({ size, by: d.by, drops: d.extra });
+      places.set(key, place);
+    }
+    for (const place of places.values()) {
+      const sizes = new Set(place.versions.map((v) => v.size));
+      if (sizes.size === 1 && !sizes.has(null)) place.name += ` (${[...sizes][0]})`;
+      place.versions.sort((a, b) => (b.size ?? '').localeCompare(a.size ?? '')); // small, then large
+    }
+    return [...places.values()].sort((a, b) => b.main - a.main || b.most - a.most || b.least - a.least || a.name.localeCompare(b.name));
+  };
 
   const index = [['good', data.goods], ['building', data.buildings], ['species', data.species]]
     .flatMap(([kind, list]) => list.map((x) => ({ kind, id: x.id, name: x.name, key: fold(x.name) })));

@@ -55,10 +55,13 @@ export function createViewport(stage, world, insets) {
 
   return {
     get dragging() { return pointers.size > 0 && moved > 5; },
-    /** Shows `box`, never smaller than `floor`. If it cannot fit, centres on `anchor` instead. */
-    fit(box, { floor = LIMITS.min, ceiling = 1, anchor = { x: box.x + box.w / 2, y: box.y + box.h / 2 }, glide = true } = {}) {
+    /** The zoom at which `box` just fits. */
+    scaleFor(box) { const a = area(); return Math.min(a.w / box.w, a.h / box.h); },
+    /** Shows `box` if it fits at a zoom of at least `least`. If not, zooms to `floor` and centres on `anchor`. */
+    fit(box, { floor = LIMITS.min, least = floor, ceiling = 1, anchor = { x: box.x + box.w / 2, y: box.y + box.h / 2 }, glide = true } = {}) {
       const a = area();
-      const k = Math.min(ceiling, Math.max(floor, Math.min(a.w / box.w, a.h / box.h)));
+      const whole = Math.min(a.w / box.w, a.h / box.h);
+      const k = Math.min(ceiling, whole >= least ? whole : floor);
       const axis = (start, size, boxStart, boxSize, at) => {
         if (boxSize * k <= size) return start + (size - boxSize * k) / 2 - boxStart * k;
         const wanted = start + size / 2 - at * k;

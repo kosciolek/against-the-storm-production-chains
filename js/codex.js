@@ -15,7 +15,23 @@ export function createCodex({ model, tabs, list, input }) {
   function render() {
     tabs.innerHTML = Object.entries(TABS).map(([id, name]) => `<button type="button" class="tab" data-tab="${id}" aria-pressed="${id === tab}"><span class="label">${name}</span></button>`).join('');
     const query = input.value.trim();
+    const focused = list.contains(document.activeElement) && document.activeElement.getAttribute('href');
     list.innerHTML = query ? results(query) : { good: goods, building: buildings, species }[tab]();
+    if (focused) list.querySelector(`[href="${focused}"]`)?.focus({ preventScroll: true });
+  }
+
+  /** The entry one arrow key away from `from`: left and right follow the order, up and down the columns. */
+  function neighbour(from, key) {
+    const all = [...list.querySelectorAll('.entry')];
+    if (key === 'ArrowLeft' || key === 'ArrowRight') return all[all.indexOf(from) + (key === 'ArrowRight' ? 1 : -1)];
+    const a = from.getBoundingClientRect();
+    const away = (x) => (key === 'ArrowDown' ? x.top - a.bottom : a.top - x.bottom);
+    return all.map((el) => ({ el, box: el.getBoundingClientRect() })).filter(({ box }) => away(box) > -4)
+      .sort((x, y) => away(x.box) + Math.abs(x.box.left - a.left) / 20 - away(y.box) - Math.abs(y.box.left - a.left) / 20)[0]?.el;
+  }
+  function go(entry) {
+    entry?.focus({ preventScroll: true });
+    entry?.scrollIntoView({ block: 'nearest' });
   }
 
   function results(query) {
@@ -39,10 +55,24 @@ export function createCodex({ model, tabs, list, input }) {
     render();
     list.scrollTop = 0;
   });
-  input.addEventListener('input', render);
+  input.addEventListener('input', () => {
+    render();
+    const found = input.value.trim() ? list.querySelectorAll('.entry') : [];
+    if (found.length === 1 && found[0].getAttribute('aria-current') !== 'true') found[0].click(); // the only match opens by itself
+  });
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') list.querySelector('.entry')?.click();
+    if (e.key === 'ArrowDown') { e.preventDefault(); go(list.querySelector('.entry')); }
     if (e.key === 'Escape') { input.value = ''; render(); input.blur(); e.stopPropagation(); }
+  });
+
+  list.addEventListener('keydown', (e) => {
+    const from = e.target.closest('.entry');
+    if (!from || !/^Arrow/.test(e.key)) return;
+    e.preventDefault();
+    const next = neighbour(from, e.key);
+    if (next) go(next);
+    else if (e.key === 'ArrowUp') input.focus();
   });
 
   return {

@@ -12,6 +12,7 @@ export const stars = (n) => `<img class="stars" src="assets/ui/star-${n}.webp" a
 export const clock = (seconds) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(Math.round(seconds % 60)).padStart(2, '0')}`;
 export const perMinute = (amount, seconds) => String(Math.round((amount / seconds) * 600) / 10);
 export const percent = (chance) => `${Math.round(chance * 100)}%`;
+export const chances = ({ least, most }) => (least === most ? percent(most) : `${Math.round(least * 100)}–${percent(most)}`);
 
 export const CATEGORY = {
   food: 'Food', consumable: 'Consumable Items', building: 'Building Materials',
