@@ -27,13 +27,13 @@ async function start() {
     const open = !details.hidden;
     const codex = innerWidth > 1080 ? $('#codex').offsetWidth : 0;
     return {
-      top: 58 + pad, left: codex + pad,
+      top: (innerWidth > 1080 ? 0 : 52) + pad, left: codex + pad,
       right: pad + (open && !narrow.matches ? details.offsetWidth : 0),
       bottom: pad + (open && narrow.matches ? details.offsetHeight : 0),
     };
   });
   const graph = createGraph({ model, nodes: $('#nodes'), edges: $('#edges'), world });
-  const codex = createCodex({ model, tabs: $('#tabs'), list: $('#list'), input: $('#search input') });
+  const codex = createCodex({ model, tabs: $('#tabs'), viewAll: $('#view-all'), list: $('#list'), input: $('#search input') });
   const panel = createDetails({ model, body: $('#details-body') });
   const tooltip = createTooltip({ model, el: $('#tooltip'), viewport });
 
@@ -67,7 +67,6 @@ async function start() {
     document.body.classList.toggle('focused', Boolean(focus));
     state.toggled.clear();
     tooltip.hide();
-    document.body.classList.remove('codex-open');
     showDetails();
     codex.show(focus);
     if (focus) { panel.show(focus); draw(true); } else graph.showMap(map);
@@ -106,6 +105,7 @@ async function start() {
   $('#open-details').addEventListener('click', () => setDetails(true));
   $('#open-codex').addEventListener('click', () => document.body.classList.toggle('codex-open'));
   stage.addEventListener('pointerdown', () => document.body.classList.remove('codex-open'));
+  $('#codex').addEventListener('click', (e) => { if (e.target.closest('a')) document.body.classList.remove('codex-open'); });
   document.addEventListener('keydown', (e) => {
     if (e.target.matches('input')) return;
     if (e.key === '/') { e.preventDefault(); document.body.classList.add('codex-open'); $('#search input').focus(); }

@@ -5,7 +5,7 @@ import { CATEGORY, esc, icon, link, src } from './html.js';
 const TABS = { good: 'Goods', building: 'Buildings', species: 'Species' };
 const GROUPS = ['Resource Gathering', 'Food Production', 'Industry', 'City Buildings'];
 
-export function createCodex({ model, tabs, list, input }) {
+export function createCodex({ model, tabs, viewAll, list, input }) {
   let tab = 'good';
   let current = null;
 
@@ -15,6 +15,7 @@ export function createCodex({ model, tabs, list, input }) {
   function render() {
     tabs.innerHTML = Object.entries(TABS).map(([id, name]) => `<button type="button" class="tab" data-tab="${id}" aria-pressed="${id === tab}"><span class="label">${name}</span></button>`).join('');
     const query = input.value.trim();
+    viewAll.hidden = tab !== 'good';
     list.innerHTML = query ? results(query) : { good: goods, building: buildings, species }[tab]();
   }
 
@@ -49,6 +50,7 @@ export function createCodex({ model, tabs, list, input }) {
     show(focus) {
       if (focus && focus.kind !== current?.kind) tab = focus.kind;
       current = focus;
+      if (focus) viewAll.removeAttribute('aria-current'); else viewAll.setAttribute('aria-current', 'page');
       render();
       list.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' });
     },

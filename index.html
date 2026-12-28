@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <h1 class="unseen">Production Chains</h1>
   <canvas id="rain" aria-hidden="true"></canvas>
 
   <main id="stage" aria-label="Production chain">
@@ -21,15 +22,12 @@
     </div>
   </main>
 
-  <header id="topbar" class="frame bar">
-    <button id="open-codex" class="btn" type="button" aria-controls="codex">Browse</button>
-    <a id="title" href="#/"><h1>Production Chains</h1></a>
-    <a id="to-map" class="btn" href="#/" title="Back to the map of all goods">Map</a>
-  </header>
+  <button id="open-codex" class="btn" type="button" aria-controls="codex">Browse</button>
 
   <aside id="codex" aria-label="Browse goods, buildings and species">
     <nav id="tabs"></nav>
     <div class="side-panel left">
+      <a id="view-all" class="btn" href="#/" title="Back to the map of all goods">View all</a>
       <label id="search" class="frame input">
         <img src="assets/ui/magnifier.webp" alt="" width="26" height="26">
         <input type="search" placeholder="Search" aria-label="Search goods, buildings and species" autocomplete="off" spellcheck="false">
