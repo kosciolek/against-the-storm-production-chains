@@ -573,19 +573,22 @@
      "good": "drizzle-water",
      "amount": 4,
      "time": 20,
-     "stars": 2
+     "stars": 2,
+     "only": "in Drizzle"
     },
     {
      "good": "clearance-water",
      "amount": 4,
      "time": 20,
-     "stars": 2
+     "stars": 2,
+     "only": "in Clearance"
     },
     {
      "good": "storm-water",
      "amount": 4,
      "time": 20,
-     "stars": 2
+     "stars": 2,
+     "only": "in Storm"
     }
    ]
   },
@@ -3576,19 +3579,22 @@
      "good": "fish",
      "amount": 1,
      "time": 15,
-     "stars": 2
+     "stars": 2,
+     "most": 3
     },
     {
      "good": "scales",
      "amount": 1,
      "time": 8,
-     "stars": 2
+     "stars": 2,
+     "most": 2
     },
     {
      "good": "algae",
      "amount": 1,
      "time": 8,
-     "stars": 2
+     "stars": 2,
+     "most": 2
     }
    ]
   },
@@ -4731,19 +4737,19 @@
      "good": "clearance-water",
      "amount": 2,
      "time": 10,
-     "stars": 0
+     "only": "from its geyser"
     },
     {
      "good": "drizzle-water",
      "amount": 2,
      "time": 10,
-     "stars": 0
+     "only": "from its geyser"
     },
     {
      "good": "storm-water",
      "amount": 2,
      "time": 10,
-     "stars": 0
+     "only": "from its geyser"
     }
    ]
   },
@@ -6457,19 +6463,22 @@
      "good": "drizzle-water",
      "amount": 2,
      "time": 20,
-     "stars": 1
+     "stars": 1,
+     "only": "in Drizzle"
     },
     {
      "good": "clearance-water",
      "amount": 2,
      "time": 20,
-     "stars": 1
+     "stars": 1,
+     "only": "in Clearance"
     },
     {
      "good": "storm-water",
      "amount": 2,
      "time": 20,
-     "stars": 1
+     "stars": 1,
+     "only": "in Storm"
     }
    ]
   },
@@ -8500,6 +8509,13 @@
      "amount": 1,
      "time": 7,
      "stars": 1
+    },
+    {
+     "good": "stone",
+     "amount": 1,
+     "time": 7,
+     "stars": 1,
+     "only": "from Basalt Trees"
     }
    ]
   },
@@ -8728,6 +8744,7 @@
    "name": "Abyssal Tree",
    "kind": "tree",
    "good": "wood",
+   "amount": 1,
    "by": [
     "woodcutters-camp"
    ],
@@ -8756,6 +8773,7 @@
    "name": "Algae Pond (Large)",
    "kind": "lake",
    "good": "algae",
+   "amount": 2,
    "by": [
     "fishing-hut"
    ],
@@ -8779,6 +8797,7 @@
    "name": "Algae Pond (Small)",
    "kind": "lake",
    "good": "algae",
+   "amount": 1,
    "by": [
     "fishing-hut",
     "small-fishing-hut"
@@ -8798,6 +8817,7 @@
    "name": "Ancient Proto Wheat",
    "kind": "deposit",
    "good": "grain",
+   "amount": 1,
    "by": [
     "foragers-camp"
    ],
@@ -8831,6 +8851,7 @@
    "name": "Ashen Tree",
    "kind": "tree",
    "good": "wood",
+   "amount": 1,
    "by": [
     "woodcutters-camp"
    ],
@@ -8859,6 +8880,7 @@
    "name": "Basalt Tree",
    "kind": "tree",
    "good": "stone",
+   "amount": 1,
    "by": [
     "woodcutters-camp"
    ],
@@ -8892,6 +8914,7 @@
    "name": "Bleeding Tooth Mushroom (Large)",
    "kind": "deposit",
    "good": "mushrooms",
+   "amount": 1,
    "by": [
     "herbalists-camp"
    ],
@@ -8910,6 +8933,7 @@
    "name": "Bleeding Tooth Mushroom (Small)",
    "kind": "deposit",
    "good": "mushrooms",
+   "amount": 1,
    "by": [
     "herbalists-camp",
     "small-herbalists-camp"
@@ -8929,6 +8953,7 @@
    "name": "Clay Node (Large)",
    "kind": "deposit",
    "good": "clay",
+   "amount": 1,
    "by": [
     "stonecutters-camp"
    ],
@@ -8952,6 +8977,7 @@
    "name": "Clay Node (Small)",
    "kind": "deposit",
    "good": "clay",
+   "amount": 1,
    "by": [
     "stonecutters-camp"
    ],
@@ -8975,6 +9001,7 @@
    "name": "Coal Vein",
    "kind": "ore",
    "good": "coal",
+   "amount": 1,
    "by": [
     "mine"
    ],
@@ -8991,6 +9018,7 @@
    "name": "Copper Vein",
    "kind": "ore",
    "good": "copper-ore",
+   "amount": 1,
    "by": [
     "mine"
    ],
@@ -9007,6 +9035,7 @@
    "name": "Copperfin Trout Pond (Large)",
    "kind": "lake",
    "good": "scales",
+   "amount": 2,
    "by": [
     "fishing-hut"
    ],
@@ -9030,6 +9059,7 @@
    "name": "Copperfin Trout Pond (Small)",
    "kind": "lake",
    "good": "scales",
+   "amount": 1,
    "by": [
     "fishing-hut",
     "small-fishing-hut"
@@ -9049,6 +9079,7 @@
    "name": "Coppervein Tree",
    "kind": "tree",
    "good": "wood",
+   "amount": 1,
    "by": [
     "woodcutters-camp"
    ],
@@ -9082,6 +9113,7 @@
    "name": "Crimsonreach Tree",
    "kind": "tree",
    "good": "wood",
+   "amount": 1,
    "by": [
     "woodcutters-camp"
    ],
@@ -9105,6 +9137,7 @@
    "name": "Dead Leviathan",
    "kind": "deposit",
    "good": "meat",
+   "amount": 1,
    "by": [
     "trappers-camp"
    ],
@@ -9138,6 +9171,7 @@
    "name": "Deep Pond",
    "kind": "lake",
    "good": "fish",
+   "amount": 3,
    "by": [
     "fishing-hut"
    ],
@@ -9161,6 +9195,7 @@
    "name": "Dewberry Bush (Large)",
    "kind": "deposit",
    "good": "berries",
+   "amount": 1,
    "by": [
     "herbalists-camp"
    ],
@@ -9179,6 +9214,7 @@
    "name": "Dewberry Bush (Small)",
    "kind": "deposit",
    "good": "berries",
+   "amount": 1,
    "by": [
     "herbalists-camp",
     "small-herbalists-camp"
@@ -9198,6 +9234,7 @@
    "name": "Drizzlewing Nest (Large)",
    "kind": "deposit",
    "good": "eggs",
+   "amount": 1,
    "by": [
     "trappers-camp"
    ],
@@ -9216,6 +9253,7 @@
    "name": "Drizzlewing Nest (Small)",
    "kind": "deposit",
    "good": "eggs",
+   "amount": 1,
    "by": [
     "small-trappers-camp",
     "trappers-camp"
@@ -9235,6 +9273,7 @@
    "name": "Dying Tree",
    "kind": "tree",
    "good": "wood",
+   "amount": 1,
    "by": [
     "woodcutters-camp"
    ],
@@ -9268,6 +9307,7 @@
    "name": "Flax Field (Large)",
    "kind": "deposit",
    "good": "plant-fiber",
+   "amount": 1,
    "by": [
     "harvesters-camp"
    ],
@@ -9291,6 +9331,7 @@
    "name": "Flax Field (Small)",
    "kind": "deposit",
    "good": "plant-fiber",
+   "amount": 1,
    "by": [
     "harvesters-camp"
    ],
@@ -9314,6 +9355,7 @@
    "name": "Giant Proto Fungus",
    "kind": "deposit",
    "good": "mushrooms",
+   "amount": 1,
    "by": [
     "herbalists-camp"
    ],
@@ -9347,6 +9389,7 @@
    "name": "Grasscap Mushrooms (Large)",
    "kind": "deposit",
    "good": "mushrooms",
+   "amount": 1,
    "by": [
     "herbalists-camp"
    ],
@@ -9365,6 +9408,7 @@
    "name": "Grasscap Mushrooms (Small)",
    "kind": "deposit",
    "good": "mushrooms",
+   "amount": 1,
    "by": [
     "herbalists-camp",
     "small-herbalists-camp"
@@ -9384,6 +9428,7 @@
    "name": "Herb Node (Large)",
    "kind": "deposit",
    "good": "herbs",
+   "amount": 1,
    "by": [
     "herbalists-camp"
    ],
@@ -9407,6 +9452,7 @@
    "name": "Herb Node (Small)",
    "kind": "deposit",
    "good": "herbs",
+   "amount": 1,
    "by": [
     "herbalists-camp",
     "small-herbalists-camp"
@@ -9426,6 +9472,7 @@
    "name": "Kelpwood",
    "kind": "tree",
    "good": "wood",
+   "amount": 1,
    "by": [
     "woodcutters-camp"
    ],
@@ -9454,6 +9501,7 @@
    "name": "Leech Broodmother (Large)",
    "kind": "deposit",
    "good": "meat",
+   "amount": 1,
    "by": [
     "trappers-camp"
    ],
@@ -9482,6 +9530,7 @@
    "name": "Leech Broodmother (Small)",
    "kind": "deposit",
    "good": "meat",
+   "amount": 1,
    "by": [
     "small-trappers-camp",
     "trappers-camp"
@@ -9501,6 +9550,7 @@
    "name": "Lush Tree",
    "kind": "tree",
    "good": "wood",
+   "amount": 1,
    "by": [
     "woodcutters-camp"
    ],
@@ -9534,6 +9584,7 @@
    "name": "Moss Broccoli Patch (Large)",
    "kind": "deposit",
    "good": "vegetables",
+   "amount": 1,
    "by": [
     "foragers-camp"
    ],
@@ -9557,6 +9608,7 @@
    "name": "Moss Broccoli Patch (Small)",
    "kind": "deposit",
    "good": "vegetables",
+   "amount": 1,
    "by": [
     "foragers-camp",
     "small-foragers-camp"
@@ -9576,6 +9628,7 @@
    "name": "Mushwood",
    "kind": "tree",
    "good": "wood",
+   "amount": 1,
    "by": [
     "woodcutters-camp"
    ],
@@ -9599,6 +9652,7 @@
    "name": "Musselsprout Tree",
    "kind": "tree",
    "good": "wood",
+   "amount": 1,
    "by": [
     "woodcutters-camp"
    ],
@@ -9622,6 +9676,7 @@
    "name": "Overgrown Abyssal Tree",
    "kind": "tree",
    "good": "wood",
+   "amount": 1,
    "by": [
     "woodcutters-camp"
    ],
@@ -9650,6 +9705,7 @@
    "name": "Overgrown Stone Node (Large)",
    "kind": "deposit",
    "good": "stone",
+   "amount": 1,
    "by": [
     "stonecutters-camp"
    ],
@@ -9678,6 +9734,7 @@
    "name": "Overgrown Stone Node (Small)",
    "kind": "deposit",
    "good": "stone",
+   "amount": 1,
    "by": [
     "stonecutters-camp"
    ],
@@ -9701,6 +9758,7 @@
    "name": "Plateleaf Tree",
    "kind": "tree",
    "good": "wood",
+   "amount": 1,
    "by": [
     "woodcutters-camp"
    ],
@@ -9719,6 +9777,7 @@
    "name": "Reed Field (Large)",
    "kind": "deposit",
    "good": "reed",
+   "amount": 1,
    "by": [
     "harvesters-camp"
    ],
@@ -9742,6 +9801,7 @@
    "name": "Reed Field (Small)",
    "kind": "deposit",
    "good": "reed",
+   "amount": 1,
    "by": [
     "harvesters-camp"
    ],
@@ -9765,6 +9825,7 @@
    "name": "Root Node (Large)",
    "kind": "deposit",
    "good": "roots",
+   "amount": 1,
    "by": [
     "foragers-camp"
    ],
@@ -9788,6 +9849,7 @@
    "name": "Root Node (Small)",
    "kind": "deposit",
    "good": "roots",
+   "amount": 1,
    "by": [
     "foragers-camp",
     "small-foragers-camp"
@@ -9807,6 +9869,7 @@
    "name": "Salt Vein",
    "kind": "ore",
    "good": "salt",
+   "amount": 1,
    "by": [
     "mine"
    ],
@@ -9823,6 +9886,7 @@
    "name": "Sea Marrow Node (Large)",
    "kind": "deposit",
    "good": "sea-marrow",
+   "amount": 1,
    "by": [
     "stonecutters-camp"
    ],
@@ -9846,6 +9910,7 @@
    "name": "Sea Marrow Node (Small)",
    "kind": "deposit",
    "good": "sea-marrow",
+   "amount": 1,
    "by": [
     "stonecutters-camp"
    ],
@@ -9869,6 +9934,7 @@
    "name": "Slickshell Broodmother (Large)",
    "kind": "deposit",
    "good": "meat",
+   "amount": 1,
    "by": [
     "trappers-camp"
    ],
@@ -9887,6 +9953,7 @@
    "name": "Slickshell Broodmother (Small)",
    "kind": "deposit",
    "good": "meat",
+   "amount": 1,
    "by": [
     "small-trappers-camp",
     "trappers-camp"
@@ -9906,6 +9973,7 @@
    "name": "Snake Nest (Large)",
    "kind": "deposit",
    "good": "eggs",
+   "amount": 1,
    "by": [
     "trappers-camp"
    ],
@@ -9929,6 +9997,7 @@
    "name": "Snake Nest (Small)",
    "kind": "deposit",
    "good": "eggs",
+   "amount": 1,
    "by": [
     "small-trappers-camp",
     "trappers-camp"
@@ -9948,6 +10017,7 @@
    "name": "Stone Node (Large)",
    "kind": "deposit",
    "good": "stone",
+   "amount": 1,
    "by": [
     "stonecutters-camp"
    ],
@@ -9976,9 +10046,11 @@
    "name": "Stone Node (Small)",
    "kind": "deposit",
    "good": "stone",
+   "amount": 1,
    "by": [
     "stonecutters-camp"
    ],
+   "only": "Petrified Necropolis",
    "extra": [
     {
      "good": "meat",
@@ -9999,6 +10071,7 @@
    "name": "Stone Node (Small)",
    "kind": "deposit",
    "good": "stone",
+   "amount": 1,
    "by": [
     "stonecutters-camp"
    ],
@@ -10022,6 +10095,7 @@
    "name": "Swamp Wheat Field (Large)",
    "kind": "deposit",
    "good": "grain",
+   "amount": 1,
    "by": [
     "foragers-camp"
    ],
@@ -10045,6 +10119,7 @@
    "name": "Swamp Wheat Field (Small)",
    "kind": "deposit",
    "good": "grain",
+   "amount": 1,
    "by": [
     "foragers-camp",
     "small-foragers-camp"
@@ -10064,6 +10139,7 @@
    "name": "Tearsap Bamboo",
    "kind": "tree",
    "good": "wood",
+   "amount": 1,
    "by": [
     "woodcutters-camp"
    ],
@@ -10092,6 +10168,7 @@
    "name": "Thunderfish Pond (Large)",
    "kind": "lake",
    "good": "fish",
+   "amount": 2,
    "by": [
     "fishing-hut"
    ],
@@ -10110,6 +10187,7 @@
    "name": "Thunderfish Pond (Small)",
    "kind": "lake",
    "good": "fish",
+   "amount": 1,
    "by": [
     "fishing-hut",
     "small-fishing-hut"
@@ -10129,6 +10207,7 @@
    "name": "Water Strider Molt (Large)",
    "kind": "deposit",
    "good": "leather",
+   "amount": 1,
    "by": [
     "harvesters-camp"
    ],
@@ -10157,6 +10236,7 @@
    "name": "Water Strider Molt (Small)",
    "kind": "deposit",
    "good": "leather",
+   "amount": 1,
    "by": [
     "harvesters-camp"
    ],
@@ -10180,6 +10260,7 @@
    "name": "Wormtongue Nest (Large)",
    "kind": "deposit",
    "good": "insects",
+   "amount": 1,
    "by": [
     "trappers-camp"
    ],
@@ -10195,32 +10276,10 @@
    ]
   },
   {
-   "name": "Wormtongue Nest (Large)",
-   "kind": "deposit",
-   "good": "insects",
-   "by": [
-    "trappers-camp"
-   ],
-   "extra": [
-    {
-     "good": "meat",
-     "amount": 1,
-     "chance": 0.4
-    },
-    {
-     "good": "eggs",
-     "amount": 1,
-     "chance": 0.2
-    }
-   ],
-   "charges": [
-    70
-   ]
-  },
-  {
    "name": "Wormtongue Nest (Small)",
    "kind": "deposit",
    "good": "insects",
+   "amount": 1,
    "by": [
     "small-trappers-camp",
     "trappers-camp"
@@ -10228,25 +10287,6 @@
    "extra": [
     {
      "good": "insects",
-     "amount": 1,
-     "chance": 0.2
-    }
-   ],
-   "charges": [
-    15
-   ]
-  },
-  {
-   "name": "Wormtongue Nest (Small)",
-   "kind": "deposit",
-   "good": "insects",
-   "by": [
-    "small-trappers-camp",
-    "trappers-camp"
-   ],
-   "extra": [
-    {
-     "good": "meat",
      "amount": 1,
      "chance": 0.2
     }

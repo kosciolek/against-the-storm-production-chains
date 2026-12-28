@@ -24,7 +24,7 @@ export function buildModel(data) {
   }
   const best = (a, b) => b.stars - a.stars || a.building.name.localeCompare(b.building.name);
   for (const r of recipes.values()) r.makers.sort(best);
-  for (const list of sources.values()) list.sort((a, b) => b.recipe.stars - a.recipe.stars || a.building.name.localeCompare(b.building.name));
+  for (const list of sources.values()) list.sort((a, b) => (b.recipe.stars ?? 0) - (a.recipe.stars ?? 0) || a.building.name.localeCompare(b.building.name));
 
   const uses = new Map();
   for (const r of recipes.values()) for (const slot of r.slots) for (const good of slot) push(uses, good, { good: r.good, options: slot.length });
@@ -48,13 +48,14 @@ export function buildModel(data) {
       const main = d.good === id;
       const drops = d.extra.filter((x) => x.good === id);
       if (!main && !drops.length) continue;
-      const [, name, size = null] = d.name.match(/^(.*?)(?: \((Small|Large)\))?$/);
+      let [, name, size = null] = d.name.match(/^(.*?)(?: \((Small|Large)\))?$/);
+      if (d.only) [name, size] = [`${name} (${d.only})`, null]; // there only with this map modifier
       const chance = main ? 1 : Math.round((1 - drops.reduce((none, x) => none * (1 - x.chance), 1)) * 1000) / 1000;
       const key = fold(name).replace(/[^a-z0-9]+/g, '-');
       const place = places.get(key) ?? { id: key, name, good: d.good, main, least: 1, most: 0, versions: [] };
       place.least = Math.min(place.least, chance);
       place.most = Math.max(place.most, chance);
-      place.versions.push({ size, by: d.by, drops: d.extra });
+      place.versions.push({ size, amount: d.amount, by: d.by, drops: d.extra });
       places.set(key, place);
     }
     for (const place of places.values()) {

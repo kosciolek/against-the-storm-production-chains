@@ -30,7 +30,7 @@ MODELS = set(BUILDINGS) | set(
     "WorkshopRecipeModel CampRecipeModel GathererHutRecipeModel FishingHutRecipeModel FarmRecipeModel "
     "MineRecipeModel RainCatcherRecipeModel InstitutionRecipeModel RecipeGradeModel BuildingCategoryModel "
     "BuildingTagModel BuildingRainpunkModel GoodModel GoodCategoryModel WaterModel NaturalResourceModel "
-    "ResourceDepositModel LakeModel OreModel NeedModel NeedCategoryModel GoodPresentationModel HousePresentationModel "
+    "ResourceDepositModel DepositsContainer SpawnDepositOnDeathEffectModel LakeModel OreModel NeedModel NeedCategoryModel GoodPresentationModel HousePresentationModel "
     "ResolveEffectModel".split())
 CATEGORY_KEYS = {
     "Food": "food", "Building Materials": "building", "Consumable Items": "consumable",
@@ -38,6 +38,9 @@ CATEGORY_KEYS = {
 }
 # Not a building trait: it applies wherever enough Foxes work together.
 CONDITIONAL_TAGS = {"FoxesCooperation": "Comfortable in any building where 3 or more Foxes work together."}
+# Lists of deposits for maps nobody can settle on: the capital, which uses the default list, and the tutorials.
+NOT_PLAYED = re.compile(r"(Default|Tutorial \w+) Glades Deposits")
+SEASONS = ["Drizzle", "Clearance", "Storm"]  # the order of the game's Season
 DLC = {1: "Keepers of the Stone", 2: "Nightwatchers"}
 
 # name on disk -> sprite path id is looked up by sprite name, so patches that shuffle ids do not matter
@@ -226,8 +229,8 @@ def main(folder):
                     service_good[r["servedNeed"]["m_PathID"]] = good
                     recipes.append({"need": r["servedNeed"]["m_PathID"], "good": good, "consumed": bool(r["isGoodConsumed"]), "stars": stars(r)})
                 elif c == "RainCatcherRecipeModel":
-                    recipes.append({"good": good_id[g.get(r["water"])["good"]["m_PathID"]], "amount": r["amount"],
-                                    "time": num(r["productionTime"]), "stars": stars(r)})
+                    recipes.append({"good": good_id[g.get(r["water"])["good"]["m_PathID"]], "amount": r["amount"], "time": num(r["productionTime"]),
+                                    "stars": stars(r), "only": f"in {SEASONS[len(recipes)]}"})  # one recipe per season
                 elif c == "FarmRecipeModel":
                     recipes.append({"good": ref(r["producedGood"]), "amount": r["producedGood"]["amount"], "stars": stars(r),
                                     "plant": num(r["plantingTime"]), "harvest": num(r["harvestTime"])})
@@ -238,7 +241,7 @@ def main(folder):
                     recipes.append({**entry_r, **({"extra": extra} if extra else {})})
             if cls == "ExtractorModel":
                 recipes = [{"good": good_id[w["good"]["m_PathID"]], "amount": b["producedAmount"],
-                            "time": num(b["productionTime"]), "stars": 0} for w in g.by["WaterModel"]]
+                            "time": num(b["productionTime"]), "only": "from its geyser"} for w in g.by["WaterModel"]]
             entry["recipes"] = recipes
             out["buildings"].append(entry)
             built[cls].append(entry)
@@ -280,6 +283,8 @@ def main(folder):
         icons["species"][entry["id"]] = (tree["roundIcon"]["m_PathID"] or tree["icon"]["m_PathID"])
 
     # ---- what can be harvested, what else it may drop, and which buildings harvest it ----
+    played = {c["deposit"]["m_PathID"] for x in g.by["DepositsContainer"] if not NOT_PLAYED.match(x["m_Name"]) for level in x["levels"] for c in level["chances"]}
+    modifiers = {e["deposit"]["m_PathID"]: re.sub(r"^\[Mod\] (.*?) - .*", r"\1", e["m_Name"]) for e in g.by["SpawnDepositOnDeathEffectModel"]}  # part of a map modifier
     seen = {}
     for cls, kind, harvesters in [("ResourceDepositModel", "deposit", "GathererHutModel"), ("NaturalResourceModel", "tree", "CampModel"),
                                   ("LakeModel", "lake", "FishingHutModel"), ("OreModel", "ore", "MineModel")]:
@@ -287,15 +292,29 @@ def main(folder):
             name, main_good = g.t(d["displayName"]), ref(d["refGood" if kind == "ore" else "production"])
             if not name or not main_good or not d.get("isActive", 1):
                 continue
+            if kind == "deposit" and d["_id"] not in played and d["_id"] not in modifiers:
+                continue
+            amount = d["refGood" if kind == "ore" else "production"]["amount"]
+            if kind == "tree":  # some trees are not made of wood
+                for b in built[harvesters]:
+                    if all(r["good"] != main_good for r in b["recipes"]):
+                        b["recipes"].append({**b["recipes"][0], "good": main_good, "amount": amount, "only": f"from {name}s"})
             grade = g.get(d["minGradeToCollect"]) if "minGradeToCollect" in d else None
             level = grade["level"] if grade else 0
             by = [b["id"] for b in built[harvesters] if kind == "tree" or any(r["good"] == main_good and r["stars"] >= level for r in b["recipes"])]
             extra = d["displayExtraProducts" if kind == "ore" else "extraProduction"]
-            entry = {"name": name, "kind": kind, "good": main_good, "by": by,
+            entry = {"name": name, "kind": kind, "good": main_good, "amount": amount, "by": by,
+                     **({} if kind != "deposit" or d["_id"] in played else {"only": modifiers[d["_id"]]}),
                      "extra": [{"good": ref(x), "amount": x["amount"], "chance": num(x["chance"])} for x in extra if ref(x)]}
             charges = seen.setdefault(json.dumps(entry, sort_keys=True), (entry, set()))[1]
             charges.update([d["charges"]] if "charges" in d else [])
     out["deposits"] = [{**e, "charges": sorted(c)} for e, c in seen.values()]
+    for b in built["FishingHutModel"]:  # the pond decides how much a catch is
+        for r in b["recipes"]:
+            catches = [d["amount"] for d in out["deposits"] if d["good"] == r["good"] and b["id"] in d["by"]]
+            r["amount"] = min(catches)
+            if max(catches) > r["amount"]:
+                r["most"] = max(catches)
 
     # ---- goods: only those that take part in production ---------------------------
     used = {x["good"] for b in out["buildings"] for r in b["recipes"] for x in [r, *r.get("extra", []), *(i for s in r.get("slots", []) for i in s)]}

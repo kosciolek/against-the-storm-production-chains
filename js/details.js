@@ -1,6 +1,6 @@
 // Right panel: everything about the focused good, building or species, in the game's recipe rows.
 
-import { CATEGORY, KIND, chances, clock, esc, icon, link, perMinute, percent, src, stars } from './html.js';
+import { CATEGORY, KIND, chances, clock, esc, icon, link, perMinute, percent, range, src, stars } from './html.js';
 
 const GIVES = { camp: 'Gathers', farm: 'Grows', mine: 'Mines', water: 'Collects' };
 
@@ -34,8 +34,8 @@ export function createDetails({ model, body }) {
   function yieldCard(recipe, title, showGood) {
     const bits = recipe.plant != null
       ? [`per field`, `${recipe.plant} s to plant`, `${recipe.harvest} s to harvest`]
-      : [`every ${recipe.time} s`, ...(recipe.extra ?? []).map((x) => `${percent(x.chance)} chance of ${name(x.good)}`)];
-    return `<article class="frame leather"><header>${title}${stars(recipe.stars)}</header><div class="yield">${showGood ? `<a href="${link('good', recipe.good)}" data-tip="good:${recipe.good}">${icon('good', recipe.good, recipe.amount)}</a>` : icon('good', recipe.good, recipe.amount)}<span>${bits.join('<br>')}</span></div></article>`;
+      : [`every ${recipe.time} s`, recipe.most && 'larger ponds give more', recipe.only && `only ${esc(recipe.only)}`, ...(recipe.extra ?? []).map((x) => `${percent(x.chance)} chance of ${name(x.good)}`)];
+    return `<article class="frame leather"><header>${title}${stars(recipe.stars)}</header><div class="yield">${showGood ? `<a href="${link('good', recipe.good)}" data-tip="good:${recipe.good}">${icon('good', recipe.good, range(recipe.amount, recipe.most))}</a>` : icon('good', recipe.good, range(recipe.amount, recipe.most))}<span>${bits.filter(Boolean).join('<br>')}</span></div></article>`;
   }
   const buildingTitle = (b) => `<a href="${link('building', b.id)}" data-tip="building:${b.id}">${esc(b.name)}</a>`;
   const RATE_NOTE = 'Rates are for one worker, before carrying time and bonuses.';

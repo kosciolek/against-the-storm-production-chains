@@ -2,7 +2,7 @@
 
 import { COLORS } from './colors.js';
 import { carries, feeds } from './layout.js';
-import { CATEGORY, chances, clock, esc, icon, link, src, stars } from './html.js';
+import { CATEGORY, chances, clock, esc, icon, link, range, src, stars } from './html.js';
 
 const color = (good) => (good ? ` style="--good:${COLORS[good]}"` : '');
 
@@ -62,13 +62,15 @@ export function createGraph({ model, nodes, edges, world }) {
     return `${rootToggles(row)}<div class="frame wood" style="--s:88px">${icon('good', good.id)}</div><h2 class="caps">${esc(good.name)}</h2><div class="label">${CATEGORY[good.category]}</div>`;
   }
 
+  const only = (recipe) => (recipe.only ? `<span class="only">only ${esc(recipe.only)}</span>` : '');
+
   function listHtml({ rows, focus: { kind, id } }) {
     const subject = kind === 'building' ? model.buildings.get(id) : model.species.get(id);
     const items = rows.map((row) => {
-      const { amount, time, plant, harvest } = row.recipe ?? {};
+      const { amount, most, time, plant, harvest } = row.recipe ?? {};
       const work = time ?? plant + harvest; // a farm field takes work twice
-      const sub = row.need?.service ? `${row.need.name} service` : row.recipe ? `${work ? `<span class="yields">${amount} in ${clock(work)}</span>` : ''}${stars(row.recipe.stars)}` : '';
-      return `<div class="row" data-good="${row.good}" data-root="${row.good}"${color(row.good)}>${rootToggles(row)}<a href="${link('good', row.good)}" data-tip="good:${row.good}">${icon('good', row.good, row.recipe?.amount)}<span><span class="name">${esc(model.goods.get(row.good).name)}</span>${sub && `<span class="label">${sub}</span>`}</span></a></div>`;
+      const sub = row.need?.service ? `${row.need.name} service` : row.recipe ? `${work ? `<span class="yields">${range(amount, most)} in ${clock(work)}</span>` : ''}${stars(row.recipe.stars)}` : '';
+      return `<div class="row" data-good="${row.good}" data-root="${row.good}"${color(row.good)}>${rootToggles(row)}<a href="${link('good', row.good)}" data-tip="good:${row.good}">${icon('good', row.good, amount && range(amount, most))}<span><span class="name">${esc(model.goods.get(row.good).name)}</span>${sub && `<span class="label">${sub}</span>`}${row.recipe?.only ? `<span class="label">${only(row.recipe)}</span>` : ''}</span></a></div>`;
     });
     return `<header style="--s:42px">${icon(kind, id)}<h2 class="caps">${esc(subject.name)}</h2></header>${items.join('')}`;
   }
@@ -87,7 +89,7 @@ export function createGraph({ model, nodes, edges, world }) {
 
   /** A place where the good turns up by chance, with the icon of what you harvest there. */
   function placeHtml({ key, place }) {
-    const good = key.split(/[:/]/)[1];
+    const good = key.slice(0, key.lastIndexOf('/?')).split(/[:/]/).pop();
     return `<div class="row slim" data-key="${esc(key)}"><a href="${link('good', place.good)}" data-tip="place:${good}:${place.id}">${icon('good', place.good)}<span class="name">${esc(place.name)}</span><span class="yields">${chances(place)}</span></a></div>`;
   }
 
@@ -95,7 +97,7 @@ export function createGraph({ model, nodes, edges, world }) {
     const [kind, id] = row.good ? ['good', row.good] : row.building ? ['building', row.building] : ['species', row.species];
     const subject = { good: model.goods, building: model.buildings, species: model.species }[kind].get(id);
     let sub = '';
-    if (row.building) sub = stars(row.stars);
+    if (row.building) sub = `${stars(row.stars)}${only(row)}`;
     else if (side === 'down' && row.good) sub = row.options === 1 ? '<span class="required">Always needed</span>' : `1 of ${row.options} options`;
     return `<div class="row" data-key="${esc(row.key)}"${row.good ? ` data-good="${id}"${color(id)}` : ''}>${row.expandable ? toggle(side, row.key, row[side]) : ''}<a href="${link(kind, id)}" data-tip="${kind}:${id}">${icon(kind, id, row.amount)}<span><span class="name">${esc(subject.name)}</span>${sub && `<span class="label">${sub}</span>`}</span></a></div>`;
   }

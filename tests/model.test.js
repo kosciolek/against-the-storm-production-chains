@@ -90,6 +90,38 @@ test('sentences in descriptions are separated by a space', () => {
   for (const good of data.goods) assert.doesNotMatch(good.text, /[.!?][A-Z]/, good.id);
 });
 
+const source = (good, building) => model.sources(good).find((s) => s.building.id === building)?.recipe;
+
+test('the pond decides how much a fishing hut catches', () => {
+  const catches = (id) => Object.fromEntries(model.buildings.get(id).recipes.map((r) => [r.good, [r.amount, r.most ?? r.amount]]));
+  assert.deepEqual(catches('fishing-hut'), { fish: [1, 3], scales: [1, 2], algae: [1, 2] });
+  assert.deepEqual(catches('small-fishing-hut'), { fish: [1, 1], scales: [1, 1], algae: [1, 1] });
+  for (const b of data.buildings) for (const r of b.recipes) assert.ok(r.most === undefined || (b.kind === 'camp' && r.most > r.amount), b.id);
+});
+
+test('deposits count only if they are on a map you can settle on', () => {
+  const names = (good) => model.foundIn(good).map((d) => d.name);
+  for (const good of ['meat', 'eggs']) assert.ok(!names(good).some((n) => /Wormtongue/.test(n)), good);
+  assert.ok(names('insects').includes('Wormtongue Nest'));
+  const stone = model.foundIn('meat').find((d) => /Stone Node/.test(d.name));
+  assert.deepEqual([stone.name, stone.least, stone.most], ['Stone Node (Petrified Necropolis)', 0.3, 0.3], 'a modifier of the map adds it');
+  assert.deepEqual(model.foundIn('roots').filter((d) => /^Stone Node/.test(d.name)).map((d) => [d.name, d.least, d.most]), [['Stone Node', 0.2, 0.3]]);
+});
+
+test('woodcutters get stone from the trees that are made of it', () => {
+  const [stone, wood] = [source('stone', 'woodcutters-camp'), source('wood', 'woodcutters-camp')];
+  assert.deepEqual([stone.amount, stone.time, stone.only, wood.only], [1, wood.time, 'from Basalt Trees', undefined]);
+});
+
+test('waters say when a building collects them', () => {
+  for (const [good, season] of [['drizzle-water', 'Drizzle'], ['clearance-water', 'Clearance'], ['storm-water', 'Storm']]) {
+    for (const id of ['rain-collector', 'advanced-rain-collector']) assert.equal(source(good, id).only, `in ${season}`, id);
+    const pump = source(good, 'geyser-pump');
+    assert.deepEqual([pump.only, pump.stars], ['from its geyser', undefined], 'and a pump has no grade');
+    assert.equal(model.sources(good).at(-1).building.id, 'geyser-pump');
+  }
+});
+
 test('found in lists deposits that give a good as the main or a bonus yield', () => {
   const eggs = model.foundIn('eggs');
   assert.ok(eggs.some((d) => d.name === 'Snake Nest' && d.main && d.least === 1));

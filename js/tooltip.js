@@ -1,6 +1,6 @@
 // One tooltip for every element with data-tip="kind:id[:id]".
 
-import { CATEGORY, KIND, chances, clock, esc, makersLabel, percent, src, stars } from './html.js';
+import { CATEGORY, KIND, chances, clock, esc, makersLabel, percent, range, src, stars } from './html.js';
 
 export function createTooltip({ model, el, viewport }) {
   let target = null;
@@ -32,7 +32,9 @@ export function createTooltip({ model, el, viewport }) {
       const place = model.foundIn(good).find((x) => x.id === id);
       const versions = place.versions.map(({ size, by, drops }) => `<div class="label version">${size ? `${size}: ` : ''}${by.map((b) => esc(model.buildings.get(b).name)).join(' or ')}</div>
         <ul>${drops.map((x) => line('good', x.good, `${x.amount > 1 ? `${x.amount} ` : ''}${goodName(x.good)}`, `<b>${percent(x.chance)}</b>`)).join('')}</ul>`);
-      return `<h3 class="caps">${esc(place.name)}</h3><p>Each harvest gives ${goodName(place.good)}, and by chance also:</p>${versions.join('')}`;
+      const amounts = place.versions.map((v) => v.amount);
+      const most = Math.max(...amounts);
+      return `<h3 class="caps">${esc(place.name)}</h3><p>Each harvest gives ${most > 1 ? `${range(Math.min(...amounts), most)} ` : ''}${goodName(place.good)}, and by chance also:</p>${versions.join('')}`;
     },
     maker(good, id) {
       const m = model.recipe(good).makers.find((x) => x.building.id === id);

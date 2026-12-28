@@ -8,7 +8,9 @@ export const src = (kind, id) => `assets/${FOLDER[kind]}/${id}.webp`;
 export const link = (kind, id) => `#/${kind}/${id}`;
 
 export const icon = (kind, id, amount) => `<span class="icon${kind === 'species' ? ' round' : ''}"><img src="${src(kind, id)}" alt="" loading="lazy" draggable="false">${amount == null ? '' : `<b>${amount}</b>`}</span>`;
-export const stars = (n) => `<img class="stars" src="assets/ui/star-${n}.webp" alt="${n === 1 ? '1 star' : `${n} stars`}" draggable="false">`;
+/** The grade of a recipe. Geyser Pumps have none. */
+export const stars = (n) => (n == null ? '' : `<img class="stars" src="assets/ui/star-${n}.webp" alt="${n === 1 ? '1 star' : `${n} stars`}" draggable="false">`);
+export const range = (least, most = least) => (least === most ? String(least) : `${least}–${most}`);
 export const clock = (seconds) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(Math.round(seconds % 60)).padStart(2, '0')}`;
 export const perMinute = (amount, seconds) => String(Math.round((amount / seconds) * 600) / 10);
 export const percent = (chance) => `${Math.round(chance * 100)}%`;

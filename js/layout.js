@@ -64,7 +64,7 @@ function originsOf(model, row, key, focus, makers) {
   }
   const sources = own ? [] : model.sources(row.good);
   if (sources.length) {
-    const rows = sources.map(({ building, recipe: r }) => ({ key: `${key}/${building.id}`, building: building.id, stars: r.stars }));
+    const rows = sources.map(({ building, recipe: r }) => ({ key: `${key}/${building.id}`, building: building.id, stars: r.stars, only: r.only }));
     stacks.push({ type: 'sources', key: `${key}|sources`, good: row.good, verb: 'Gather', makers: [], boxes: [{ join: maker ? 'OR' : null, rows }] });
   }
   const places = own ? [] : model.foundIn(row.good).filter((d) => !d.main);
