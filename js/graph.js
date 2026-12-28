@@ -118,10 +118,6 @@ export function createGraph({ model, nodes, edges, world }) {
       map = layout;
       world.classList.remove('moves');
       const seen = new Set();
-      for (const t of layout.titles) {
-        const text = t.tier === 0 ? 'Raw goods' : t.tier === 1 ? '1 step' : `${t.tier} steps`;
-        put(`tier${t.tier}`, 'tier caps', `<span>${text}</span>`, { x: t.x - 60, y: layout.bounds.y - 58, w: t.w + 120, h: 36 }, seen);
-      }
       for (const n of layout.nodes) {
         const good = model.goods.get(n.id);
         put(n.id, 'tile-holder', `<a class="tile" href="${link('good', n.id)}" data-good="${n.id}" data-tip="good:${n.id}"${color(n.id)}>${icon('good', n.id)}<span class="name">${esc(good.name)}</span></a>`, n, seen);

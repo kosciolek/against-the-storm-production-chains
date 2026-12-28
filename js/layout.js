@@ -203,15 +203,13 @@ export function layoutMap(model) {
   }
 
   const nodes = [];
-  const titles = [];
   const { w, h } = SIZE.tile;
   let x = 0;
   columns.forEach((column, tier) => {
     const across = Math.ceil(column.length / SIZE.tileRows);
     const rows = Math.ceil(column.length / across);
     column.forEach((id, i) => nodes.push({ id, tier, x: x + (i % across) * w, y: (Math.floor(i / across) - rows / 2) * h, w, h }));
-    titles.push({ tier, x, w: across * w });
     x += across * w + SIZE.tierGap;
   });
-  return { nodes, edges, titles, at: new Map(nodes.map((n) => [n.id, n])), bounds: bounds(nodes) };
+  return { nodes, edges, at: new Map(nodes.map((n) => [n.id, n])), bounds: bounds(nodes) };
 }

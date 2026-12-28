@@ -45,7 +45,7 @@ async function start() {
   function fit({ glide = true, whole = false } = {}) {
     if (!state.focus) {
       const b = map.bounds;
-      return viewport.fit({ x: b.x - 20, y: b.y - 64, w: b.w + 40, h: b.h + 72 }, { ceiling: 1.25, floor: narrow.matches && !whole ? 0.55 : 0.2, anchor: { x: b.x, y: 0 }, glide });
+      return viewport.fit({ x: b.x - 20, y: b.y - 20, w: b.w + 40, h: b.h + 40 }, { ceiling: 1.25, floor: narrow.matches && !whole ? 0.55 : 0.2, anchor: { x: b.x, y: 0 }, glide });
     }
     if (whole) return viewport.fit(state.layout.bounds, { glide });
     const { x, y, w, h } = state.layout.center;

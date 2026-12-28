@@ -150,8 +150,6 @@ body:has(.tracing)::before { opacity: 1; } /* darkens the storm so that every li
 .tile:hover .icon, .tile.self .icon { box-shadow: 0 0 0 1px #000, 0 0 0 4px var(--good), 0 0 20px 6px color-mix(in srgb, var(--good) 60%, transparent); }
 .tile.lit .icon { box-shadow: 0 0 0 1px #000, 0 0 0 4px var(--good); }
 .tracing .tile:not(.lit, .self) { opacity: .22; }
-.tier { text-align: center; white-space: nowrap; }
-.tier span { display: inline-block; padding: 3px 30px 4px; font-size: 18px; border: solid transparent; border-width: 5px 40px 6px; border-image: url(../assets/ui/name-plate.webp) 5 81 6 81 fill / 5px 81px 6px / 0 30px stretch; }
 .link { stroke: #c9b382; stroke-width: 1.5; opacity: .13; transition: opacity .15s; }
 .tracing .link { opacity: .035; }
 .tracing .link.lit { stroke: var(--good); stroke-width: 1.75; opacity: .8; }
