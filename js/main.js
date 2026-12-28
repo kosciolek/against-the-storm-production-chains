@@ -12,6 +12,8 @@ const REPOSITORY = 'https://github.com/kosciolek/against-the-storm-production-ch
 const $ = (selector) => document.querySelector(selector);
 const narrow = matchMedia('(max-width: 860px)');
 
+const MAIN_PAGE = '#/good/clay';
+
 async function start() {
   const response = await fetch('data/game.json');
   if (!response.ok) throw new Error(`data/game.json: ${response.status}`);
@@ -67,19 +69,23 @@ async function start() {
 
   function route() {
     const [, kind, id] = location.hash.split('/');
-    const focus = known[kind]?.has(id) ? { kind, id } : null;
-    if (!focus && location.hash && location.hash !== '#/') history.replaceState(null, '', '#/');
+    if (!known[kind]?.has(id)) { // no address, or an unknown one
+      history.replaceState(null, '', MAIN_PAGE);
+      route();
+      return;
+    }
+    const focus = { kind, id };
     state.focus = focus;
-    document.body.classList.toggle('focused', Boolean(focus));
+    document.body.classList.add('focused');
     state.toggled = memory.load(focus);
     showDetails();
     codex.show(focus);
     tooltip.hide();
-    if (focus) { panel.show(focus); draw(true); } else graph.clear();
+    panel.show(focus);
+    draw(true);
     graph.trace(null);
     fit({ glide: false });
-    const subject = focus && known[focus.kind].get(focus.id).name;
-    document.title = `${subject ? `${subject}: ` : ''}Production Chains, an Against the Storm reference`;
+    document.title = `${known[kind].get(id).name}: Production Chains, an Against the Storm reference`;
   }
 
   /** Collapses what the arrows opened, or expands all of it if nothing is open. */
@@ -139,7 +145,7 @@ async function start() {
   document.addEventListener('keydown', (e) => {
     if (e.key === '/') { e.preventDefault(); document.body.classList.add('codex-open'); $('#search input').focus(); $('#search input').select(); }
     if (e.target.matches('input')) return;
-    if (e.key === 'Escape' && state.focus) location.hash = '#/';
+    if (e.key === 'Escape') location.hash = MAIN_PAGE;
   });
   addEventListener('hashchange', route);
   let resizing;

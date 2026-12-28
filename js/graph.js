@@ -120,7 +120,6 @@ export function createGraph({ model, nodes, edges, world }) {
 
   return {
     showTree,
-    clear,
     trace: (target) => traceRow(target?.closest('.row, .card')),
   };
 }
