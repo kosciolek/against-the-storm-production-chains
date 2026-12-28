@@ -84,7 +84,7 @@ async function start() {
     draw(true);
     graph.trace(null);
     fit({ glide: false });
-    document.title = `${known[kind].get(id).name}: Production Chains, an Against the Storm reference`;
+    document.title = `ATStorm - ${known[kind].get(id).name}`;
   }
 
   /** Collapses what the arrows opened, or expands all of it if nothing is open. */
@@ -96,8 +96,7 @@ async function start() {
     draw(false);
     const lines = open ? [] : state.layout.edges.filter((x) => keys.includes(x.key));
     if (!lines.length) return;
-    const width = (x) => SIZE.boxWidth[x.side] + 2 * SIZE.groupPad;
-    const [left, right] = [Math.min(...lines.map((x) => (x.side === 'up' ? x.x1 - width(x) : x.x2))), Math.max(...lines.map((x) => (x.side === 'up' ? x.x2 : x.x1 + width(x))))];
+    const [left, right] = [Math.min(...lines.map((x) => Math.min(x.outer, x.x2))), Math.max(...lines.map((x) => Math.max(x.outer, x.x2)))];
     const [top, bottom] = [Math.min(...lines.map((x) => x.top)), Math.max(...lines.map((x) => x.bottom))];
     viewport.reveal({ x: left, y: top, w: right - left, h: bottom - top });
   }

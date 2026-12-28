@@ -202,6 +202,7 @@ kbd { font: 500 12px/18px var(--label); color: var(--ink-dim); border: 1px solid
 .facts { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; margin: 14px 8px 2px; font-size: 15px; align-items: center; }
 .facts dt { font: 500 12.5px var(--label); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-dim); }
 .facts dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.facts .note { color: var(--ink-dim); font-size: 14px; }
 .inline { display: inline-flex; align-items: center; gap: 6px; }
 .inline img { width: 22px; height: 22px; }
 a.inline:hover, .chip:hover, .places a:hover { color: var(--gold); }

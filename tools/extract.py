@@ -292,7 +292,7 @@ def main(folder):
             name, main_good = g.t(d["displayName"]), ref(d["refGood" if kind == "ore" else "production"])
             if not name or not main_good or not d.get("isActive", 1):
                 continue
-            if kind == "deposit" and d["_id"] not in played and d["_id"] not in modifiers:
+            if kind in ("deposit", "lake") and d["_id"] not in played and d["_id"] not in modifiers:
                 continue
             amount = d["refGood" if kind == "ore" else "production"]["amount"]
             if kind == "tree":  # some trees are not made of wood
@@ -304,7 +304,7 @@ def main(folder):
             by = [b["id"] for b in built[harvesters] if kind == "tree" or any(r["good"] == main_good and r["stars"] >= level for r in b["recipes"])]
             extra = d["displayExtraProducts" if kind == "ore" else "extraProduction"]
             entry = {"name": name, "kind": kind, "good": main_good, "amount": amount, "by": by,
-                     **({} if kind != "deposit" or d["_id"] in played else {"only": modifiers[d["_id"]]}),
+                     **({"only": modifiers[d["_id"]]} if d["_id"] in modifiers else {}),
                      "extra": [{"good": ref(x), "amount": x["amount"], "chance": num(x["chance"])} for x in extra if ref(x)]}
             charges = seen.setdefault(json.dumps(entry, sort_keys=True), (entry, set()))[1]
             charges.update([d["charges"]] if "charges" in d else [])
@@ -335,6 +335,9 @@ def main(folder):
     out["goods"].sort(key=lambda x: (x["category"], x["order"], x["name"]))
     out["buildings"].sort(key=lambda x: x["name"])
     out["species"].sort(key=lambda x: (x["order"], x["name"]))
+    # Specializations that make workers happier. The others give them a chance of a double yield.
+    special = {t for x in out["species"] for t in x["specializations"]}
+    out["comfort"] = sorted(special & {plain(g.t(t["displayName"])) for t in g.by["BuildingTagModel"] if "(Comfortable)" in g.t(t["tooltip"])})
     out["deposits"].sort(key=lambda x: x["name"])
 
     # ---- write -----------------------------------------------------------------------

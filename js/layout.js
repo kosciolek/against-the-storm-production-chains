@@ -93,14 +93,6 @@ export function carries(edge, row) {
   return edge.startsWith('up') && next.includes(':') ? next.split(':')[1] : edge.split(/[:/]/).pop();
 }
 
-/** Whether `row` lies behind `edge`. Crafting, gathering and finding share a key, so the type of the line decides between them. */
-export function feeds(edge, row) {
-  if (row === edge.key) return true;
-  if (!row.startsWith(`${edge.key}/`)) return false;
-  const next = row.slice(edge.key.length + 1).split('/')[0];
-  return edge.type === 'uses' || edge.type === (next.includes(':') ? 'ingredients' : next.startsWith('?') ? 'chance' : 'sources');
-}
-
 // ---- tree positions -------------------------------------------------------------------------
 
 /** Sizes a stack and everything behind it. Offsets are relative to the vertical centre of its cards; `lead` is the label above them. */
@@ -135,10 +127,9 @@ function measure(stack, side) {
  * What a node takes up, as rectangles: itself first, then the lines and nodes behind it. `from` and `to` count outwards from
  * the side of the node that faces the centre, `top` and `bottom` from its middle.
  */
-function shapeOf({ kids, trunks, reach }, width) {
+function shapeOf({ kids, sections, reach }, width) {
   if (!kids.length) return [];
-  const all = [...trunks.values()];
-  const lines = { from: width + SIZE.gap / 2 - SIZE.lane, to: width + reach - SIZE.gap / 2 + SIZE.lane, top: Math.min(...all.map((t) => t.top)), bottom: Math.max(...all.map((t) => t.bottom)), lines: true };
+  const lines = { from: width + SIZE.gap / 2 - SIZE.lane, to: width + reach - SIZE.gap / 2 + SIZE.lane, top: Math.min(...sections.map((s) => Math.min(s.at, s.from))), bottom: Math.max(...sections.map((s) => Math.max(s.at, s.from))), lines: true };
   const nodes = kids.flatMap((kid) => kid.shape.map((s) => ({ ...s, from: s.from + width + reach, to: s.to + width + reach, top: s.top + kid.y, bottom: s.bottom + kid.y })));
   return [lines, ...nodes];
 }
@@ -173,35 +164,33 @@ function settle(kids) {
   });
   const drift = kids.reduce((sum, k) => sum + k.want - k.y, 0) / (kids.length || 1);
   for (const kid of kids) kid.y += drift;
-  const trunks = route(kids);
-  return { kids, trunks, reach: SIZE.gap + SIZE.lane * Math.max(0, ...[...trunks.values()].map((t) => t.lane)) };
+  const sections = route(kids);
+  return { kids, sections, reach: SIZE.gap + SIZE.lane * Math.max(0, ...sections.map((s) => s.lane)) };
 }
 
 /**
- * Where lines leave their nodes and bend. A node that is level with its row gets a straight line. Lines to the same row
- * share a trunk, and where two trunks would overlap, one moves a lane further from the rows so that nothing crosses.
+ * Groups nodes into sections, one for each row: a single node, or all that an OR joins. A section has one line to its row,
+ * straight if it is level with the row. Where two lines would run beside each other, one bends a lane further from the rows
+ * so that nothing crosses.
  */
 function route(kids) {
-  const trunks = new Map(); // row -> the vertical stretch its lines need
-  for (const kid of kids) {
-    const { half, lead } = kid.node;
-    const [top, bottom] = [kid.y - half - lead - SIZE.groupPad, kid.y + half + SIZE.groupPad]; // of its backdrop
-    const level = kid.at > top + SIZE.corner && kid.at < bottom - SIZE.corner;
-    kid.from = level ? kid.at : (top + bottom) / 2;
-    const trunk = trunks.get(kid.row) ?? { at: kid.at, top: kid.at, bottom: kid.at, lane: 0 };
-    trunk.top = Math.min(trunk.top, kid.from);
-    trunk.bottom = Math.max(trunk.bottom, kid.from);
-    trunks.set(kid.row, trunk);
-  }
-  const list = [...trunks.values()]; // from top to bottom
-  for (let pass = 0; pass < list.length; pass++) {
-    list.forEach((upper, i) => list.slice(i + 1).forEach((lower) => {
-      if (upper.bottom + SIZE.corner <= lower.top) return;
-      const [near, far] = upper.bottom === upper.at ? [upper, lower] : [lower, upper];
+  const sections = [...new Set(kids.map((kid) => kid.row))].map((row) => {
+    const nodes = kids.filter((kid) => kid.row === row);
+    const [first, last] = [nodes[0], nodes.at(-1)];
+    const pad = nodes.length > 1 ? 2 * SIZE.groupPad : SIZE.groupPad; // an OR has a backdrop around those of its nodes
+    const { at } = first;
+    const [top, bottom] = [first.y - first.node.half - first.node.lead - pad, last.y + last.node.half + pad];
+    const level = at > top + SIZE.corner && at < bottom - SIZE.corner;
+    return { row, nodes, pad, at, top, bottom, from: level ? at : (top + bottom) / 2, lane: 0 };
+  });
+  for (let pass = 0; pass < sections.length; pass++) {
+    sections.forEach((upper, i) => sections.slice(i + 1).forEach((lower) => {
+      if (Math.max(upper.at, upper.from) + SIZE.corner <= Math.min(lower.at, lower.from)) return;
+      const [near, far] = upper.from <= upper.at ? [upper, lower] : [lower, upper];
       far.lane = Math.max(far.lane, near.lane + 1);
     }));
   }
-  return trunks;
+  return sections; // from top to bottom
 }
 
 export function layoutTree({ center }) {
@@ -221,31 +210,26 @@ export function layoutTree({ center }) {
     const top = y - node.half;
     for (const p of node.parts) boxes.push({ ...p, x: left, y: top + p.y, w, side, stack: node.stack });
     groups.push({ key: `${node.stack.key}|group`, stacks: [node.stack], ...around(left, w, top - node.lead, y + node.half, SIZE.groupPad) });
-    connect(node.back, side === 'up' ? left : left + w, y, side, (kid) => kid.row.key);
+    connect(node.back, side === 'up' ? left : left + w, y, side, (row) => row.key);
   };
-  const connect = ({ kids, trunks, reach }, near, y, side, keyOf, arrow = SIZE.arrow.row) => {
+  const connect = ({ sections, reach }, near, y, side, keyOf, arrow = SIZE.arrow.row) => {
     const out = side === 'up' ? -1 : 1;
     const far = near + out * reach;
-    for (const kid of kids) {
-      const joined = kids.filter((k) => k.row === kid.row);
-      if (side === 'up' && joined.length > 1 && joined[0] === kid) {
-        const last = joined.at(-1);
-        groups.push({
-          key: `${kid.node.stack.key}|either`, either: true, stacks: joined.map((k) => k.node.stack),
-          ...around(far - SIZE.boxWidth.up, SIZE.boxWidth.up, y + kid.y - kid.node.half - kid.node.lead, y + last.y + last.node.half, 2 * SIZE.groupPad),
-        });
+    const width = SIZE.boxWidth[side];
+    for (const { row, nodes, pad, at, from, lane, top, bottom } of sections) {
+      if (nodes.length > 1) {
+        groups.push({ key: `${nodes[0].node.stack.key}|either`, either: true, stacks: nodes.map((n) => n.node.stack), x: Math.min(far, far + out * width) - pad, y: y + top, w: width + 2 * pad, h: bottom - top });
       }
-      const [rowY, stackY] = [y + kid.at, y + kid.y];
       edges.push({
-        side, type: kid.node.stack.type, key: keyOf(kid), x1: far - out * SIZE.groupPad, y1: y + kid.from, x2: near, y2: rowY, end: near + out * (arrow + 2), mid: near + out * (SIZE.gap / 2 + SIZE.lane * trunks.get(kid.row).lane),
-        top: stackY - kid.node.half - kid.node.lead - SIZE.groupPad, bottom: stackY + kid.node.half + SIZE.groupPad,
+        side, key: keyOf(row), x1: far - out * pad, y1: y + from, x2: near, y2: y + at, end: near + out * (arrow + 2), mid: near + out * (SIZE.gap / 2 + SIZE.lane * lane),
+        outer: far + out * (width + pad), top: y + top, bottom: y + bottom,
       });
-      place(kid.node, far, stackY, side);
+      for (const { node, y: offset } of nodes) place(node, far, y + offset, side);
     }
   };
   for (const side of ['up', 'down']) {
     const back = settle(center.rows.flatMap((row, i) => behind(row, side, rowAt(i))));
-    connect(back, side === 'up' ? main.x : main.x + w, 0, side, (kid) => kid.row[`${side}Key`], SIZE.arrow.center);
+    connect(back, side === 'up' ? main.x : main.x + w, 0, side, (row) => row[`${side}Key`], SIZE.arrow.center);
   }
   return { center: main, boxes, groups, edges, bounds: bounds([...boxes, ...groups]) };
 }

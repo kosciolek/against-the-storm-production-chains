@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { model } from './fixtures.js';
-import { buildTree, feeds, layoutTree, SIZE } from '../js/layout.js';
+import { buildTree, layoutTree, SIZE } from '../js/layout.js';
 
 const focuses = [
   ...[...model.goods.keys()].map((id) => ({ kind: 'good', id })),
@@ -74,7 +74,7 @@ test('separate recipes stay further apart than the cards within one', () => {
 
 test('a label right above every node on the left says how the good is obtained', () => {
   for (const focus of focuses) {
-    const { boxes, groups, edges } = lay(focus);
+    const { boxes } = lay(focus);
     for (const stack of new Set(boxes.filter((b) => b.stack).map((b) => b.stack))) {
       const [head, ...rest] = boxes.filter((b) => b.stack === stack);
       const verb = stack.type === 'chance' ? 'Random' : stack.type === 'sources' ? 'Gather' : stack.makers.length ? 'Craft' : undefined; // uses, or the page of the building itself
@@ -84,10 +84,20 @@ test('a label right above every node on the left says how the good is obtained',
       const cards = rest[0].y;
       assert.ok(cards - head.y - head.h >= 0 && cards - head.y - head.h <= 8, `${focus.id}: ${stack.key}`);
     }
-    assert.equal(edges.length, groups.filter((g) => !g.either).length);
-    for (const g of groups.filter((x) => !x.either)) { // the colored edge is the whole side of the backdrop that faces the centre
-      const x = boxes.find((b) => b.stack === g.stacks[0]).side === 'up' ? g.x + g.w : g.x;
-      assert.ok(edges.some((e) => [e.x1 - x, e.top - g.y, e.bottom - g.y - g.h].every((d) => Math.abs(d) < 0.01)), `${focus.id}: ${g.key}`);
+  }
+});
+
+test('nodes joined by OR share one colored edge and one line, and every other node has its own', () => {
+  for (const focus of focuses) {
+    const { boxes, groups, edges } = lay(focus);
+    const joined = new Set(groups.filter((g) => g.either).flatMap((g) => g.stacks));
+    const outer = groups.filter((g) => g.either || !joined.has(g.stacks[0]));
+    assert.equal(edges.length, outer.length, focus.id);
+    assert.equal(new Set(edges.map((e) => e.key)).size, edges.length, `${focus.id}: one line for each row`);
+    for (const g of outer) { // the colored edge is the whole side of the backdrop that faces the centre
+      const up = boxes.find((b) => b.stack === g.stacks[0]).side === 'up';
+      const near = up ? g.x + g.w : g.x;
+      assert.ok(edges.some((e) => [e.x1 - near, e.outer - (up ? g.x : g.x + g.w), e.top - g.y, e.bottom - g.y - g.h].every((d) => Math.abs(d) < 0.01)), `${focus.id}: ${g.key}`);
     }
   }
 });
@@ -200,17 +210,17 @@ test('a raw good shows where it is gathered', () => {
   assert.deepEqual(rows(tree.center.rows[0].up).map((r) => r.building), ['woodcutters-camp']);
 });
 
-test('crafting and gathering the same good are separate nodes, each with its own line', () => {
+test('crafting and gathering the same good are separate nodes on one line', () => {
   const both = [...model.goods.keys()].filter((id) => model.isRaw(id) && model.recipe(id));
   for (const id of both) {
     const layout = lay({ kind: 'good', id });
     const [make, gather] = layout.center.rows[0].up;
     assert.deepEqual(layout.center.rows[0].up.map((s) => s.type).slice(0, 2), ['ingredients', 'sources'], id);
     assert.ok(rows([make]).every((r) => r.good) && rows([gather]).every((r) => r.building), id);
-    const lines = layout.edges.filter((e) => e.key === `up:${id}`);
-    assert.deepEqual(lines.map((e) => e.type), layout.center.rows[0].up.map((s) => s.type), id);
-    assert.ok(lines[0].bottom + SIZE.orGap <= lines[1].top + 0.01, `${id}: room between the two`);
-    assert.ok(Math.abs(lines[0].top + lines.at(-1).bottom) < 1, `${id}: together they are centred on the card`);
+    const [line, ...others] = layout.edges.filter((e) => e.key === `up:${id}`);
+    assert.equal(others.length, 0, id);
+    assert.ok(Math.abs(line.top + line.bottom) < 1, `${id}: together they are centred on the card`);
+    assert.equal(line.y1, line.y2, `${id}: so the line is straight`);
   }
 });
 
@@ -234,18 +244,6 @@ test('a good that also turns up by chance gets a node with the places', () => {
   }
 });
 
-test('a traced row lights only the line of its own node', () => {
-  const [make, gather] = ['ingredients', 'sources'].map((type) => ({ key: 'up:coal', type }));
-  assert.deepEqual([make, gather].map((e) => feeds(e, 'up:coal/0:wood')), [true, false]);
-  assert.deepEqual([make, gather].map((e) => feeds(e, 'up:coal/mine')), [false, true]);
-  assert.deepEqual([make, gather].map((e) => feeds(e, 'up:coal')), [true, true], 'the good itself has both');
-  const chance = { key: 'up:coal', type: 'chance' };
-  assert.deepEqual([make, gather, chance].map((e) => feeds(e, 'up:coal/?basalt-tree')), [false, false, true]);
-  assert.deepEqual(['up:coal', 'up:coal/mine', 'up:coal/0:wood'].map((k) => feeds(chance, k)), [true, false, false]);
-  assert.equal(feeds(make, 'up:coal-dust/0:wood'), false);
-  assert.equal(feeds({ key: 'down:coal', type: 'uses' }, 'down:coal/parts'), true);
-});
-
 test('the list of buildings above a box has room for a line each', () => {
   const { boxes } = lay({ kind: 'good', id: 'pie' });
   const list = boxes.find((b) => b.part === 'makers');
@@ -255,18 +253,14 @@ test('the list of buildings above a box has room for a line each', () => {
   assert.ok(list.y + list.h <= box.y);
 });
 
-test('a line runs straight if it can, bends with a full curve if not, and lines to the same row share one trunk', () => {
+test('a line runs straight if it can, and bends with a full curve if not', () => {
   for (const focus of focuses) {
-    const trunks = new Map();
     for (const e of lay(focus).edges) {
       const label = `${focus.id}: ${e.key}`;
       const step = Math.abs(e.y1 - e.y2);
       assert.ok(step < 0.01 || step >= 18, `${label} has a step of ${step}`);
       if (e.y2 > e.top + 14 && e.y2 < e.bottom - 14) assert.equal(step, 0, `${label} could be straight`);
       else assert.ok(Math.abs(e.y1 - (e.top + e.bottom) / 2) < 0.01, `${label} starts in the middle of its node`);
-      const key = e.side + e.key;
-      assert.equal(trunks.get(key) ?? e.mid, e.mid, `${label} bends beside its trunk`);
-      trunks.set(key, e.mid);
     }
   }
 });
@@ -275,7 +269,7 @@ test('lines that run side by side have room between them', () => {
   for (const focus of focuses) {
     const bent = lay(focus).edges.filter((e) => e.y1 !== e.y2);
     for (const a of bent) for (const b of bent) {
-      if (a.key === b.key || a.mid === b.mid) continue;
+      if (a.mid === b.mid) continue;
       const beside = Math.min(Math.max(a.y1, a.y2), Math.max(b.y1, b.y2)) > Math.max(Math.min(a.y1, a.y2), Math.min(b.y1, b.y2));
       if (beside) assert.ok(Math.abs(a.mid - b.mid) >= 18, `${focus.id}: ${a.key} and ${b.key} are ${Math.abs(a.mid - b.mid)} apart`);
     }
@@ -289,7 +283,7 @@ test('lines never cross or run on top of each other', () => {
     for (const e of edges) {
       const flat = [[e.x1, e.mid, e.y1], [e.mid, e.x2, e.y2]].map(([a, b, y]) => ({ from: Math.min(a, b), to: Math.max(a, b), y }));
       for (const other of edges) {
-        if (other === e || (other.key === e.key && other.side === e.side)) continue; // lines to the same row share a trunk
+        if (other === e) continue;
         const v = vertical(other);
         const mine = vertical(e);
         const bent = v.from < v.to && mine.from < mine.to;

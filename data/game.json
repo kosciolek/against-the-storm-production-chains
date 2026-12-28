@@ -3580,7 +3580,7 @@
      "amount": 1,
      "time": 15,
      "stars": 2,
-     "most": 3
+     "most": 2
     },
     {
      "good": "scales",
@@ -9168,30 +9168,6 @@
    ]
   },
   {
-   "name": "Deep Pond",
-   "kind": "lake",
-   "good": "fish",
-   "amount": 3,
-   "by": [
-    "fishing-hut"
-   ],
-   "extra": [
-    {
-     "good": "scales",
-     "amount": 2,
-     "chance": 0.5
-    },
-    {
-     "good": "algae",
-     "amount": 2,
-     "chance": 0.5
-    }
-   ],
-   "charges": [
-    120
-   ]
-  },
-  {
    "name": "Dewberry Bush (Large)",
    "kind": "deposit",
    "good": "berries",
@@ -10387,6 +10363,13 @@
    "good": "tea",
    "service": true
   }
+ ],
+ "comfort": [
+  "Brewing",
+  "Engineering",
+  "Rainwater",
+  "Tailoring",
+  "Warmth"
  ],
  "version": "1.11.5R"
 }

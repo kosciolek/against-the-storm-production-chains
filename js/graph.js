@@ -1,7 +1,7 @@
 // Draws the tree around a focus into #nodes and #edges.
 
 import { COLORS } from './colors.js';
-import { carries, feeds } from './layout.js';
+import { carries } from './layout.js';
 import { CATEGORY, chances, clock, esc, icon, link, range, src, stars } from './html.js';
 
 const color = (good) => (good ? ` style="--good:${COLORS[good]}"` : '');
@@ -45,7 +45,7 @@ export function createGraph({ model, nodes, edges, world }) {
     for (const [key, el] of elements) if (!seen.has(key)) { el.remove(); elements.delete(key); }
     // The outlines go below all lines, as one shape, so that lines meet without seams.
     const paths = layout.edges.map(elbow);
-    edges.innerHTML = `<g class="backs">${paths.map((d) => `<path d="${d}"/>`).join('')}</g>${layout.edges.map((e, i) => `<path class="edge" data-key="${esc(e.key)}" data-type="${e.type}"${color(carries(e.key, e.key))} d="${paths[i]}"/>`).join('')}`;
+    edges.innerHTML = `<g class="backs">${paths.map((d) => `<path d="${d}"/>`).join('')}</g>${layout.edges.map((e, i) => `<path class="edge" data-key="${esc(e.key)}"${color(carries(e.key, e.key))} d="${paths[i]}"/>`).join('')}`;
     const backs = edges.querySelectorAll('.backs path');
     lines = [...edges.querySelectorAll('.edge')].map((line, i) => ({ line, back: backs[i] }));
   }
@@ -108,7 +108,7 @@ export function createGraph({ model, nodes, edges, world }) {
     const passes = (k) => Boolean(key) && (key === k || key.startsWith(`${k}/`));
     for (const { line, back } of lines) {
       const k = line.dataset.key;
-      const lit = root ? k === `up:${root}` || k === `down:${root}` : Boolean(key) && feeds(line.dataset, key);
+      const lit = root ? k === `up:${root}` || k === `down:${root}` : passes(k);
       line.classList.toggle('lit', lit);
       back.classList.toggle('lit', lit);
       line.style.setProperty('--good', COLORS[carries(k, lit && !root ? key : k)]);
@@ -130,7 +130,7 @@ export function createGraph({ model, nodes, edges, world }) {
 
 // ---- line shapes ---------------------------------------------------------------------------------------
 
-/** The edge of a node's backdrop, and from there to the row the node belongs to. */
+/** The edge of the backdrop around a node or around a whole OR, and from there to the row it belongs to. */
 function elbow({ side, x1, y1, y2, end, mid, top, bottom }) {
   const out = side === 'up' ? 1 : -1;
   const x = x1 - out * 1.5; // the line is 3 wide and stays on the backdrop

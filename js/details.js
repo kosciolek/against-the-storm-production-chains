@@ -66,13 +66,18 @@ export function createDetails({ model, body }) {
       const need = model.needs.get(r.need);
       return `<article class="frame leather"><header><a href="${link('good', r.good)}">${esc(need.name)}</a>${stars(r.stars)}</header><div class="yield"><a href="${link('good', r.good)}" data-tip="good:${r.good}">${icon('good', r.good)}</a><span class="eq">=</span>${icon('need', need.id)}</div></article>`;
     }).join('');
-    const experts = model.data.species.filter((s) => s.specializations.some((t) => b.tags?.includes(t)));
+    /** Species with a specialization for this building: some of them work better here, others only like it here. */
+    const experts = (comfort, note) => {
+      const list = model.data.species.filter((s) => s.specializations.some((t) => b.tags?.includes(t) && model.data.comfort.includes(t) === comfort));
+      return list.length && [comfort ? 'Comfortable' : 'Proficient', `${list.map((s) => `<a class="inline" href="${link('species', s.id)}" data-tip="species:${s.id}"><img src="${src('species', s.id)}" alt="">${esc(s.name)}</a>`).join('')}<span class="note">${note}</span>`];
+    };
     return about('building', b, KIND[b.kind], b.dlc && `Needs the ${b.dlc} expansion.`)
       + facts([
         ['Cost', b.cost.map((c) => `<a class="inline" href="${link('good', c.good)}" data-tip="good:${c.good}">${c.amount} <img src="${src('good', c.good)}" alt="">${name(c.good)}</a>`).join('') || 'Free'],
         ['Workers', b.workers],
         b.engineWater && ['Rain engine', goodLink(b.engineWater)],
-        experts.length && ['Specialists', experts.map((s) => `<a class="inline" href="${link('species', s.id)}" data-tip="species:${s.id}"><img src="${src('species', s.id)}" alt="">${esc(s.name)}</a>`).join('')],
+        experts(false, '10% chance of double yield'),
+        experts(true, '+5 Resolve'),
       ])
       + section('Recipes', crafted, RATE_NOTE)
       + section(GIVES[b.kind], raw && `<div class="grid">${raw}</div>`)
@@ -85,7 +90,7 @@ export function createDetails({ model, body }) {
     const goods = (list) => `<div class="chips">${list.map((n) => chip('good', model.goods.get(n.good))).join('')}</div>`;
     const services = needs.filter((n) => n.service).map((n) => `<article class="frame leather"><header><a href="${link('good', n.good)}">${esc(n.name)}</a></header><div class="yield"><a href="${link('good', n.good)}" data-tip="good:${n.good}">${icon('good', n.good)}</a><span class="places">${model.wantedBy(n.good).flatMap((w) => w.buildings).map((b) => `<a href="${link('building', b.id)}" data-tip="building:${b.id}">${esc(b.name)}</a>`).join(', ')}</span></div></article>`).join('');
     return about('species', s, 'Species', [s.note, s.dlc && `Needs the ${s.dlc} expansion.`].filter(Boolean).join(' '))
-      + facts([['Specializations', esc(s.specializations.join(', '))]])
+      + facts([['Specializations', esc(s.specializations.map((t) => `${t} (${model.data.comfort.includes(t) ? 'comfortable' : 'proficient'})`).join(', '))]])
       + section('Food', goods(needs.filter((n) => !n.service && model.goods.get(n.good).category === 'food')))
       + section('Clothing', goods(needs.filter((n) => !n.service && model.goods.get(n.good).category !== 'food')))
       + section('Services', services && `<div class="grid">${services}</div>`)
