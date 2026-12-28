@@ -4,6 +4,7 @@
 
 Reads the game files only; writes data/game.json and assets/ in this repository.
 """
+import colorsys
 import glob
 import json
 import os
@@ -14,6 +15,7 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
 import UnityPy
+from PIL import Image
 from UnityPy.helpers.TypeTreeGenerator import TypeTreeGenerator
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -55,9 +57,7 @@ UI = {
     "scroll-track": "Popup_ScrollbarBG_Vertical", "star-0": "Grade_0_TEXT", "star-1": "Grade_1_TEXT",
     "star-2": "Grade_2_TEXT", "star-3": "Grade_3", "info": "Hud_Info", "magnifier": "Popup_Magnifer Icon 2x",
     "tab-goods": "HUD_Tab_storage_icon", "tab-recipes": "Icons_Recipes", "tab-species": "HUD_Icon_Villigers",
-    "cat-food": "Icon_UI_CategoryFood", "cat-building": "Icon_UI_CategoryBuilding",
-    "cat-consumable": "Icon_UI_CategoryConsumable", "cat-crafting": "Icon_UI_CategoryCrafting",
-    "cat-trade": "Icon_UI_CategoryTrade", "cat-fuel": "Icon_UI_CategoryFuel", "circle-button": "HUD_Checkmark_BG 1",
+    "circle-button": "HUD_Checkmark_BG 1",
 }
 
 
@@ -73,6 +73,20 @@ def plain(text):
 def describe(text):
     """Drops sentences the game fills in at runtime, such as 'Liked by: {2}.'"""
     return re.sub(r"[^.]*\{\d\}[^.]*\.", "", plain(text)).strip()
+
+
+def tint(image):
+    """The icon's main color: the most common hue, counting vivid pixels more."""
+    hues = [[0, 0, 0, 0] for _ in range(24)]
+    small = image.convert("RGBA").resize((40, 40))
+    for r, g, b, a in small.get_flattened_data() if hasattr(small, "get_flattened_data") else small.getdata():
+        hue, saturation, value = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+        weight = a / 255 * value * (0.03 + saturation ** 2)
+        for total, part in ((hues[int(hue * 24) % 24], 1), (hues[int(hue * 24 + 1) % 24], 0.5), (hues[int(hue * 24 - 1) % 24], 0.5)):
+            for i, x in enumerate((r, g, b, 1)):
+                total[i] += x * weight * part
+    r, g, b, weight = max(hues, key=lambda h: h[3])
+    return "#%02x%02x%02x" % tuple(round(x / weight) for x in (r, g, b))
 
 
 def slug(text):
@@ -310,12 +324,18 @@ def main(folder):
             for name, pid in entries.items():
                 image = g.sprite(pid)
                 image.thumbnail((ICON_SIZE, ICON_SIZE))
+                if kind == "goods":
+                    next(x for x in out["goods"] if x["id"] == name)["tint"] = tint(image)
                 save(image, kind, name, quality=88)
         for name, sprite in UI.items():
             save(g.sprite(g.sprites[sprite]), "ui", name, **({"quality": 85} if name in TEXTURES else {"lossless": True}))
         for name, (file, kind, title) in ELSEWHERE.items():
             image = next(o.read().image for o in g.load(file) if o.type.name == kind and o.peek_name() == title)
-            save(image.convert("RGB"), "ui", name, quality=80) if kind == "Sprite" else image.save(os.path.join(ROOT, "assets", "ui", name + ".png"))
+            if kind == "Sprite":
+                save(image.convert("RGB"), "ui", name, quality=80)
+            else:  # the cursor: browsers want PNG, and at most 32 pixels
+                image.save(os.path.join(ROOT, "assets", "ui", name + "-large.png"))
+                image.resize((round(image.width / 1.5), round(image.height / 1.5)), Image.LANCZOS).save(os.path.join(ROOT, "assets", "ui", name + ".png"))
         for job in jobs:
             job.result()
     log = os.path.join(os.environ.get("USERPROFILE", ""), "AppData", "LocalLow", "Eremite Games", "Against the Storm", "Player.log")

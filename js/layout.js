@@ -2,7 +2,7 @@
 
 export const ALL = Infinity;
 export const SIZE = {
-  row: 46, boxPad: 9, title: 26, boxWidth: 224, makers: 44, join: 24, stackGap: 26,
+  row: 46, boxPad: 9, title: 26, boxWidth: 224, maker: 25, join: 24, stackGap: 26,
   gap: 64, lane: 9, // room between columns, plus one lane for each line that has to bend
   card: { w: 250, h: 236 }, centerRow: 66, centerWidth: 290, centerPad: { top: 64, bottom: 30 },
   tile: { w: 106, h: 96 }, tileRows: 10, tierGap: 74,
@@ -80,6 +80,12 @@ function usesOf(model, row, key, focus) {
   return boxes.length ? { type: 'uses', key, good: row.good, makers: [], boxes } : null;
 }
 
+/** The good that travels along the line `edge` on its way between the centre and `row`. Both are row keys. */
+export function carries(edge, row) {
+  const next = row.slice(edge.length + 1).split('/')[0]; // '0:flour', or a building, or nothing
+  return edge.startsWith('up') && next.includes(':') ? next.split(':')[1] : edge.split(/[:/]/).pop();
+}
+
 // ---- tree positions -------------------------------------------------------------------------
 
 /** Sizes a stack and everything behind it. Offsets are relative to the stack's vertical centre. */
@@ -87,7 +93,11 @@ function measure(stack, side) {
   const parts = [];
   const rowY = new Map();
   let y = 0;
-  if (stack.makers.length) { parts.push({ part: 'makers', y, h: SIZE.makers }); y += SIZE.makers + 4; }
+  if (stack.makers.length) {
+    const h = stack.makers.length * SIZE.maker + 8;
+    parts.push({ part: 'makers', y, h });
+    y += h + 5;
+  }
   stack.boxes.forEach((box, i) => {
     if (i) y += box.join ? SIZE.join : 10;
     const top = SIZE.boxPad + (box.title || box.category ? SIZE.title : 0);

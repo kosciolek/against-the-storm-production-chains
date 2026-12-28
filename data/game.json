@@ -5,357 +5,408 @@
    "name": "Wildfire Essence",
    "category": "building",
    "order": 30,
-   "text": "A sentient flame trapped in a bottle. This rare material is used to light the Holy Flame in Hearths. Can be acquired from orders, Glade Events, or traders."
+   "text": "A sentient flame trapped in a bottle. This rare material is used to light the Holy Flame in Hearths. Can be acquired from orders, Glade Events, or traders.",
+   "tint": "#e46110"
   },
   {
    "id": "fabric",
    "name": "Fabric",
    "category": "building",
    "order": 60,
-   "text": "Used for construction or production of clothes."
+   "text": "Used for construction or production of clothes.",
+   "tint": "#2881c1"
   },
   {
    "id": "bricks",
    "name": "Bricks",
    "category": "building",
    "order": 70,
-   "text": "Mostly used for construction."
+   "text": "Mostly used for construction.",
+   "tint": "#875720"
   },
   {
    "id": "pipes",
    "name": "Pipes",
    "category": "building",
    "order": 80,
-   "text": "Used to install Rainpunk Engines in production buildings and build Geyser Pumps."
+   "text": "Used to install Rainpunk Engines in production buildings and build Geyser Pumps.",
+   "tint": "#8f5126"
   },
   {
    "id": "planks",
    "name": "Planks",
    "category": "building",
    "order": 80,
-   "text": "Mostly used for construction."
+   "text": "Mostly used for construction.",
+   "tint": "#9e7f47"
   },
   {
    "id": "parts",
    "name": "Parts",
    "category": "building",
    "order": 90,
-   "text": "Rare items used for construction. Difficult to produce in this harsh environment."
+   "text": "Rare items used for construction. Difficult to produce in this harsh environment.",
+   "tint": "#6b737e"
   },
   {
    "id": "boots",
    "name": "Boots",
    "category": "consumable",
    "order": 0,
-   "text": "Sturdy and waterproof. Grants a 15% movement speed bonus."
+   "text": "Sturdy and waterproof. Grants a 15% movement speed bonus.",
+   "tint": "#594425"
   },
   {
    "id": "coats",
    "name": "Coats",
    "category": "consumable",
    "order": 0,
-   "text": "Reliable protection from the rain. Grants an additional +3 Resolve during the storm."
+   "text": "Reliable protection from the rain. Grants an additional +3 Resolve during the storm.",
+   "tint": "#399e10"
   },
   {
    "id": "scrolls",
    "name": "Scrolls",
    "category": "consumable",
    "order": 121,
-   "text": "Villagers with a satisfied need for education have a 10% higher chance of producing double yields."
+   "text": "Villagers with a satisfied need for education have a 10% higher chance of producing double yields.",
+   "tint": "#aaa47c"
   },
   {
    "id": "ale",
    "name": "Ale",
    "category": "consumable",
    "order": 530,
-   "text": "Villagers with a satisfied need for leisure have a 10% higher chance of producing double yields."
+   "text": "Villagers with a satisfied need for leisure have a 10% higher chance of producing double yields.",
+   "tint": "#805827"
   },
   {
    "id": "tea",
    "name": "Tea",
    "category": "consumable",
    "order": 560,
-   "text": "Villagers with a satisfied need for treatment have a 10% higher chance of producing double yields."
+   "text": "Villagers with a satisfied need for treatment have a 10% higher chance of producing double yields.",
+   "tint": "#177e6f"
   },
   {
    "id": "training-gear",
    "name": "Training Gear",
    "category": "consumable",
    "order": 560,
-   "text": "Villagers with a satisfied need for brawling have a 10% higher chance of producing double yields."
+   "text": "Villagers with a satisfied need for brawling have a 10% higher chance of producing double yields.",
+   "tint": "#8b6d36"
   },
   {
    "id": "wine",
    "name": "Wine",
    "category": "consumable",
    "order": 560,
-   "text": "Villagers with a satisfied need for luxury have a 10% higher chance of producing double yields."
+   "text": "Villagers with a satisfied need for luxury have a 10% higher chance of producing double yields.",
+   "tint": "#6c0bad"
   },
   {
    "id": "incense",
    "name": "Incense",
    "category": "consumable",
    "order": 570,
-   "text": "Villagers with a satisfied need for religion have a 10% higher chance of producing double yields."
+   "text": "Villagers with a satisfied need for religion have a 10% higher chance of producing double yields.",
+   "tint": "#796330"
   },
   {
    "id": "barrels",
    "name": "Barrels",
    "category": "crafting",
    "order": 1,
-   "text": "Used for crafting."
+   "text": "Used for crafting.",
+   "tint": "#8d5d22"
   },
   {
    "id": "pottery",
    "name": "Pottery",
    "category": "crafting",
    "order": 2,
-   "text": "Used for crafting."
+   "text": "Used for crafting.",
+   "tint": "#9a8a6c"
   },
   {
    "id": "waterskins",
    "name": "Waterskins",
    "category": "crafting",
    "order": 2,
-   "text": "Used for crafting."
+   "text": "Used for crafting.",
+   "tint": "#724922"
   },
   {
    "id": "resin",
    "name": "Resin",
    "category": "crafting",
    "order": 3,
-   "text": "Used for crafting."
+   "text": "Used for crafting.",
+   "tint": "#816231"
   },
   {
    "id": "leather",
    "name": "Leather",
    "category": "crafting",
    "order": 4,
-   "text": "Used for crafting."
+   "text": "Used for crafting.",
+   "tint": "#7e4f23"
   },
   {
    "id": "algae",
    "name": "Algae",
    "category": "crafting",
    "order": 5,
-   "text": "Slimy, tough fibers fished from murky waters. Used for crafting."
+   "text": "Slimy, tough fibers fished from murky waters. Used for crafting.",
+   "tint": "#378c24"
   },
   {
    "id": "plant-fiber",
    "name": "Plant Fiber",
    "category": "crafting",
    "order": 5,
-   "text": "Used for crafting."
+   "text": "Used for crafting.",
+   "tint": "#8e6b2f"
   },
   {
    "id": "scales",
    "name": "Scales",
    "category": "crafting",
    "order": 5,
-   "text": "Durable fish skin, richly infused with copper. Used for crafting."
+   "text": "Durable fish skin, richly infused with copper. Used for crafting.",
+   "tint": "#177488"
   },
   {
    "id": "reed",
    "name": "Reed",
    "category": "crafting",
    "order": 6,
-   "text": "Used for crafting."
+   "text": "Used for crafting.",
+   "tint": "#577f25"
   },
   {
    "id": "herbs",
    "name": "Herbs",
    "category": "crafting",
    "order": 7,
-   "text": "Isn't eaten raw, but can be processed."
+   "text": "Isn't eaten raw, but can be processed.",
+   "tint": "#338d21"
   },
   {
    "id": "flour",
    "name": "Flour",
    "category": "crafting",
    "order": 8,
-   "text": "Used for cooking."
+   "text": "Used for cooking.",
+   "tint": "#8a632f"
   },
   {
    "id": "grain",
    "name": "Grain",
    "category": "crafting",
    "order": 9,
-   "text": "Isn't eaten raw, but can be processed."
+   "text": "Isn't eaten raw, but can be processed.",
+   "tint": "#91732f"
   },
   {
    "id": "storm-water",
    "name": "Storm Water",
    "category": "crafting",
    "order": 31,
-   "text": "Highly concentrated blue storm rainwater. Used to power Rain Engines in industry-oriented buildings."
+   "text": "Highly concentrated blue storm rainwater. Used to power Rain Engines in industry-oriented buildings.",
+   "tint": "#104fad"
   },
   {
    "id": "clearance-water",
    "name": "Clearance Water",
    "category": "crafting",
    "order": 32,
-   "text": "Highly concentrated yellow clearance rainwater. Used to power Rain Engines in crafting-oriented buildings."
+   "text": "Highly concentrated yellow clearance rainwater. Used to power Rain Engines in crafting-oriented buildings.",
+   "tint": "#ca871f"
   },
   {
    "id": "drizzle-water",
    "name": "Drizzle Water",
    "category": "crafting",
    "order": 32,
-   "text": "Highly concentrated green drizzle rainwater. Used to power Rain Engines in food-oriented buildings."
+   "text": "Highly concentrated green drizzle rainwater. Used to power Rain Engines in food-oriented buildings.",
+   "tint": "#12732f"
   },
   {
    "id": "clay",
    "name": "Clay",
    "category": "crafting",
    "order": 40,
-   "text": "Flesh of the earth. Used mostly for crafting."
+   "text": "Flesh of the earth. Used mostly for crafting.",
+   "tint": "#ba8535"
   },
   {
    "id": "stone",
    "name": "Stone",
    "category": "crafting",
    "order": 50,
-   "text": "Bones of the earth. Used mostly for crafting."
+   "text": "Bones of the earth. Used mostly for crafting.",
+   "tint": "#656273"
   },
   {
    "id": "copper-bars",
    "name": "Copper Bars",
    "category": "crafting",
    "order": 103,
-   "text": "Refined copper ore, used for crafting."
+   "text": "Refined copper ore, used for crafting.",
+   "tint": "#da5a0f"
   },
   {
    "id": "copper-ore",
    "name": "Copper Ore",
    "category": "crafting",
    "order": 104,
-   "text": "A soft and malleable metal."
+   "text": "A soft and malleable metal.",
+   "tint": "#d05f0d"
   },
   {
    "id": "salt",
    "name": "Salt",
    "category": "crafting",
    "order": 105,
-   "text": "A valuable and highly absorbent mineral."
+   "text": "A valuable and highly absorbent mineral.",
+   "tint": "#4891bf"
   },
   {
    "id": "crystalized-dew",
    "name": "Crystalized Dew",
    "category": "crafting",
    "order": 420,
-   "text": "Crystalized rain essence."
+   "text": "Crystalized rain essence.",
+   "tint": "#074ec8"
   },
   {
    "id": "dye",
    "name": "Dye",
    "category": "crafting",
    "order": 430,
-   "text": "Used for crafting."
+   "text": "Used for crafting.",
+   "tint": "#9b0d1e"
   },
   {
    "id": "mushrooms",
    "name": "Mushrooms",
    "category": "food",
    "order": 120,
-   "text": "Common food source."
+   "text": "Common food source.",
+   "tint": "#b8762f"
   },
   {
    "id": "roots",
    "name": "Roots",
    "category": "food",
    "order": 130,
-   "text": "Common food source."
+   "text": "Common food source.",
+   "tint": "#a55c1f"
   },
   {
    "id": "vegetables",
    "name": "Vegetables",
    "category": "food",
    "order": 140,
-   "text": "Common food source."
+   "text": "Common food source.",
+   "tint": "#589e20"
   },
   {
    "id": "fish",
    "name": "Fish",
    "category": "food",
    "order": 150,
-   "text": "Plenty of them in the sea. A common food source."
+   "text": "Plenty of them in the sea. A common food source.",
+   "tint": "#106da1"
   },
   {
    "id": "meat",
    "name": "Meat",
    "category": "food",
    "order": 150,
-   "text": "Common food source."
+   "text": "Common food source.",
+   "tint": "#b51b17"
   },
   {
    "id": "eggs",
    "name": "Eggs",
    "category": "food",
    "order": 180,
-   "text": "Common food source."
+   "text": "Common food source.",
+   "tint": "#847251"
   },
   {
    "id": "insects",
    "name": "Insects",
    "category": "food",
    "order": 190,
-   "text": "Common food source."
+   "text": "Common food source.",
+   "tint": "#b45305"
   },
   {
    "id": "berries",
    "name": "Berries",
    "category": "food",
    "order": 200,
-   "text": "Common food source."
+   "text": "Common food source.",
+   "tint": "#a50a24"
   },
   {
    "id": "jerky",
    "name": "Jerky",
    "category": "food",
    "order": 230,
-   "text": "Preserved, dried meat. Villagers with a satisfied need for jerky have a 5% higher chance of producing double yields."
+   "text": "Preserved, dried meat. Villagers with a satisfied need for jerky have a 5% higher chance of producing double yields.",
+   "tint": "#8a2c13"
   },
   {
    "id": "porridge",
    "name": "Porridge",
    "category": "food",
    "order": 230,
-   "text": "A nutritious and warming meal. Villagers with a satisfied need for porridge have a 5% higher chance of producing double yields."
+   "text": "A nutritious and warming meal. Villagers with a satisfied need for porridge have a 5% higher chance of producing double yields.",
+   "tint": "#a0392c"
   },
   {
    "id": "skewers",
    "name": "Skewers",
    "category": "food",
    "order": 240,
-   "text": "A Lizard specialty. Villagers with a satisfied need for skewers have a 5% higher chance of producing double yields."
+   "text": "A Lizard specialty. Villagers with a satisfied need for skewers have a 5% higher chance of producing double yields.",
+   "tint": "#8b450d"
   },
   {
    "id": "biscuits",
    "name": "Biscuits",
    "category": "food",
    "order": 250,
-   "text": "Tasty and crunchy. Villagers with a satisfied need for biscuits have a 5% higher chance of producing double yields."
+   "text": "Tasty and crunchy. Villagers with a satisfied need for biscuits have a 5% higher chance of producing double yields.",
+   "tint": "#d1841d"
   },
   {
    "id": "paste",
    "name": "Paste",
    "category": "food",
    "order": 250,
-   "text": "A smooth paste, no chewing required. Villagers with a satisfied need for paste have a 5% higher chance of producing double yields."
+   "text": "A smooth paste, no chewing required. Villagers with a satisfied need for paste have a 5% higher chance of producing double yields.",
+   "tint": "#ae7d3b"
   },
   {
    "id": "pie",
    "name": "Pie",
    "category": "food",
    "order": 260,
-   "text": "A savory delicacy. Villagers with a satisfied need for pie have a 5% higher chance of producing double yields."
+   "text": "A savory delicacy. Villagers with a satisfied need for pie have a 5% higher chance of producing double yields.",
+   "tint": "#d68419"
   },
   {
    "id": "pickled-goods",
    "name": "Pickled Goods",
    "category": "food",
    "order": 270,
-   "text": "A Beaver specialty. Villagers with a satisfied need for pickled goods have a 5% higher chance of producing double yields."
+   "text": "A Beaver specialty. Villagers with a satisfied need for pickled goods have a 5% higher chance of producing double yields.",
+   "tint": "#802307"
   },
   {
    "id": "coal",
@@ -363,14 +414,16 @@
    "category": "fuel",
    "order": 30,
    "text": "Efficient fuel.",
-   "burn": 40
+   "burn": 40,
+   "tint": "#8e2712"
   },
   {
    "id": "purging-fire",
    "name": "Purging Fire",
    "category": "fuel",
    "order": 30,
-   "text": "A unique resource used by Blight Fighters to burn down Blightrot Cysts."
+   "text": "A unique resource used by Blight Fighters to burn down Blightrot Cysts.",
+   "tint": "#f89c23"
   },
   {
    "id": "sea-marrow",
@@ -378,7 +431,8 @@
    "category": "fuel",
    "order": 30,
    "text": "Efficient fuel.",
-   "burn": 40
+   "burn": 40,
+   "tint": "#807540"
   },
   {
    "id": "oil",
@@ -386,14 +440,16 @@
    "category": "fuel",
    "order": 40,
    "text": "Efficient fuel.",
-   "burn": 25
+   "burn": 25,
+   "tint": "#b1914e"
   },
   {
    "id": "tools",
    "name": "Tools",
    "category": "fuel",
    "order": 80,
-   "text": "Used primarily for exploration, opening caches, and completing difficult events."
+   "text": "Used primarily for exploration, opening caches, and completing difficult events.",
+   "tint": "#58708a"
   },
   {
    "id": "wood",
@@ -401,49 +457,56 @@
    "category": "fuel",
    "order": 100,
    "text": "An abundant, yet crucial resource.",
-   "burn": 12
+   "burn": 12,
+   "tint": "#8f6935"
   },
   {
    "id": "pack-of-building-materials",
    "name": "Pack of Building Materials",
    "category": "trade",
    "order": 70,
-   "text": "Building materials packaged for delivery, used to fulfill orders, upgrade buildings, and trade."
+   "text": "Building materials packaged for delivery, used to fulfill orders, upgrade buildings, and trade.",
+   "tint": "#6e502c"
   },
   {
    "id": "pack-of-crops",
    "name": "Pack of Crops",
    "category": "trade",
    "order": 80,
-   "text": "Crops packaged for delivery, used to fulfill orders and trade."
+   "text": "Crops packaged for delivery, used to fulfill orders and trade.",
+   "tint": "#7b6135"
   },
   {
    "id": "pack-of-luxury-goods",
    "name": "Pack of Luxury Goods",
    "category": "trade",
    "order": 100,
-   "text": "Goods highly sought after by traders. Can be used to fulfill orders, or sold for a large profit."
+   "text": "Goods highly sought after by traders. Can be used to fulfill orders, or sold for a large profit.",
+   "tint": "#6a3315"
   },
   {
    "id": "pack-of-provisions",
    "name": "Pack of Provisions",
    "category": "trade",
    "order": 110,
-   "text": "Provisions necessary for sending caravans into the wild. Used to fulfill orders, trade, and pay for trade routes."
+   "text": "Provisions necessary for sending caravans into the wild. Used to fulfill orders, trade, and pay for trade routes.",
+   "tint": "#911710"
   },
   {
    "id": "pack-of-trade-goods",
    "name": "Pack of Trade Goods",
    "category": "trade",
    "order": 120,
-   "text": "Goods highly sought after by traders. Can be used to fulfill orders, or sold for a large profit."
+   "text": "Goods highly sought after by traders. Can be used to fulfill orders, or sold for a large profit.",
+   "tint": "#472844"
   },
   {
    "id": "amber",
    "name": "Amber",
    "category": "trade",
    "order": 300,
-   "text": "Crystallized resin. The main currency of the kingdom."
+   "text": "Crystallized resin. The main currency of the kingdom.",
+   "tint": "#ec951d"
   }
  ],
  "buildings": [

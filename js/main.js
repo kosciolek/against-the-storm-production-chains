@@ -1,5 +1,5 @@
 import { buildModel } from './model.js';
-import { ALL, buildTree, layoutMap, layoutTree } from './layout.js';
+import { ALL, SIZE, buildTree, layoutMap, layoutTree } from './layout.js';
 import { createViewport } from './viewport.js';
 import { createGraph } from './graph.js';
 import { createCodex } from './codex.js';
@@ -9,7 +9,7 @@ import { startRain } from './rain.js';
 
 const REPOSITORY = 'https://github.com/kosciolek/against-the-storm-production-chains';
 const STEPS = [0, 1, 2, 3, 4, ALL];
-const DEFAULT_STEPS = { good: { up: 2, down: 1 }, building: { up: 1, down: 0 }, species: { up: 1, down: 0 } };
+const DEFAULT_STEPS = { up: ALL, down: ALL };
 const $ = (selector) => document.querySelector(selector);
 const narrow = matchMedia('(max-width: 860px)');
 
@@ -35,11 +35,11 @@ async function start() {
     };
   });
   const graph = createGraph({ model, nodes: $('#nodes'), edges: $('#edges'), world });
-  const codex = createCodex({ model, tabs: $('#tabs'), filters: $('#filters'), list: $('#list'), input: $('#search input'), onFilter: () => { if (!state.focus) graph.showMap(map, codex.filters); } });
+  const codex = createCodex({ model, tabs: $('#tabs'), list: $('#list'), input: $('#search input') });
   const panel = createDetails({ model, body: $('#details-body') });
   const tooltip = createTooltip({ model, el: $('#tooltip'), viewport });
 
-  const steps = () => ({ ...DEFAULT_STEPS[state.focus.kind], ...state.steps });
+  const steps = () => ({ ...DEFAULT_STEPS, ...state.steps });
 
   function draw(fresh) {
     const tree = buildTree(model, state.focus, { ...steps(), toggled: state.toggled, makers: state.makers });
@@ -47,13 +47,16 @@ async function start() {
     state.layout = layoutTree(tree);
     graph.showTree(state.layout, fresh);
   }
-  /** `whole` shrinks as far as it takes; otherwise text stays readable and big trees run off screen. */
+  /** Centres on what was opened, with its neighbours beside it if they fit. `whole` shows the entire tree instead. */
   function fit({ glide = true, whole = false } = {}) {
     if (!state.focus) {
       const b = map.bounds;
       return viewport.fit({ x: b.x - 20, y: b.y - 64, w: b.w + 40, h: b.h + 72 }, { ceiling: 1.25, floor: narrow.matches && !whole ? 0.55 : 0.2, anchor: { x: b.x, y: 0 }, glide });
     }
-    return viewport.fit(state.layout.bounds, { floor: whole ? 0.12 : narrow.matches ? 0.5 : 0.62, anchor: { x: 0, y: 0 }, glide });
+    if (whole) return viewport.fit(state.layout.bounds, { glide });
+    const { x, y, w, h } = state.layout.center;
+    const beside = SIZE.boxWidth + SIZE.gap + 20;
+    return viewport.fit({ x: x - beside, y, w: w + 2 * beside, h }, { floor: narrow.matches ? 0.55 : 0.75, glide });
   }
 
   function showDetails() {
@@ -63,13 +66,13 @@ async function start() {
   }
   function renderControls() {
     if (!state.focus) {
-      $('#controls').innerHTML = '<span class="label key" style="--c:var(--up)">Goes into it</span><span class="label key" style="--c:var(--down)">Made from it</span>';
+      $('#controls').innerHTML = '<span class="label hint">Each line has the color of the good it carries</span>';
       return;
     }
     const now = steps();
     const stepper = (side, label) => {
       const at = STEPS.indexOf(now[side]);
-      return `<div class="stepper" style="--c:var(--${side})" role="group" aria-label="${label} steps"><span class="label key">${label}</span><button type="button" class="arrow left" data-step="${side}:-1" aria-label="Fewer steps" ${at === 0 ? 'disabled' : ''}></button><output class="frame input">${now[side] === ALL ? 'All' : now[side]}</output><button type="button" class="arrow right" data-step="${side}:1" aria-label="More steps" ${at === STEPS.length - 1 ? 'disabled' : ''}></button></div>`;
+      return `<div class="stepper" role="group" aria-label="${label} steps"><span class="label">${label}</span><button type="button" class="arrow left" data-step="${side}:-1" aria-label="Fewer steps" ${at === 0 ? 'disabled' : ''}></button><output class="frame input">${now[side] === ALL ? 'All' : now[side]}</output><button type="button" class="arrow right" data-step="${side}:1" aria-label="More steps" ${at === STEPS.length - 1 ? 'disabled' : ''}></button></div>`;
     };
     $('#controls').innerHTML = state.sides.map((side) => stepper(side, side === 'up' ? 'Ingredients' : 'Uses')).join('');
   }
@@ -86,7 +89,7 @@ async function start() {
     document.body.classList.remove('codex-open');
     showDetails();
     codex.show(focus);
-    if (focus) { panel.show(focus); draw(true); } else graph.showMap(map, codex.filters);
+    if (focus) { panel.show(focus); draw(true); } else graph.showMap(map);
     renderControls();
     graph.trace(null);
     fit({ glide: false });

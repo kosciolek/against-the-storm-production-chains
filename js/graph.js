@@ -1,6 +1,10 @@
 // Draws the two graph views into #nodes and #edges: the map of all goods, and the tree around a focus.
 
+import { COLORS } from './colors.js';
+import { carries } from './layout.js';
 import { CATEGORY, esc, icon, link, originLabel, src, stars } from './html.js';
+
+const color = (good) => (good ? ` style="--good:${COLORS[good]}"` : '');
 
 export function createGraph({ model, nodes, edges, world }) {
   const elements = new Map(); // key -> element, so boxes glide to their new place instead of jumping
@@ -30,15 +34,19 @@ export function createGraph({ model, nodes, edges, world }) {
     world.classList.toggle('moves', !fresh);
     const seen = new Set();
     for (const b of layout.boxes) {
-      if (b.part === 'card') put('center', 'frame window card', cardHtml(b.rows[0]), b, seen);
+      if (b.part === 'card') { put('center', 'frame window card', cardHtml(b.rows[0]), b, seen); elements.get('center').dataset.root = b.rows[0].good; }
       else if (b.part === 'list') put('center', 'frame window center-list', listHtml(b), b, seen);
-      else if (b.part === 'makers') put(`${b.stack.key}|makers`, 'makers', makersHtml(b.stack), b, seen);
+      else if (b.part === 'makers') {
+        const key = `${b.stack.key}|makers`;
+        put(key, 'makers', makersHtml(b.stack), b, seen);
+        [...elements.get(key).children].forEach((el, i) => el.setAttribute('aria-pressed', b.stack.makers[i] === b.stack.maker));
+      }
       else put(`${b.stack.key}|${b.stack.boxes.indexOf(b.box)}`, 'frame box', boxHtml(b.box, b.side), b, seen);
     }
     for (const [key, el] of elements) if (!seen.has(key)) { el.remove(); elements.delete(key); }
     edges.innerHTML = layout.edges.map((e) => {
       const d = elbow(e);
-      return `<path class="edge-back" d="${d}"/><path class="edge ${e.side}" data-key="${esc(e.key)}" d="${d}"/>`;
+      return `<path class="edge-back" d="${d}"/><path class="edge" data-key="${esc(e.key)}" d="${d}"/>`;
     }).join('');
   }
 
@@ -59,13 +67,13 @@ export function createGraph({ model, nodes, edges, world }) {
     const items = rows.map((row) => {
       const note = row.need ? (row.need.service ? `${row.need.name} service` : null) : null;
       const sub = note ?? (row.recipe?.stars != null ? stars(row.recipe.stars) : originLabel(model, row.good));
-      return `<div class="row" data-good="${row.good}" data-key="up:${row.good}">${rootToggles(row)}<a href="${link('good', row.good)}" data-tip="good:${row.good}">${icon('good', row.good, row.recipe?.amount)}<span><span class="name">${esc(model.goods.get(row.good).name)}</span><span class="label">${sub}</span></span></a></div>`;
+      return `<div class="row" data-good="${row.good}" data-root="${row.good}"${color(row.good)}>${rootToggles(row)}<a href="${link('good', row.good)}" data-tip="good:${row.good}">${icon('good', row.good, row.recipe?.amount)}<span><span class="name">${esc(model.goods.get(row.good).name)}</span><span class="label">${sub}</span></span></a></div>`;
     });
     return `<header style="--s:42px">${icon(kind, id)}<h2 class="caps">${esc(subject.name)}</h2></header>${items.join('')}`;
   }
 
   function makersHtml(stack) {
-    return stack.makers.map((m) => `<button type="button" class="maker" data-maker="${stack.good}:${m.building.id}" data-tip="maker:${stack.good}:${m.building.id}" aria-pressed="${m === stack.maker}" aria-label="Show amounts for ${esc(m.building.name)}"><img src="${src('building', m.building.id)}" alt="" draggable="false">${stars(m.stars)}</button>`).join('');
+    return stack.makers.map((m) => `<button type="button" class="maker" data-maker="${stack.good}:${m.building.id}" data-tip="maker:${stack.good}:${m.building.id}" aria-label="Show amounts for ${esc(m.building.name)}"><img src="${src('building', m.building.id)}" alt="" draggable="false"><span>${esc(m.building.name)}</span>${stars(m.stars)}</button>`).join('');
   }
 
   function boxHtml(box, side) {
@@ -81,21 +89,29 @@ export function createGraph({ model, nodes, edges, world }) {
     else if (row.species) sub = row.need.service ? `${row.need.name} service` : model.goods.get(row.need.good).category === 'food' ? 'Eats it' : 'Wears it';
     else if (side === 'down') sub = row.options === 1 ? '<span class="required">Always needed</span>' : `1 of ${row.options} options`;
     else sub = originLabel(model, id);
-    return `<div class="row" data-key="${esc(row.key)}"${row.good ? ` data-good="${id}"` : ''}>${row.expandable ? toggle(side, row.key, row[side]) : ''}<a href="${link(kind, id)}" data-tip="${kind}:${id}">${icon(kind, id, row.amount)}<span><span class="name">${esc(subject.name)}</span><span class="label">${sub}</span></span></a></div>`;
+    return `<div class="row" data-key="${esc(row.key)}"${row.good ? ` data-good="${id}"${color(id)}` : ''}>${row.expandable ? toggle(side, row.key, row[side]) : ''}<a href="${link(kind, id)}" data-tip="${kind}:${id}">${icon(kind, id, row.amount)}<span><span class="name">${esc(subject.name)}</span><span class="label">${sub}</span></span></a></div>`;
   }
 
-  /** Lights the route from a hovered row back to the centre, and other places the same good appears. */
-  function traceRow(row) {
-    const key = row?.dataset.key;
+  /** Lights the route from a hovered row back to the centre, each line in the color of the good it carries. */
+  function traceRow(el) {
+    const { key, root, good } = el?.dataset ?? {};
+    const passes = (k) => Boolean(key) && (key === k || key.startsWith(`${k}/`));
     for (const path of edges.querySelectorAll('.edge')) {
-      path.classList.toggle('lit', Boolean(key) && (key === path.dataset.key || key.startsWith(`${path.dataset.key}/`)));
+      const k = path.dataset.key;
+      const lit = root ? k === `up:${root}` || k === `down:${root}` : passes(k);
+      path.classList.toggle('lit', lit);
+      if (lit) path.style.setProperty('--good', COLORS[root ?? carries(k, key)]);
     }
-    for (const other of nodes.querySelectorAll('.row')) other.classList.toggle('same', Boolean(row?.dataset.good) && other !== row && other.dataset.good === row.dataset.good);
+    for (const row of nodes.querySelectorAll('.row')) {
+      const { key: k, root: r, good: g } = row.dataset;
+      row.classList.toggle('lit', Boolean(el) && (row === el || (r ? passes(`up:${r}`) || passes(`down:${r}`) : passes(k))));
+      row.classList.toggle('same', Boolean(good) && row !== el && g === good);
+    }
   }
 
   // ---- the map -------------------------------------------------------------------------------------
 
-  function showMap(layout, filters) {
+  function showMap(layout) {
     if (mode !== 'map') {
       reset();
       mode = 'map';
@@ -108,11 +124,10 @@ export function createGraph({ model, nodes, edges, world }) {
       }
       for (const n of layout.nodes) {
         const good = model.goods.get(n.id);
-        put(n.id, 'tile-holder', `<a class="tile" href="${link('good', n.id)}" data-good="${n.id}" data-tip="good:${n.id}">${icon('good', n.id)}<span class="name">${esc(good.name)}</span></a>`, n, seen);
+        put(n.id, 'tile-holder', `<a class="tile" href="${link('good', n.id)}" data-good="${n.id}" data-tip="good:${n.id}"${color(n.id)}>${icon('good', n.id)}<span class="name">${esc(good.name)}</span></a>`, n, seen);
       }
-      edges.innerHTML = layout.edges.map((e) => `<path class="link" data-from="${e.from}" data-to="${e.to}" d="${curve(layout.at.get(e.from), layout.at.get(e.to))}"/>`).join('');
+      edges.innerHTML = layout.edges.map((e) => `<path class="link" data-from="${e.from}" data-to="${e.to}"${color(e.from)} d="${curve(layout.at.get(e.from), layout.at.get(e.to))}"/>`).join('');
     }
-    for (const tile of nodes.querySelectorAll('.tile')) tile.classList.toggle('filtered', filters.size > 0 && !filters.has(model.goods.get(tile.dataset.good).category));
   }
 
   function traceGood(id) {
@@ -122,15 +137,16 @@ export function createGraph({ model, nodes, edges, world }) {
     for (const tile of nodes.querySelectorAll('.tile')) {
       const g = tile.dataset.good;
       tile.classList.toggle('self', g === id);
-      tile.classList.toggle('in-up', up.has(g));
-      tile.classList.toggle('in-down', down.has(g) && !up.has(g));
+      tile.classList.toggle('lit', up.has(g) || down.has(g));
     }
     for (const path of edges.children) {
       const { from, to } = path.dataset;
-      path.classList.toggle('in-up', up.has(from) && (to === id || (up.has(to) && !model.isRaw(to))));
-      path.classList.toggle('in-down', down.has(to) && (from === id || (down.has(from) && !model.isRaw(from))));
+      const before = up.has(from) && (to === id || (up.has(to) && !model.isRaw(to)));
+      const after = down.has(to) && (from === id || (down.has(from) && !model.isRaw(from)));
+      path.classList.toggle('lit', before || after);
       path.classList.toggle('direct', from === id || to === id);
     }
+    edges.append(...edges.querySelectorAll('.lit:not(.direct)'), ...edges.querySelectorAll('.direct')); // on top
   }
 
   return {
@@ -138,7 +154,7 @@ export function createGraph({ model, nodes, edges, world }) {
     showMap,
     trace(target) {
       if (mode === 'map') traceGood(target?.closest('.tile')?.dataset.good);
-      else traceRow(target?.closest('.row'));
+      else traceRow(target?.closest('.row, .card'));
     },
   };
 }

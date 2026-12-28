@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { model } from './fixtures.js';
-import { buildTree, layoutTree, layoutMap, ALL } from '../js/layout.js';
+import { buildTree, layoutTree, layoutMap, ALL, SIZE } from '../js/layout.js';
 
 const focuses = [
   ...[...model.goods.keys()].map((id) => ({ kind: 'good', id })),
@@ -73,6 +73,15 @@ test('a building centre lists its products and uses its own recipe amounts', () 
 test('a raw good shows where it is gathered', () => {
   const tree = buildTree(model, { kind: 'good', id: 'wood' }, { up: 1, down: 0 });
   assert.deepEqual(rows(tree.center.rows[0].up).map((r) => r.building), ['woodcutters-camp']);
+});
+
+test('the list of buildings above a box has room for a line each', () => {
+  const { boxes } = lay({ kind: 'good', id: 'pie' }, { up: 1 });
+  const list = boxes.find((b) => b.part === 'makers');
+  const box = boxes.find((b) => b.part === 'box' && b.side === 'up');
+  assert.equal(list.stack.makers.length, 5);
+  assert.ok(list.h >= 5 * SIZE.maker);
+  assert.ok(list.y + list.h <= box.y);
 });
 
 test('the map places every good once, in tier order, without overlap', () => {

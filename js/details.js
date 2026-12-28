@@ -105,9 +105,12 @@ export function createDetails({ model, body }) {
     const list = options.split(',');
     const key = `${good_}/${index}`;
     picks.set(key, list[(list.indexOf(picks.get(key) ?? list[0]) + 1) % list.length]);
-    const nth = [...body.querySelectorAll('[data-swap]')].indexOf(e.target.closest('[data-swap]'));
-    render();
-    body.querySelectorAll('[data-swap]')[nth]?.focus({ preventScroll: true });
+    // Change the slots in place: rebuilding the panel would drop the popup under the mouse.
+    for (const el of body.querySelectorAll(`[data-swap="${CSS.escape(swap)}"]`)) {
+      const amounts = el.dataset.tip.slice('slot:'.length).split(',').map((x) => x.split('.'));
+      el.querySelector('img').src = src('good', picks.get(key));
+      el.querySelector('b').textContent = amounts.find(([, id]) => id === picks.get(key))[0];
+    }
   });
   return { show(focus) { shown = focus; render(); body.scrollTop = 0; } };
 }

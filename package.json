@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
+    "colors": "node tools/colors.js",
     "start": "node tools/serve.js"
   }
 }
