@@ -63,7 +63,7 @@ function originsOf(model, row, key, focus) {
   const stacks = [];
   if (recipe) {
     const slots = recipe.slots.map((slot, i) => slot.map((good) => ({ key: `${key}/${i}:${good}`, good, slot: i })));
-    stacks.push({ type: 'ingredients', key, good: row.good, verb: 'Craft in', makers, slots });
+    stacks.push({ type: 'ingredients', key, good: row.good, verb: 'Craft', makers, slots });
   }
   const ways = own ? [] : model.harvests(row.good);
   if (ways.length) {
@@ -75,7 +75,7 @@ function originsOf(model, row, key, focus) {
         ...makers.map(({ building, recipe: r, time }) => ({ key: `${key}/${building.id}${slim ? `@${i}` : ''}`, building: building.id, amount, time, stars: r.stars, note: slim ? undefined : r.note, slim })),
       ].map((x, n) => ({ ...x, split: split && n === 0 }));
     });
-    stacks.push({ type: 'sources', key: `${key}|sources`, good: row.good, verb: 'Gather in', makers: [], slots: [], box: { rows }, brief: shorten(rows) });
+    stacks.push({ type: 'sources', key: `${key}|sources`, good: row.good, verb: 'Gather', makers: [], slots: [], box: { rows }, brief: shorten(rows) });
   }
   return stacks;
 }

@@ -194,7 +194,7 @@ test('a label right above every node on the left says how the good is obtained',
     for (const stack of new Set(boxes.filter((b) => b.stack && b.stack.type !== 'line').map((b) => b.stack))) {
       const [head, ...rest] = boxes.filter((b) => b.stack === stack && b.part !== 'header');
       if (!head) { assert.ok(stack.type === 'uses' && !stack.box, `${id}: ${stack.key}`); continue; }
-      const verb = { sources: 'Gather in', ingredients: 'Craft in' }[stack.type]; // nothing for uses
+      const verb = { sources: 'Gather', ingredients: 'Craft' }[stack.type]; // nothing for uses
       assert.equal(stack.verb, verb, `${focus.id}: ${stack.key}`);
       assert.deepEqual([head, ...rest].map((b) => b.part === 'head'), [Boolean(verb), ...rest.map(() => false)]);
       if (!verb) continue;
@@ -230,7 +230,7 @@ test('every node has one backdrop, around all ways to get its good', () => {
       const label = `${id}: ${g.key}`;
       assert.ok(inside(g, bounds), label);
       assert.equal(new Set(g.stacks.map(keyOf)).size, 1, label);
-      if (g.stacks.length > 1) { both += 1; assert.deepEqual(g.stacks.map((s) => s.verb), ['Craft in', 'Gather in'], label); }
+      if (g.stacks.length > 1) { both += 1; assert.deepEqual(g.stacks.map((s) => s.verb), ['Craft', 'Gather'], label); }
       for (const b of boxes) (g.stacks.includes(b.stack) ? assert.ok(inside(b, g), label) : assertNoOverlap([g, b], label));
       for (const other of groups) {
         if (other === g) continue;
@@ -355,7 +355,7 @@ test('one node lists every place to gather a good, with the buildings that harve
   }
 });
 
-test('a card lists no goods: Craft in lists the buildings, with room for a line each', () => {
+test('a card lists no goods: Craft lists the buildings, with room for a line each', () => {
   for (const { id, boxes, center } of layouts) {
     for (const [key, stacks] of nodesOf({ center })) {
       assert.ok(rows(stacks).every((r) => !r.good), `${id}: ${key}`);
