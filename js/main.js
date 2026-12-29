@@ -224,7 +224,7 @@ async function start() {
   let resizing;
   addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { if (!viewport.touched || !viewport.sees(state.layout.bounds)) fit(); }, 120); });
 
-  $('#credit').innerHTML = `Unofficial fan project. Art and data © Eremite Games. ${model.data.version ? `Game version ${model.data.version}. ` : ''}<a href="${REPOSITORY}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="${GITHUB}"/></svg>Source</a>`;
+  $('#credit').innerHTML = `Unofficial fan project. Art and data © Eremite Games. ${model.data.version ? `Game version ${model.data.version} (${model.data.date}). ` : ''}<a href="${REPOSITORY}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="${GITHUB}"/></svg>Source</a>`;
   route();
 }
 

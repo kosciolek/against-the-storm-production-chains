@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { model } from './fixtures.js';
-import { buildTree, layoutTree, SIZE } from '../js/layout.js';
+import { buildTree, layoutTree, nodeOf, SIZE } from '../js/layout.js';
 
 const focuses = [
   ...[...model.goods.keys()].map((id) => ({ kind: 'good', id })),
@@ -86,7 +86,7 @@ test('the card of a node and what is behind it open on their own', () => {
   const [header, list] = [behind.boxes.find((b) => b.part === 'header' && keyOf(b.stack) === flour), both.boxes.find((b) => b.part === 'makers' && keyOf(b.stack) === flour)];
   const button = behind.arrows.find((a) => keyOf(a.stack) === flour);
   assert.deepEqual([button.y, button.h, button.x + button.w + SIZE.arrow.gap], [header.y, header.h, header.x], 'beside the header');
-  for (const [{ edges }, box] of [[behind, button], [both, list]]) {
+  for (const [{ edges }, box] of [[behind, header], [both, list]]) {
     const ends = edges.filter((e) => e.key.startsWith(`${flour}/`));
     assert.ok(ends.length === 4 && ends.every((e) => Math.abs(e.x2 - box.x) < 0.01 && e.y2 > box.y && e.y2 < box.y + box.h), 'the lines lead to what is there');
   }
@@ -152,7 +152,7 @@ test('the main recipe has a header high enough for a large icon, and nothing sta
   }
 });
 
-test('the arrows beside the headers cover nothing, and no line runs across them', () => {
+test('the arrows beside the headers cover nothing but the lines that lead to their own node', () => {
   for (const { id, arrows, groups, edges, pluses, bounds, center } of layouts) {
     const some = [...nodesOf({ center }).values()].filter(([{ header }]) => header?.behind !== undefined);
     assert.equal(arrows.length, some.length, `${id}: one for each node with something behind it`);
@@ -160,10 +160,11 @@ test('the arrows beside the headers cover nothing, and no line runs across them'
       assertNoOverlap([a, ...arrows.filter((b) => b !== a)].slice(0, 2), id);
       for (const b of [...groups, ...pluses]) assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, `${id}: the arrow of ${a.stack.key} and ${b.key}`);
       assert.ok(a.x >= bounds.x && a.x + a.w <= bounds.x + bounds.w, `${id}: in view`);
-      const crosses = ({ x1, y1, x2, y2, mid }) => {
+      const crosses = ({ key, x1, y1, x2, y2, mid }) => {
+        const own = nodeOf(key) === keyOf(a.stack); // these end at the header or pass below it
         const inside = (y) => y > a.y && y < a.y + a.h;
         const spans = (from, to) => Math.min(from, to) < a.x + a.w - 0.01 && Math.max(from, to) > a.x + 0.01;
-        return (inside(y1) && spans(x1, mid)) || (inside(y2) && spans(mid, x2)) || (mid > a.x && mid < a.x + a.w && Math.min(y1, y2) < a.y + a.h && Math.max(y1, y2) > a.y);
+        return (inside(y1) && spans(x1, mid)) || (!own && inside(y2) && spans(mid, x2)) || (mid > a.x && mid < a.x + a.w && Math.min(y1, y2) < a.y + a.h && Math.max(y1, y2) > a.y);
       };
       assert.equal(edges.find(crosses)?.key, undefined, `${id}: ${a.stack.key}`);
     }
@@ -372,13 +373,13 @@ test('a card lists no goods: Craft lists the buildings, with room for a line eac
   }
 });
 
-test('the lines of ingredients end at the list of buildings, or at the arrow if there is no list, and those of uses at the arrow', () => {
-  for (const { id, boxes, arrows, edges, center } of layouts) {
+test('the lines of ingredients end at the list of buildings, or at the header if there is no list, and those of uses at the header', () => {
+  for (const { id, boxes, edges, center } of layouts) {
     const lines = new Map(edges.map((e) => [e.key, e]));
     for (const [key, stacks] of nodesOf({ center })) {
       for (const stack of stacks.filter((s) => s.slots.length)) {
         const [up, list] = [key.startsWith('up'), stack.type === 'ingredients'];
-        const target = list ? boxes.find((b) => b.stack === stack && b.part === 'makers') : arrows.find((b) => b.stack === stack);
+        const target = boxes.find((b) => b.stack === stack && b.part === (list ? 'makers' : 'header'));
         const ends = goods([stack]).map((row) => lines.get(row.key));
         for (const e of ends) {
           assert.ok(Math.abs(e.x2 - target.x - (up ? 0 : target.w)) < 0.01, `${id}: ${e.key} ends at the edge`);

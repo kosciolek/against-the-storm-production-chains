@@ -13,6 +13,7 @@ import struct
 import sys
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date
 
 import UnityPy
 from PIL import Image
@@ -366,6 +367,7 @@ def main(folder):
             found = re.search(r"^Version: (\S+)", f.read(200000), re.M)
             if found:
                 out["version"] = found.group(1)
+                out["date"] = date.today().isoformat()  # of this data
     os.makedirs(os.path.join(ROOT, "data"), exist_ok=True)
     with open(os.path.join(ROOT, "data", "game.json"), "w", encoding="utf8", newline="\n") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)

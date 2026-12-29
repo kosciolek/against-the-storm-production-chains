@@ -1,17 +1,51 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#F2E6C4"/>
+    <linearGradient id="ba-rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ECD8A4"/>
+      <stop offset="40%" stop-color="#BD9B5E"/>
+      <stop offset="78%" stop-color="#7E6135"/>
+      <stop offset="100%" stop-color="#533D1F"/>
+    </linearGradient>
+    <linearGradient id="ba-rim-bevel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FBF3DC" stop-opacity="0.9"/>
+      <stop offset="32%" stop-color="#E5CE94" stop-opacity="0.15"/>
+      <stop offset="68%" stop-color="#5A4221" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#2E1F0E" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="ba-core" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0A0F16"/>
+      <stop offset="28%" stop-color="#131C27"/>
+      <stop offset="76%" stop-color="#1B2635"/>
+      <stop offset="100%" stop-color="#253447"/>
+    </linearGradient>
+    <linearGradient id="ba-core-rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#05080C" stop-opacity="0.85"/>
+      <stop offset="45%" stop-color="#131C27" stop-opacity="0"/>
+      <stop offset="80%" stop-color="#8F7347" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#C9A86A" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="ba-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F5E9C8"/>
       <stop offset="52%" stop-color="#DEC992"/>
       <stop offset="100%" stop-color="#AD8E58"/>
     </linearGradient>
   </defs>
-  <polygon points="6,31 52,4 55,5 56,8 40,32 56,56 55,59 52,60 6,33" fill="url(#goldGrad)"/>
-  <polygon points="7,31.5 52,5 54.8,6 55,8 39.5,32 7,32" fill="#F7EED4" opacity="0.18"/>
-  <polygon points="7,32 39.5,32 55,56 54.8,58 52,59 7,32.5" fill="#937544" opacity="0.22"/>
-  <polygon points="7.5,31.2 52.0,5.2 54.5,6.0 54.2,8.4 51.8,7.8 11.5,31.4" fill="#F7EED4" opacity="0.78"/>
-  <polygon points="40.0,32.8 54.8,55.4 53.0,56.6 38.4,34.2" fill="#F7EED4" opacity="0.72"/>
-  <polygon points="40.0,31.2 38.4,29.8 53.0,7.4 54.8,8.6" fill="#937544" opacity="0.82"/>
-  <polygon points="7.5,32.8 11.5,32.6 51.8,56.2 54.2,55.6 54.5,58.0 52.0,58.8" fill="#937544" opacity="0.85"/>
-  <polygon points="6,31 52,4 55,5 56,8 40,32 56,56 55,59 52,60 6,33" fill="none" stroke="#1E130B" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- Opaque medallion body and aged brass bezel -->
+  <circle cx="32" cy="32" r="28.5" fill="url(#ba-rim)"/>
+  <circle cx="32" cy="32" r="26.2" fill="none" stroke="url(#ba-rim-bevel)" stroke-width="2.2"/>
+  <circle cx="32" cy="32" r="28.5" fill="none" stroke="#120C07" stroke-width="3"/>
+
+  <!-- Recessed dark slate basin -->
+  <circle cx="32" cy="32" r="21.2" fill="url(#ba-core)"/>
+  <circle cx="32" cy="32" r="19.8" fill="none" stroke="url(#ba-core-rim)" stroke-width="1.6"/>
+  <circle cx="32" cy="32" r="21.2" fill="none" stroke="#120C07" stroke-width="2"/>
+
+  <!-- Sculpted light-gold arrowhead pointing left -->
+  <polygon points="15,31.2 40,16 42.5,16.8 43,19 34.5,32 43,45 42.5,47.2 40,48 15,32.8" fill="url(#ba-gold)"/>
+  <polygon points="15.8,31.6 40,16.8 42.2,17.5 42.2,19 34.2,32 15.8,32" fill="#FBF3DC" opacity="0.22"/>
+  <polygon points="15.8,32 34.2,32 42.2,45 42.2,46.5 40,47.2 15.8,32.4" fill="#8C6E3E" opacity="0.24"/>
+  <polygon points="16.5,31.3 40,17.1 42.1,17.8 41.7,19.4 39.6,19.1 19.8,31.4" fill="#FBF3DC" opacity="0.72"/>
+  <polygon points="16.5,32.7 19.8,32.6 39.6,44.9 41.7,44.6 42.1,46.2 40,46.9" fill="#8C6E3E" opacity="0.8"/>
+  <polygon points="15,31.2 40,16 42.5,16.8 43,19 34.5,32 43,45 42.5,47.2 40,48 15,32.8" fill="none" stroke="#120C07" stroke-width="2" stroke-linejoin="round"/>
 </svg>

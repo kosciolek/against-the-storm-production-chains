@@ -140,17 +140,18 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .header.down .row > * { padding-left: 13px; } /* clear of the colored edge */
 .header .row > :hover { background: rgb(233 169 47 / .16); }
 .header .count { flex: none; width: 26px; color: #ffc64a; font-size: 23px; line-height: 1; text-align: center; }
-/* what is behind a node: a button beside its header, on the outer side, with an arrow that points there until it is shown */
-.header .row > .arrow { position: absolute; top: 0; right: calc(100% + 4px); justify-content: center; width: 40px; padding: 0; background: rgb(4 7 10 / .83); }
+/* what is behind a node: a button beside its header, on the outer side, which points there until it is shown. It lies on the lines that lead there. */
+.header .row > .arrow { position: absolute; top: 0; right: calc(100% + 4px); justify-content: center; width: 40px; padding: 0; }
 .header.down .row > .arrow { right: auto; left: calc(100% + 4px); }
-.header .row > .arrow:hover { background: linear-gradient(rgb(233 169 47 / .2), rgb(233 169 47 / .2)), rgb(4 7 10 / .83); }
-/* and the ends of the lines that would lead there, torn off, while it is not shown */
-.arrow i { position: absolute; right: 100%; width: 20px; height: 3px; margin-top: -1.5px; background: linear-gradient(90deg, transparent, var(--good) 75%); transition: opacity .2s; }
-.arrow i:nth-of-type(2n) { width: 14px; }
-.arrow i:nth-of-type(3n) { width: 24px; }
-.header.down .arrow i { right: auto; left: 100%; scale: -1 1; }
+.header .row > .arrow:hover { background: none; }
+.arrow:hover img { filter: brightness(1.25) drop-shadow(0 0 5px rgb(255 198 74 / .7)); }
+/* the ends of the lines that would lead there, torn off, while it is not shown */
+.arrow i { position: absolute; right: -4px; width: 64px; height: 3px; margin-top: -1.5px; background: linear-gradient(90deg, transparent, var(--good) 18px); transition: opacity .2s; }
+.arrow i:nth-of-type(2n) { width: 57px; }
+.arrow i:nth-of-type(3n) { width: 69px; }
+.header.down .arrow i { right: auto; left: -4px; scale: -1 1; }
 .arrow[aria-expanded="true"] i { opacity: 0; }
-.arrow img { width: 22px; height: 22px; }
+.arrow img { position: relative; width: 36px; height: 36px; }
 :is(.up .arrow[aria-expanded="true"], .down .arrow:not([aria-expanded="true"])) img { scale: -1 1; }
 .header .name { font-size: 17px; white-space: nowrap; }
 .minis { display: flex; align-items: center; gap: 4px; margin-left: auto; }

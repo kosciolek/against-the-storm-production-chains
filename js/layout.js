@@ -261,7 +261,7 @@ export function layoutTree({ center }) {
     const left = side === 'up' ? x - w : x;
     const top = y - node.half;
     for (const p of node.parts) boxes.push({ ...p, x: left, y: top + p.y, w, side, stack: node.stack });
-    connect(node.back, side === 'up' ? left : left + w, y, side, (row) => row.key, node.bare || node.stack.type === 'uses' ? SIZE.groupPad + node.back.room : 0);
+    connect(node.back, side === 'up' ? left : left + w, y, side, (row) => row.key, node.bare || node.stack.type === 'uses' ? SIZE.groupPad : 0);
   };
   /** Draws the nodes of a section, with their sides towards the centre at `x`. */
   const draw = ({ nodes, top, bottom }, x, y, side) => {
