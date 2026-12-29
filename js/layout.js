@@ -47,22 +47,6 @@ export function buildTree(model, focus, { open = new Set() } = {}) {
   return { center };
 }
 
-/** What to open next, in the form of `open`: all that is still closed on the level nearest to the centre where anything is. */
-export function nextLevel({ center }) {
-  const behindAll = (stacks, side) => stacks.flatMap((s) => s.slots).flat().map((row) => [row[side], side]);
-  const own = ({ up, down }) => [...(up?.[0].main ? behindAll(up, 'up') : [[up, 'up']]), [down, 'down']];
-  let level = center.rows.flatMap(own).filter(([stacks]) => stacks);
-  while (level.length) {
-    const closed = level.flatMap(([[{ key, header }]]) => {
-      const node = key.split('|')[0];
-      return [...(header.behind === false ? [node] : []), ...(header.card === false ? [`${node}|card`] : [])];
-    });
-    if (closed.length) return closed;
-    level = level.flatMap(([stacks, side]) => behindAll(stacks, side));
-  }
-  return [];
-}
-
 function centerRows(model, focus) {
   if (focus.kind === 'good') return [{ good: focus.id }];
   if (focus.kind === 'species') return model.species.get(focus.id).needs.map((n) => model.needs.get(n)).map((need) => ({ good: need.good, need }));
@@ -79,7 +63,7 @@ function originsOf(model, row, key, focus) {
   const stacks = [];
   if (recipe) {
     const slots = recipe.slots.map((slot, i) => slot.map((good) => ({ key: `${key}/${i}:${good}`, good, slot: i })));
-    stacks.push({ type: 'ingredients', key, good: row.good, verb: 'Craft', makers, slots });
+    stacks.push({ type: 'ingredients', key, good: row.good, verb: 'Craft in', makers, slots });
   }
   const ways = own ? [] : model.harvests(row.good);
   if (ways.length) {
@@ -91,7 +75,7 @@ function originsOf(model, row, key, focus) {
         ...makers.map(({ building, recipe: r, time }) => ({ key: `${key}/${building.id}${slim ? `@${i}` : ''}`, building: building.id, amount, time, stars: r.stars, note: slim ? undefined : r.note, slim })),
       ].map((x, n) => ({ ...x, split: split && n === 0 }));
     });
-    stacks.push({ type: 'sources', key: `${key}|sources`, good: row.good, verb: 'Gather', makers: [], slots: [], box: { rows }, brief: shorten(rows) });
+    stacks.push({ type: 'sources', key: `${key}|sources`, good: row.good, verb: 'Gather in', makers: [], slots: [], box: { rows }, brief: shorten(rows) });
   }
   return stacks;
 }

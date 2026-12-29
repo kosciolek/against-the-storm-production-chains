@@ -1,6 +1,6 @@
 // One tooltip for every element with data-tip="kind:id[:id]".
 
-import { CATEGORY, KIND, chances, clock, esc, ingredients, makersLabel, percent, range, src, stars, versus } from './html.js';
+import { CATEGORY, KIND, chances, esc, ingredients, makersLabel, percent, range, src, stars, versus } from './html.js';
 
 export function createTooltip({ model, el, viewport, preview }) {
   let target = null;
@@ -38,10 +38,10 @@ export function createTooltip({ model, el, viewport, preview }) {
       const most = Math.max(...amounts);
       return `<h3 class="caps">${esc(place.name)}</h3><p>Each harvest gives ${most > 1 ? `${range(Math.min(...amounts), most)} ` : ''}${goodName(place.good)}${place.versions.some((v) => v.drops.length) ? ', plus' : ''}:</p>${versions.join('')}`;
     },
-    maker(good, id) {
+    maker(good, id) { // how much of what it needs: its time and stars are in the list already
       const { makers, slots } = model.recipe(good);
       const m = makers.find((x) => x.building.id === id);
-      return `<h3 class="caps">${esc(m.building.name)}</h3><div class="label">${m.amount} ${goodName(good)} in ${clock(m.time)}${versus(makers, m, (x) => x.amount, true)}</div>${stars(m.stars)}${ingredients(model, slots, (i, x) => m.amounts[i][x], (i, x) => versus(makers, m, (other) => other.amounts[i][x]))}`;
+      return `<h3 class="caps">${esc(m.building.name)}</h3>${ingredients(model, slots, (i, x) => m.amounts[i][x], (i, x) => versus(makers, m, (other) => other.amounts[i][x]))}`;
     },
     slot(all) {
       return `<h3 class="caps">Any one of</h3><ul>${all.split(',').map((x) => x.split('.')).map(([n, id]) => line('good', id, `${n} ${goodName(id)}`)).join('')}</ul>`;

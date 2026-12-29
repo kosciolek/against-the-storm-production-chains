@@ -94,8 +94,7 @@ export function createGraph({ model, nodes, edges, viewport }) {
       const parts = [...some].map(([node, { y, h }]) => [y + Math.min(h, others.get(node)?.h ?? 0), y + h]).filter(([top, bottom]) => bottom > top);
       return parts.length ? Math.max(...parts.map(([, bottom]) => bottom)) - Math.min(...parts.map(([top]) => top)) : 0;
     };
-    const heavy = nodes.getElementsByTagName('*').length > HEAVY;
-    const ms = fresh ? undefined : heavy ? 0 : pace(Math.max(only(after, before), only(before, after)), brisk);
+    const ms = fresh ? undefined : isHeavy() ? 0 : pace(Math.max(only(after, before), only(before, after)), brisk);
     motion = animate((e, t) => {
       places = new Map([...after].map(([node, at]) => [node, mix(from.get(node), at, e)]));
       const fade = ({ start, end, gone, cut }) => start + (end - start) * (fresh ? t : gone ? (cut ? during(t, 0.5, 1) : during(t, 0, 0.45)) : cut ? during(t, 0, 0.3) : during(t, 0.2, 0.85));
@@ -275,7 +274,10 @@ export function createGraph({ model, nodes, edges, viewport }) {
     }
   }
 
+  const isHeavy = () => nodes.getElementsByTagName('*').length > HEAVY;
   return {
+    /** Whether the tree is too large to move smoothly. */
+    get heavy() { return isHeavy(); },
     showTree,
     preview,
     trace: (target) => traceRow(target?.closest('.row')),

@@ -62,7 +62,6 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 }
 .btn:hover { border-image-source: url(../assets/ui/btn-hover.webp); }
 .btn:active { border-image-source: url(../assets/ui/btn-down.webp); }
-.btn[aria-disabled="true"] { filter: saturate(.35) brightness(.7); }
 
 /* ---- stage ---- */
 #stage { position: fixed; inset: 0; overflow: hidden; overflow: clip; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -281,7 +280,7 @@ body:not(.focused) #bar { display: none; }
 .has-details #bar { right: calc(var(--details) + 8px); }
 #bar .btn { display: flex; align-items: center; gap: 7px; padding-block: 5px 4px; pointer-events: auto; }
 #bar img { width: 20px; height: 20px; margin: -2px 0 -2px -2px; }
-@container (max-width: 485px) { /* no room for the labels */
+@container (max-width: 320px) { /* no room for the labels */
   #bar { gap: 6px; }
   #bar .btn { min-width: 0; padding: 5px 5px 4px; }
   #bar .btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -304,11 +303,10 @@ body:not(.focused) #bar { display: none; }
 .alt b { min-width: 17px; color: #ffc64a; font-size: 16px; font-weight: 400; text-align: right; }
 .and { height: 17px; text-align: center; color: var(--gold); font: 700 22px/15px var(--serif); }
 .alts + .makers { margin-top: 5px; }
-#tooltip > .stars { display: block; height: 17px; margin-bottom: 9px; }
 #tooltip:has(.versus) { max-width: 460px; }
+#tooltip > .caps + .alts { margin-top: 9px; }
 .versus { display: inline-flex; align-items: center; gap: 4px; font: 500 13px/1 var(--label); letter-spacing: 0; white-space: nowrap; }
 .alt .versus:first-of-type { margin-left: auto; padding-left: 14px; }
-.label .versus { margin-left: 10px; text-transform: none; }
 .versus.better { color: #8fdc5a; }
 .versus.worse { color: #ff8573; }
 .versus .stars { width: auto; height: 13px; box-shadow: none; }

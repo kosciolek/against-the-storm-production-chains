@@ -1,5 +1,5 @@
 import { buildModel } from './model.js';
-import { buildTree, layoutTree, nextLevel, SIZE } from './layout.js';
+import { buildTree, layoutTree, SIZE } from './layout.js';
 import { createViewport } from './viewport.js';
 import { createGraph } from './graph.js';
 import { createCodex } from './codex.js';
@@ -23,7 +23,7 @@ async function start() {
   const world = $('#world');
   const details = $('#details');
   const known = { good: model.goods, building: model.buildings, species: model.species };
-  const state = { focus: null, open: new Set(), detailsOpen: !narrow.matches, layout: null, next: [], whole: false }; // open: the expanded nodes, next: what Expand One opens, whole: whether all of the tree was asked for
+  const state = { focus: null, open: new Set(), detailsOpen: !narrow.matches, layout: null, whole: false }; // open: the expanded nodes, whole: whether all of the tree was asked for
   let byKey = false; // whether a link was followed with the keyboard, so that the focus has to move to the new page
   let tabbed = false; // whether the last thing pressed was Tab
 
@@ -46,10 +46,7 @@ async function start() {
 
   /** Draws the tree. The node `hold` stays where it is on the screen, and everything else moves around it. Returns how long that takes. */
   function draw(how) {
-    const tree = buildTree(model, state.focus, { open: state.open });
-    state.next = nextLevel(tree);
-    $('#expand-one').setAttribute('aria-disabled', !state.next.length);
-    state.layout = layoutTree(tree);
+    state.layout = layoutTree(buildTree(model, state.focus, { open: state.open }));
     const { held, ms } = graph.showTree(state.layout, how);
     if (held) viewport.hold(held, ms);
     return ms;
@@ -57,6 +54,7 @@ async function start() {
   /** Centres on what was opened, with its neighbours beside it if they fit. `whole` shows the entire tree instead. */
   function fit({ glide = true, whole = false } = {}) {
     state.whole = whole;
+    if (graph.heavy) glide = false;
     if (whole) { viewport.fit(state.layout.bounds, { glide }); return; }
     const { x, y, w, h } = state.layout.center;
     const parts = [...state.layout.boxes, ...state.layout.arrows];
@@ -169,15 +167,7 @@ async function start() {
     fit({ whole: true, glide: ms }); // together with the tree
     remember();
   }
-  /** Opens the next level of the tree, or the rest of a level that is partly open. Shows the whole tree as long as it is readable. */
-  function expandOne() {
-    for (const key of state.next) state.open.add(key);
-    const ms = draw({ hold: 'center' });
-    if (viewport.scaleFor(state.layout.bounds) >= 0.6) fit({ whole: true, glide: ms });
-    remember();
-  }
   $('#collapse-all').addEventListener('click', collapseAll);
-  $('#expand-one').addEventListener('click', expandOne);
   $('#fit-view').addEventListener('click', () => fit({ whole: true }));
 
   $('#nodes').addEventListener('click', (e) => {
