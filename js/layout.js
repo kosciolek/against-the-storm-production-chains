@@ -1,9 +1,9 @@
 // Turns a focus into a tree of ingredient and use stacks, and gives everything a position. Pure: no DOM.
 
 export const SIZE = {
-  row: 46, slim: 28, split: 11, boxPad: 6, title: 26, head: 22, headGap: 3, groupPad: 7, boxWidth: { up: 318, down: 224 }, maker: 26, plus: 32, lineGap: 16, kinGap: 40, listGap: 60, wayGap: 14,
+  row: 46, slim: 28, split: 11, boxPad: 6, title: 26, head: 22, headGap: 3, groupPad: 7, boxWidth: { up: 318, down: 224 }, maker: 26, plus: 36, lineGap: 16, kinGap: 40, listGap: 60, wayGap: 14,
   gap: 104, lane: 20, corner: 14, step: 18, // room between columns, plus one lane for each line that has to bend
-  slot: { gap: 12, plus: 44 }, // room between nodes behind the same one: between alternatives, and for the + where those for the next ingredient begin
+  slot: { gap: 12, plus: 48 }, // room between nodes behind the same one: between alternatives, and for the + where those for the next ingredient begin
   header: 50, headerGap: 3, // the bar with the name at the top of every node: all that is left of a collapsed one
   port: { pad: 8, least: 6, most: 16 }, // lines that end at the same card: room above and below them, and between two of them
   inHeader: { start: 74, letter: 9, icon: 28, plus: 22, before: 16 }, // what it needs: the margins and the large icon, then for each letter, small icon and +, and before the small icons
@@ -246,7 +246,7 @@ export function layoutTree({ center }) {
   const boxes = [];
   const groups = []; // the backdrop of each node
   const edges = [];
-  const pluses = []; // where the alternatives for one ingredient end and those for the next begin
+  const pluses = []; // between the alternatives for one ingredient and those for the next
   const places = new Map(); // node key -> where its backdrop is
   const arrows = []; // the buttons beside the headers
 
@@ -275,7 +275,7 @@ export function layoutTree({ center }) {
     const far = near + out * reach;
     const w = sections[0]?.nodes[0].node.stack.w;
     slots.forEach(({ key, slot, top }, i) => {
-      if (i) pluses.push({ key: `${nodeOf(key)}|plus${slot}`, first: key, x: far + (side === 'up' ? -w : 0), y: y + (slots[i - 1].bottom + top - SIZE.plus) / 2, w, h: SIZE.plus });
+      if (i) pluses.push({ key: `${nodeOf(key)}|plus${slot}`, first: key, x: far + (side === 'up' ? -w : 0), y: y + slots[i - 1].bottom, w, h: top - slots[i - 1].bottom }); // all of the room between them
     });
     for (const section of sections) {
       const { row, at, from, lane } = section;

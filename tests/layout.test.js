@@ -458,7 +458,7 @@ test('a + stands where the nodes for one ingredient end and those for the next b
       assert.equal(own.length, Math.max(0, new Set(recipe.map((row) => row.slot)).size - 1), `${id}: ${key}`);
       recipe.slice(1).forEach((row, i) => {
         const [above, below] = [places.get(recipe[i].key), places.get(row.key)];
-        const between = own.filter((p) => p.y >= above.y + above.h && p.y + p.h <= below.y);
+        const between = own.filter((p) => Math.abs(p.y - above.y - above.h) < 0.01 && Math.abs(p.y + p.h - below.y) < 0.01); // over all the room between them
         assert.equal(between.length, row.slot === recipe[i].slot ? 0 : 1, `${id}: between ${recipe[i].key} and ${row.key}`);
       });
     }

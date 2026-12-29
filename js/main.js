@@ -137,7 +137,7 @@ async function start() {
     if (!last.at || !viewport.sees(state.layout.bounds)) fit({ glide: false });
     if (byKey) $('.main, .center-list').focus({ preventScroll: true });
     byKey = false;
-    document.title = `ATStorm - ${known[kind].get(id).name}`;
+    document.title = `ATS Browser - ${known[kind].get(id).name}`;
   }
 
   /**

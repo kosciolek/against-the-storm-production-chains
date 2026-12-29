@@ -83,7 +83,7 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 
 /* focus view: boxes */
 .group { z-index: -1; pointer-events: none; border-radius: 10px; background: rgb(0 0 0 / .4); }
-.plus { padding-top: 2px; pointer-events: none; }
+.plus { pointer-events: none; }
 /* the side of a node where its line starts, in the same color */
 .rim { z-index: 1; pointer-events: none; border-radius: 10px; box-shadow: inset -4px 0 0 var(--good); }
 .rim.down { box-shadow: inset 4px 0 0 var(--good); }
@@ -97,7 +97,12 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .box { padding: 6px 8px; }
 .box > div { height: 100%; margin: 0 -6px; padding: 0 6px; overflow: hidden; overflow: clip; } /* while it grows */
 .box h3 { height: 26px; text-align: center; font-size: 15px; line-height: 22px; color: var(--ink-dim); }
-.plus { text-align: center; color: var(--gold); font: 700 36px/28px var(--serif); text-shadow: 0 0 6px #000, 0 0 3px #000; }
+.plus { container-type: size; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--gold); font: 700 56px/36px var(--serif); text-shadow: 0 0 6px #000, 0 0 3px #000; }
+/* where the nodes above and below it are further away than usual, lines from the + to them show what it joins */
+@container (min-height: 60px) {
+  .plus::before, .plus::after { content: ''; flex: 1 1 0; width: 3px; margin: 9px 0 -5px; border-radius: 2px; background: var(--gold); box-shadow: 0 0 4px #000; }
+  .plus::after { margin: -2px 0 6px; }
+}
 .row { position: relative; height: 46px; display: flex; align-items: center; border-radius: 3px; }
 .row > * { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 4px; border-radius: 3px; }
 .row > :hover { background: linear-gradient(90deg, transparent, rgb(233 169 47 / .16) 20%, rgb(233 169 47 / .16) 80%, transparent); }
@@ -153,7 +158,7 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .minis { display: flex; align-items: center; gap: 4px; margin-left: auto; }
 .minis span { display: flex; gap: 2px; }
 .minis img { width: 26px; height: 26px; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 1px #000; }
-.minis i { width: 14px; text-align: center; color: var(--gold); font: 700 18px/1 var(--serif); }
+.minis i { width: 14px; text-align: center; color: var(--gold); font: 700 22px/1 var(--serif); }
 
 /* the recipe a page is about */
 .main { z-index: -1; pointer-events: none; border-radius: 10px; background: rgb(0 0 0 / .3); box-shadow: 0 0 0 3px var(--good), 0 0 0 5px rgb(4 8 11 / .6), 0 0 26px 4px rgb(0 0 0 / .55); }
@@ -301,7 +306,7 @@ body:not(.focused) #bar { display: none; }
 .alt { display: flex; align-items: center; gap: 8px; height: 24px; padding-left: 4px; font-size: 14.5px; white-space: nowrap; }
 .alt img { width: 20px; height: 20px; object-fit: cover; box-shadow: 0 0 0 1px #000; }
 .alt b { min-width: 17px; color: #ffc64a; font-size: 16px; font-weight: 400; text-align: right; }
-.and { height: 17px; text-align: center; color: var(--gold); font: 700 22px/15px var(--serif); }
+.and { height: 19px; text-align: center; color: var(--gold); font: 700 26px/17px var(--serif); }
 .alts + .makers { margin-top: 5px; }
 #tooltip:has(.versus) { max-width: 460px; }
 #tooltip > .caps + .alts { margin-top: 9px; }
