@@ -111,6 +111,18 @@ test('the page of a good is centred on its own recipe, and the uses start there'
   assert.ok(center.rows[0].up && !center.rows[0].down, 'only the uses can be collapsed');
 });
 
+test('the icon of the good is above its recipe, and only there', () => {
+  for (const { id, center, badge, boxes, groups, bounds } of layouts) {
+    assert.equal(Boolean(badge), center.focus.kind === 'good', id);
+    if (!badge) continue;
+    assert.ok(Math.abs(badge.x + badge.w / 2) < 0.01, `${id}: in the middle`);
+    const gap = center.y - badge.y - badge.h;
+    assert.ok(gap >= 12 && gap <= 30, `${id}: ${gap} above the recipe`);
+    assert.ok(badge.y > bounds.y && badge.w >= 80, id);
+    for (const b of [...boxes, ...groups]) assertNoOverlap([badge, b], id);
+  }
+});
+
 test('nothing overlaps, for any focus', () => {
   for (const { id, boxes } of layouts) assertNoOverlap(boxes, id);
 });

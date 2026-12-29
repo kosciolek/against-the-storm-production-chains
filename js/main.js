@@ -56,10 +56,16 @@ async function start() {
       const next = new Set([...down ?? [], ...up.flatMap((s) => s.boxes).flatMap((b) => b.rows).flatMap((row) => row.up ?? [])]);
       const beside = state.layout.boxes.filter((b) => next.has(b.stack));
       const across = Math.max(w / 2, ...beside.flatMap((b) => [-b.x, b.x + b.w]));
-      const reach = Math.max(h / 2, ...beside.flatMap((b) => [-b.y, b.y + b.h]));
-      const views = narrow.matches ? [] : [[reach, 0.66], [h / 2, 0.57]].map(([half, least]) => ({ least, x: -across, y: -half, w: 2 * across, h: 2 * half }));
-      if (views.length && !down) views.push({ least: 0.57, x: -across, y, w: across + w / 2, h }); // without uses, the ingredients may take their side
-      viewport.fit(views.find((v) => viewport.scaleFor(v) >= v.least) ?? state.layout.center, { glide });
+      const top = state.layout.badge.y - SIZE.badge.frame;
+      const own = { x, y: top, w, h: y + h - top }; // with its icon
+      const middle = top + own.h / 2;
+      const reach = Math.max(own.h / 2, ...beside.flatMap((b) => [middle - b.y, b.y + b.h - middle]));
+      const views = narrow.matches ? [] : [
+        { least: 0.66, x: -across, y: middle - reach, w: 2 * across, h: 2 * reach },
+        { ...own, least: 0.57, x: -across, w: 2 * across },
+        ...(down ? [] : [{ ...own, least: 0.57, x: -across, w: across + w / 2 }]), // without uses, the ingredients may take their side
+      ];
+      viewport.fit(views.find((v) => viewport.scaleFor(v) >= v.least) ?? own, { glide });
       return;
     }
     const zoom = narrow.matches ? { floor: 0.55, least: 0.55, column: 0.55 } : { floor: 0.75, least: 0.57, column: 0.66 };
