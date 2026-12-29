@@ -22,10 +22,7 @@ async function start() {
   const world = $('#world');
   const details = $('#details');
   const known = { good: model.goods, building: model.buildings, species: model.species };
-  const state = { focus: null, toggled: new Map(), makers: new Map(), detailsOpen: !narrow.matches, layout: null, lines: false, whole: false }; // lines: whether nodes are collapsed, whole: whether all of the tree was asked for
-  const LINES = 'production-chains/lines';
-  let usually = false; // whether nodes are collapsed on a page not seen yet
-  try { usually = localStorage.getItem(LINES) === 'all'; } catch { /* blocked */ }
+  const state = { focus: null, open: new Set(), makers: new Map(), detailsOpen: !narrow.matches, layout: null, whole: false }; // open: the expanded nodes, whole: whether all of the tree was asked for
   let byKey = false; // whether a link was followed with the keyboard, so that the focus has to move to the new page
   let tabbed = false; // whether the last thing pressed was Tab
 
@@ -47,30 +44,39 @@ async function start() {
   const tooltip = createTooltip({ model, el: $('#tooltip'), viewport });
 
   /** Draws the tree. The node `hold` stays where it is on the screen, and everything else moves around it. */
-  function draw(how) {
-    state.layout = layoutTree(buildTree(model, state.focus, { toggled: state.toggled, makers: state.makers, lines: state.lines }));
+  function draw({ all, ...how } = {}) {
+    const tree = buildTree(model, state.focus, { open: state.open, all, makers: state.makers });
+    state.open = tree.open;
+    state.layout = layoutTree(tree);
     const by = graph.showTree(state.layout, how);
     if (by) viewport.hold(by);
   }
   /** Centres on what was opened, with its neighbours beside it if they fit. `whole` shows the entire tree instead. */
   function fit({ glide = true, whole = false } = {}) {
     state.whole = whole;
-    if (whole || (state.lines && !narrow.matches && viewport.scaleFor(state.layout.bounds) >= 0.6)) { viewport.fit(state.layout.bounds, { glide }); return; }
+    if (whole) { viewport.fit(state.layout.bounds, { glide }); return; }
     const { x, y, w, h } = state.layout.center;
     if (state.focus.kind === 'good') { // the recipe, with what is next to it if there is room
       const [{ up, down }] = state.layout.center.rows;
       const next = new Set([...down ?? [], ...up.flatMap((s) => s.boxes).flatMap((b) => b.rows).flatMap((row) => row.up ?? [])]);
       const beside = state.layout.boxes.filter((b) => next.has(b.stack));
-      const across = Math.max(w / 2, ...beside.flatMap((b) => [-b.x, b.x + b.w]));
       const top = state.layout.badge.y - SIZE.badge.frame;
       const own = { x, y: top, w, h: y + h - top }; // with its icon
-      const middle = top + own.h / 2;
-      const reach = Math.max(own.h / 2, ...beside.flatMap((b) => [middle - b.y, b.y + b.h - middle]));
-      const least = Math.min(0.57, viewport.scaleFor(own) - 0.001); // if the recipe is that small anyway, what is beside it costs nothing
+      const around = (boxes) => { // the recipe and what is beside it
+        const [left, up, right, down] = [Math.min(x, ...boxes.map((b) => b.x)), Math.min(top, ...boxes.map((b) => b.y)), Math.max(x + w, ...boxes.map((b) => b.x + b.w)), Math.max(y + h, ...boxes.map((b) => b.y + b.h))];
+        return { x: left, y: up, w: right - left, h: down - up };
+      };
+      const all = around(beside);
+      const across = Math.max(-all.x, all.x + all.w);
+      const reach = Math.max(top + own.h / 2 - all.y, all.y + all.h - top - own.h / 2);
+      const { x: from, w: width } = around(beside.filter((b) => b.side === (up.some((s) => s.type === 'ingredients') ? 'up' : 'down')));
+      const least = Math.min(0.54, viewport.scaleFor(own) - 0.001); // if the recipe is that small anyway, what is beside it costs nothing
       const views = narrow.matches ? [] : [
-        { least: 0.66, x: -across, y: middle - reach, w: 2 * across, h: 2 * reach },
+        { least: 0.66, x: -across, y: top + own.h / 2 - reach, w: 2 * across, h: 2 * reach }, // with the recipe in the middle
+        { least: 0.62, ...all },
         { ...own, least, x: -across, w: 2 * across },
-        ...(down ? [] : [{ ...own, least, x: -across, w: across + w / 2 }]), // without uses, the ingredients may take their side
+        { ...own, least, x: all.x, w: all.w },
+        { ...own, least, x: from, w: width }, // only the ingredients, or only the uses if there are none
       ];
       viewport.fit(views.find((v) => viewport.scaleFor(v) >= v.least) ?? own, { glide });
       return;
@@ -78,7 +84,7 @@ async function start() {
     const zoom = narrow.matches ? { floor: 0.55, least: 0.55, column: 0.55 } : { floor: 0.75, least: 0.57, column: 0.66 };
     const stacks = new Set(state.layout.center.rows.flatMap((row) => [...(row.up ?? []), ...(row.down ?? [])]));
     const first = state.layout.boxes.filter((b) => stacks.has(b.stack));
-    const spare = 20; // backdrops and arrows may reach into the margin of the view
+    const spare = 20; // backdrops may reach into the margin of the view
     const beside = Math.max(SIZE.boxWidth.up + SIZE.gap, ...first.flatMap((b) => [x - b.x, b.x + b.w - x - w])) - spare;
     const wide = { x: x - beside, y, w: w + 2 * beside, h };
     const left = { ...wide, w: w + beside };
@@ -104,7 +110,7 @@ async function start() {
 
   /** Keeps the page as it is now, for the next visit. */
   function remember() {
-    if (state.focus) memory.saveView(state.focus, { lines: state.lines, at: viewport.touched || state.whole ? viewport.place : null });
+    if (state.focus) memory.save(state.focus, { open: state.open, at: viewport.touched || state.whole ? viewport.place : null });
   }
 
   function route() {
@@ -116,71 +122,54 @@ async function start() {
     }
     remember(); // the page that is left, before anything changes
     const focus = { kind, id };
-    const last = memory.view(focus);
+    const last = memory.load(focus);
     state.focus = focus;
-    state.lines = last?.lines ?? usually;
+    state.open = last.open;
     document.body.classList.add('focused');
-    state.toggled = memory.load(focus);
     showDetails();
     codex.show(focus);
     tooltip.hide();
     panel.show(focus);
     draw({ fresh: true });
     graph.trace(null);
-    if (last?.at) viewport.put(last.at);
-    if (!last?.at || !viewport.sees(state.layout.bounds)) fit({ glide: false });
+    if (last.at) viewport.put(last.at);
+    if (!last.at || !viewport.sees(state.layout.bounds)) fit({ glide: false });
     if (byKey) $('.main, .center-list').focus({ preventScroll: true });
     byKey = false;
     document.title = `ATStorm - ${known[kind].get(id).name}`;
   }
 
-  /** Collapses what the arrows opened, or expands all of it if nothing is open. */
-  function flip(toggles) {
-    const open = toggles.some((t) => t.dataset.open);
-    const keys = toggles.map((t) => t.dataset.toggle);
-    for (const key of keys) state.toggled.set(key, !open);
-    memory.save(state.focus, state.toggled);
-    draw({ hold: nodeOf(keys[0]) });
+  /** Collapses nodes and forgets what was expanded behind them, or expands them if all are collapsed. The node `hold` stays in place. */
+  function toggle(keys, hold = keys[0]) {
+    if (keys.some((key) => state.open.has(key))) state.open = new Set([...state.open].filter((k) => !keys.some((key) => k === key || k.startsWith(`${key}/`))));
+    else for (const key of keys) state.open.add(key);
+    draw({ hold });
+    remember();
   }
-
-  /** Collapses a node into one line, or shows all of it again. */
-  function collapse(key, line) {
-    state.toggled.set(`${key}|line`, line);
-    memory.save(state.focus, state.toggled);
-    draw({ hold: key });
-  }
-  /** Collapses every node, or expands every node, also those that were closed by hand. */
-  function collapseAll(on) {
-    state.lines = usually = on;
-    try { localStorage.setItem(LINES, on ? 'all' : 'none'); } catch { /* blocked or full */ }
-    for (const [key, value] of [...state.toggled]) if (key.endsWith('|line') ? on || value : !on && !value) state.toggled.delete(key);
-    memory.save(state.focus, state.toggled);
-    draw();
+  /** Collapses every node, or expands every good once. */
+  function toggleAll(all) {
+    if (!all) state.open = new Set();
+    draw({ all });
     fit();
+    remember();
   }
-  $('#collapse-all').addEventListener('click', () => collapseAll(true));
-  $('#expand-all').addEventListener('click', () => collapseAll(false));
+  $('#collapse-all').addEventListener('click', () => toggleAll(false));
+  $('#expand-all').addEventListener('click', () => toggleAll(true));
   $('#fit-view').addEventListener('click', () => fit({ whole: true }));
 
   $('#nodes').addEventListener('click', (e) => {
-    const toggle = e.target.closest('[data-toggle]');
     const maker = e.target.closest('[data-maker]');
     const header = e.target.closest('[data-fold]');
-    if (toggle) {
-      flip([toggle]);
-      $(`[data-toggle="${CSS.escape(toggle.dataset.toggle)}"]`)?.focus({ preventScroll: true });
-    } else if (header) {
-      collapse(header.dataset.fold, header.getAttribute('aria-expanded') === 'true');
-    } else if (e.shiftKey && !maker) {
+    if (header) toggle([header.dataset.fold]);
+    else if (e.shiftKey && !maker) {
       const row = e.target.closest('.row');
       if (!row) return;
       e.preventDefault(); // the browser would open a new window
-      const toggles = [...row.querySelectorAll('.toggle')];
       const { key, root } = row.dataset;
-      if (toggles.length) flip(toggles);
-      if (!e.detail) $(`.row[data-${key ? 'key' : 'root'}="${CSS.escape(key ?? root)}"] > a`)?.focus({ preventScroll: true }); // came from the keyboard
+      const keys = (root ? [`up:${root}`, `down:${root}`] : [key]).filter((k) => $(`[data-fold="${CSS.escape(k)}"]`));
+      if (keys.length) toggle(keys, nodeOf(keys[0])); // what was pressed stays, not the node that changes
     }
-    if (toggle || header) tooltip.hush(e);
+    if (header) tooltip.hush(e);
     else if (!e.detail) tooltip.hide(); // from the keyboard: the popup of the focused row would cover what moves there
     if (maker) {
       const [good, building] = maker.dataset.maker.split(':');

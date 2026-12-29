@@ -8,16 +8,24 @@ const focuses = [
   ...[...model.buildings.keys()].map((id) => ({ kind: 'building', id })),
   ...[...model.species.keys()].map((id) => ({ kind: 'species', id })),
 ];
-const lay = (focus, toggled) => layoutTree(buildTree(model, focus, { toggled }));
+const lay = (focus, options) => layoutTree(buildTree(model, focus, options));
 const keyOf = (stack) => stack.key.split('|')[0]; // of its node
 const rows = (stacks) => stacks.flatMap((s) => s.boxes).flatMap((b) => b.rows);
 
-/** Every page as it opens, and with all rows near the centre opened by hand. */
+/** Every node of a page, by its key: the ways to get or use its good, or one line if it is collapsed. */
+const nodesOf = ({ center }) => {
+  const all = new Map();
+  const walk = (row, side) => { if (!row[side]) return; all.set(row[side][0].key.split('|')[0], row[side]); for (const r of rows(row[side])) walk(r, side); };
+  for (const row of center.rows) for (const side of ['up', 'down']) walk(row, side);
+  return all;
+};
+const isLine = (stacks) => stacks[0].type === 'line';
+
+/** Every page as it opens, with everything within two steps of the centre expanded, and with every good expanded once. */
 const layouts = focuses.flatMap((focus) => {
-  const toggled = new Map();
-  const open = (row, side, depth) => { if (row.expandable) toggled.set(row.key, true); if (depth) for (const r of rows(row[side] ?? [])) open(r, side, depth - 1); };
-  for (let pass = 0; pass < 2; pass++) for (const row of buildTree(model, focus, { toggled }).center.rows) for (const side of ['up', 'down']) open(row, side, 2);
-  return [{ id: focus.id, ...lay(focus) }, { id: `${focus.id}, expanded`, ...lay(focus, toggled) }];
+  let open = new Set();
+  for (let step = 0; step < 2; step++) open = new Set(nodesOf(buildTree(model, focus, { open })).keys());
+  return [{ id: focus.id, ...lay(focus) }, { id: `${focus.id}, near`, ...lay(focus, { open }) }, { id: `${focus.id}, all`, ...lay(focus, { all: true }) }];
 });
 
 function assertNoOverlap(boxes, label) {
@@ -31,67 +39,55 @@ function assertNoOverlap(boxes, label) {
   }
 }
 
-test('everything is unfolded, except raw goods and repeats of an opened good', () => {
+test('a page opens with its recipe or list expanded, and what is next to it collapsed', () => {
   for (const focus of focuses) {
-    const { center } = buildTree(model, focus);
-    for (const side of ['up', 'down']) {
-      const closed = [];
-      const opened = new Set(center.rows.map((r) => r.good));
-      const walk = (stack) => rows(stack).filter((r) => r.expandable).forEach((r) => (r[side] ? (opened.add(r.good), walk(r[side])) : closed.push(r.good)));
-      for (const row of center.rows) {
-        if (focus.kind === 'good' && side === 'up') assert.ok(row.up && !row.upExpandable, `${focus.id}: its own recipe is always there`);
-        else assert.equal(Boolean(row[side]), row[`${side}Expandable`], `${focus.id} ${row.good}`);
-        if (row[side]) walk(row[side]);
-      }
-      for (const good of closed) assert.ok(model.isRaw(good) || opened.has(good), `${focus.id}: ${good} is folded`);
+    const tree = buildTree(model, focus);
+    assert.equal(tree.open.size, 0);
+    for (const [key, stacks] of nodesOf(tree)) {
+      if (stacks[0].main) assert.ok(focus.kind === 'good' && key === `up:${focus.id}` && !isLine(stacks), `${focus.id}: its own recipe is always there`);
+      else assert.ok(isLine(stacks), `${focus.id}: ${key}`);
+    }
+    for (const row of tree.center.rows) if (focus.kind === 'good') for (const r of rows(row.up)) assert.equal(Boolean(r.up), Boolean(r.good), `${focus.id}: a node for each ingredient`);
+  }
+});
+
+test('an expanded node has a collapsed node behind it for each good in it, and a collapsed one has nothing', () => {
+  for (const focus of focuses) {
+    for (const [key, stacks] of nodesOf(buildTree(model, focus))) {
+      if (stacks[0].main) continue;
+      const tree = buildTree(model, focus, { open: new Set([key]) });
+      const mine = nodesOf(tree);
+      const inside = [...mine.keys()].filter((k) => k.startsWith(`${key}/`));
+      assert.equal(isLine(mine.get(key)), stacks[0].ways === 0, `${focus.id}: ${key}`);
+      assert.deepEqual([...tree.open], stacks[0].ways ? [key] : []);
+      assert.deepEqual(inside, rows(mine.get(key)).filter((r) => r.good).map((r) => r.key), `${focus.id}: ${key}`);
+      for (const k of inside) assert.ok(isLine(mine.get(k)), `${focus.id}: ${k}`);
+      for (const [k, other] of mine) if (k !== key && !other[0].main) assert.ok(isLine(other), `${focus.id}: ${k} stays as it was`);
     }
   }
 });
 
-test('a good opens by itself only once, at its shallowest place', () => {
-  const tree = buildTree(model, { kind: 'good', id: 'pack-of-luxury-goods' });
-  const opened = [];
-  const walk = (stack) => rows(stack).forEach((r) => r.up && (opened.push(r.good), walk(r.up)));
-  walk(tree.center.rows[0].up);
-  assert.equal(new Set(opened).size, opened.length);
-  assert.ok(opened.includes('barrels'));
+test('what is remembered about nodes that are not there does no harm', () => {
+  const tree = buildTree(model, { kind: 'good', id: 'pie' }, { open: new Set(['up:pie/0:flour/0:grain', 'up:pie/9:gold', 'up:pie']) });
+  assert.deepEqual([tree.open.size, nodesOf(tree).size], [0, nodesOf(buildTree(model, { kind: 'good', id: 'pie' })).size]);
+});
+
+test('expanding all expands every good once, as near the centre as possible, and keeps what is expanded', () => {
   for (const focus of focuses) {
-    const { center } = buildTree(model, focus);
+    const tree = buildTree(model, focus, { all: true });
     for (const side of ['up', 'down']) {
-      const seen = new Set(center.rows.map((r) => r.good));
-      for (let level = center.rows; level.length;) { // everything reached at this depth and not above opens here
-        const next = level.flatMap((r) => rows(r[side] ?? [])).filter((r) => r.good && r.expandable && !model.isRaw(r.good));
-        const fresh = new Set(next.map((r) => r.good).filter((g) => !seen.has(g)));
-        for (const good of fresh) assert.ok(next.some((r) => r.good === good && r[side]), `${focus.id}: ${good} opens at its shallowest place`);
-        fresh.forEach((g) => seen.add(g));
-        level = level.flatMap((r) => rows(r[side] ?? []));
-      }
+      const nodes = [...nodesOf(tree)].filter(([key]) => key.startsWith(side));
+      const depth = (key) => key.split('/').length;
+      const open = new Map(nodes.filter(([, stacks]) => !isLine(stacks)).map(([key, [{ good }]]) => [good, key]));
+      assert.equal(open.size, nodes.filter(([, stacks]) => !isLine(stacks)).length, `${focus.id}: no good twice`);
+      for (const [key, [{ good, ways }]] of nodes.filter(([, stacks]) => isLine(stacks))) assert.ok(ways === 0 || depth(open.get(good)) <= depth(key), `${focus.id}: ${key} is collapsed`);
     }
+    assert.deepEqual([...buildTree(model, focus, { open: tree.open }).open].sort(), [...tree.open].sort(), `${focus.id}: the same when it is remembered`);
   }
-});
-
-test('collapsing a good by hand does not open it somewhere else', () => {
-  const open = (focus, toggled) => {
-    const keys = [];
-    const walk = (row, side, root) => { if (row[side]) { if (!root) keys.push(row.key); rows(row[side]).forEach((r) => walk(r, side)); } };
-    for (const row of buildTree(model, focus, { toggled }).center.rows) { walk(row, 'up', true); walk(row, 'down', true); }
-    return keys;
-  };
-  for (const focus of focuses) {
-    const before = new Set(open(focus));
-    for (const key of before) assert.deepEqual(open(focus, new Map([[key, false]])).filter((k) => !before.has(k)), [], `${focus.id}: collapsing ${key}`);
-  }
-});
-
-test('a branch can be folded, and a raw good unfolded, by hand', () => {
-  const pie = { kind: 'good', id: 'pie' };
-  const find = (tree, good) => rows(tree.center.rows[0].up).find((r) => r.good === good);
-  const [flour, meat] = ['flour', 'meat'].map((good) => find(buildTree(model, pie), good));
-  assert.ok(flour.up);
-  assert.ok(!meat.up && meat.expandable);
-  const tree = buildTree(model, pie, { toggled: new Map([[flour.key, false], [meat.key, true]]) });
-  assert.equal(find(tree, 'flour').up, null);
-  assert.ok(find(tree, 'meat').up);
+  const twice = new Set(['up:pie/0:flour', 'up:pie/0:flour/3:algae', 'up:pie/1:meat', 'up:pie/1:meat/0:algae']);
+  const mine = buildTree(model, { kind: 'good', id: 'pie' }, { open: twice }).open;
+  assert.ok(mine.size > 1);
+  for (const key of mine) assert.ok(buildTree(model, { kind: 'good', id: 'pie' }, { open: mine, all: true }).open.has(key), key);
 });
 
 test('the page of a good is centred on its own recipe, and the uses start there', () => {
@@ -108,8 +104,6 @@ test('the page of a good is centred on its own recipe, and the uses start there'
     assert.equal(Boolean(line), Boolean(row.down), id);
     if (line) assert.ok(Math.abs(line.x2 - center.x - center.w) < 0.01 && line.y1 === line.y2, `${id}: a straight line to the uses`);
   }
-  const { center } = lay({ kind: 'good', id: 'pie' }, new Map([['up:pie', false], ['down:pie', false]]));
-  assert.ok(center.rows[0].up && !center.rows[0].down, 'only the uses can be collapsed');
 });
 
 test('the icon of the good is above its recipe, and only there', () => {
@@ -141,9 +135,9 @@ test('separate recipes stay further apart than the cards within one', () => {
 });
 
 test('a label right above every node on the left says how the good is obtained', () => {
-  for (const focus of focuses) {
-    const { boxes } = lay(focus);
-    for (const stack of new Set(boxes.filter((b) => b.stack).map((b) => b.stack))) {
+  for (const { id, boxes } of layouts) {
+    const focus = { id };
+    for (const stack of new Set(boxes.filter((b) => b.stack && b.stack.type !== 'line').map((b) => b.stack))) {
       const [head, ...rest] = boxes.filter((b) => b.stack === stack && b.part !== 'header');
       const verb = stack.type === 'sources' ? 'Gather' : stack.makers.length ? 'Craft' : undefined; // uses, or the page of the building itself
       assert.equal(stack.verb, verb, `${focus.id}: ${stack.key}`);
@@ -185,7 +179,7 @@ test('every node has one backdrop, around all ways to get its good', () => {
       for (const other of groups) {
         if (other === g) continue;
         assertNoOverlap([g, other], label);
-        if (g.x + g.w > other.x && other.x + other.w > g.x) assert.ok(Math.max(other.y - g.y - g.h, g.y - other.y - other.h) >= 24, `${label} is too close to ${other.key}`);
+        if (g.x + g.w > other.x && other.x + other.w > g.x) assert.ok(Math.max(other.y - g.y - g.h, g.y - other.y - other.h) >= SIZE.slot.gap - 0.01, `${label} is too close to ${other.key}`);
       }
     }
   }
@@ -194,14 +188,13 @@ test('every node has one backdrop, around all ways to get its good', () => {
 
 test('every ingredient that can be crafted, gathered or found by chance can be expanded to show all of it', () => {
   for (const focus of focuses) {
-    const open = new Map();
-    const look = () => { const found = []; const walk = (row, own) => { if (row.good && !own) found.push(row); for (const s of row.up ?? []) for (const r of rows([s])) walk(r); }; for (const row of buildTree(model, focus, { toggled: open }).center.rows) walk(row, true); return found; };
-    for (let depth = 0; depth < 2; depth++) for (const row of look()) if (row.expandable) open.set(row.key, true); // opening a row shows more of them
-    for (const row of look()) {
-      const label = `${focus.id}: ${row.key}`;
-      const ways = [model.recipe(row.good) && 'ingredients', model.harvests(row.good).length && 'sources'].filter(Boolean);
-      assert.equal(Boolean(row.expandable), ways.length > 0, label);
-      if (open.has(row.key)) assert.deepEqual(row.up?.map((s) => s.type), ways, label);
+    const nodes = nodesOf(buildTree(model, focus, { all: true }));
+    for (const [key, stacks] of nodes) {
+      if (!key.startsWith('up') || !key.includes('/')) continue;
+      const { good, ways } = stacks[0];
+      const types = [model.recipe(good) && 'ingredients', model.harvests(good).length && 'sources'].filter(Boolean);
+      if (isLine(stacks)) assert.equal(ways, types.length, `${focus.id}: ${key}`);
+      else assert.deepEqual(stacks.map((s) => s.type), types, `${focus.id}: ${key}`);
     }
   }
 });
@@ -232,7 +225,7 @@ test('columns stand well apart, and lines bend in the open space between them', 
 });
 
 test('ingredients sit left of the centre and uses sit right of it', () => {
-  const { boxes, center } = lay({ kind: 'good', id: 'flour' });
+  const { boxes, center } = lay({ kind: 'good', id: 'flour' }, { all: true });
   for (const b of boxes) {
     if (b.side === 'up') assert.ok(b.stack.main || b.x + b.w < center.x);
     if (b.side === 'down') assert.ok(b.x > center.x + center.w);
@@ -241,7 +234,7 @@ test('ingredients sit left of the centre and uses sit right of it', () => {
 });
 
 test('a building centre lists its products and uses its own recipe amounts', () => {
-  const tree = buildTree(model, { kind: 'building', id: 'crude-workstation' });
+  const tree = buildTree(model, { kind: 'building', id: 'crude-workstation' }, { all: true });
   const planks = tree.center.rows.find((r) => r.good === 'planks');
   assert.equal(planks.up[0].maker.building.id, 'crude-workstation');
   assert.equal(rows(planks.up)[0].amount, 8);
@@ -260,7 +253,7 @@ test('uses share one card, sorted by category', () => {
     }
   };
   for (const id of model.goods.keys()) {
-    const down = buildTree(model, { kind: 'good', id }).center.rows[0].down ?? [];
+    const down = buildTree(model, { kind: 'good', id }, { all: true }).center.rows[0].down ?? [];
     check(down, id);
     assert.equal(rows(down).filter((r) => r.good).length, model.uses(id).length, `${id}: every use is listed`);
   }
@@ -286,10 +279,10 @@ test('crafting and gathering the same good are separate nodes that belong togeth
 test('an ingredient opens into a node for each way to get it', () => {
   const tools = { kind: 'good', id: 'tools' };
   const key = 'up:tools/1:crystalized-dew';
-  const dew = rows(buildTree(model, tools, { toggled: new Map([[key, true]]) }).center.rows[0].up).find((r) => r.key === key);
+  const dew = rows(buildTree(model, tools, { open: new Set([key]) }).center.rows[0].up).find((r) => r.key === key);
   assert.deepEqual(dew.up.map((s) => s.type), ['ingredients', 'sources']);
   assert.equal(rows([dew.up[1]])[0].building, 'foresters-hut');
-  const own = buildTree(model, { kind: 'building', id: 'alchemists-hut' }).center.rows.find((r) => r.good === 'crystalized-dew');
+  const own = buildTree(model, { kind: 'building', id: 'alchemists-hut' }, { all: true }).center.rows.find((r) => r.good === 'crystalized-dew');
   assert.deepEqual(own.up.map((s) => s.type), ['ingredients'], 'a building shows only what it does itself');
 });
 
@@ -322,9 +315,9 @@ test('a line runs straight if it can, and bends with a full curve if not', () =>
     for (const e of edges) {
       const label = `${id}: ${e.key}`;
       const step = Math.abs(e.y1 - e.y2);
-      assert.ok(step < 0.01 || step >= 18, `${label} has a step of ${step}`);
+      assert.ok(step < 0.01 || step >= 17.99, `${label} has a step of ${step}`);
       if (e.y2 > e.top + 14 && e.y2 < e.bottom - 14) assert.equal(step, 0, `${label} could be straight`);
-      else assert.ok(Math.abs(e.y1 - (e.top + e.bottom) / 2) < 0.01, `${label} starts in the middle of its node`);
+      else assert.ok(Math.abs(e.y1 - (e.top + e.bottom) / 2) < 0.01 || (Math.abs(step - SIZE.step) < 0.01 && e.y1 > e.top + 10 && e.y1 < e.bottom - 10), `${label} starts in the middle of its node, or as near as the curve allows`);
     }
   }
 });
@@ -357,50 +350,36 @@ test('lines never cross or run on top of each other', () => {
   }
 });
 
-test('a node collapses into one line, with everything behind it as lines', () => {
-  for (const focus of focuses) {
-    const full = lay(focus);
-    const some = new Map(full.boxes.filter((b) => b.part === 'header' && !b.stack.main).filter((_, i) => i % 3 === 0).map((b) => [`${keyOf(b.stack)}|line`, true]));
-    for (const options of [{ lines: true }, { toggled: some }]) {
-      const id = `${focus.id}${options.lines ? '' : ', some'}`;
-      const { boxes, groups, edges, places } = layoutTree(buildTree(model, focus, options));
-      const nodes = groups;
-      assertNoOverlap(nodes, id);
-      const headers = boxes.filter((b) => b.part === 'header');
-      const lines = headers.filter((b) => b.stack.type === 'line');
-      if (options.lines) assert.ok(lines.length === headers.filter((b) => !b.stack.main).length && boxes.every((b) => !b.stack || b.stack.main || b.part === 'header'), `${id}: only the main recipe is open`);
-      for (const { stack } of lines) for (const row of stack.rows) {
-        if (!row.good) continue;
-        assert.ok(row[stack.side].every((s) => s.type === 'line' || !options.lines), `${id}: ${row.key} is behind its line`);
-        assert.ok(edges.some((e) => e.key === row.key) && places.has(row.key), `${id}: ${row.key} is drawn`);
-      }
-      for (const e of edges) for (const g of nodes) {
-        const through = e.mid > g.x - 8 && e.mid < g.x + g.w + 8 && Math.min(e.y1, e.y2) < g.y + g.h && Math.max(e.y1, e.y2) > g.y && e.y1 !== e.y2;
-        assert.ok(!through, `${id}: ${e.key} runs through a node`);
-      }
+test('no line runs through a node', () => {
+  for (const { id, groups, edges } of layouts) {
+    for (const e of edges) for (const g of groups) {
+      const through = e.mid > g.x - 8 && e.mid < g.x + g.w + 8 && Math.min(e.y1, e.y2) < g.y + g.h && Math.max(e.y1, e.y2) > g.y && e.y1 !== e.y2;
+      assert.ok(!through, `${id}: ${e.key} runs through ${g.key}`);
     }
   }
 });
 
-test('between collapsed nodes, a + stands where the alternatives for one ingredient end and the next begin', () => {
-  for (const focus of focuses) {
-    assert.equal(lay(focus).pluses.length, 0, `${focus.id}: open cards show it themselves`);
-    const { boxes, pluses, places, edges } = layoutTree(buildTree(model, focus, { lines: true }));
+test('a + stands where the nodes for one ingredient end and those for the next begin', () => {
+  for (const { id, boxes, pluses, places, edges, center } of layouts) {
     const nodes = [...places].filter(([key]) => key !== 'center').map(([, at]) => at);
-    for (const { stack, rows: all } of boxes.filter((b) => b.part === 'header' && b.side === 'up')) {
-      const key = keyOf(stack);
-      const recipe = all.filter((row) => row.good);
+    let count = 0;
+    for (const [key, stacks] of nodesOf({ center })) {
+      if (!key.startsWith('up')) continue;
+      const recipe = rows(stacks).filter((row) => row.good);
       const own = pluses.filter((p) => p.key.startsWith(`${key}|`));
-      assert.equal(own.length, Math.max(0, new Set(recipe.map((row) => row.slot)).size - 1), `${focus.id}: ${key}`);
+      count += own.length;
+      assert.equal(own.length, Math.max(0, new Set(recipe.map((row) => row.slot)).size - 1), `${id}: ${key}`);
       recipe.slice(1).forEach((row, i) => {
         const [above, below] = [places.get(recipe[i].key), places.get(row.key)];
         const between = own.filter((p) => p.y >= above.y + above.h && p.y + p.h <= below.y);
-        assert.equal(between.length, row.slot === recipe[i].slot ? 0 : 1, `${focus.id}: between ${recipe[i].key} and ${row.key}`);
+        assert.equal(between.length, row.slot === recipe[i].slot ? 0 : 1, `${id}: between ${recipe[i].key} and ${row.key}`);
       });
     }
+    assert.equal(count, pluses.length, `${id}: only between ingredients`);
+    assert.equal(new Set(boxes.filter((b) => b.part === 'header').map((b) => keyOf(b.stack))).size, nodes.length, id);
     for (const plus of pluses) {
-      for (const at of nodes) assertNoOverlap([plus, at], `${focus.id}: ${plus.key}`);
-      for (const e of edges) assert.ok(!(e.mid > plus.x && e.mid < plus.x + plus.w && e.y1 !== e.y2 && Math.min(e.y1, e.y2) < plus.y + plus.h && Math.max(e.y1, e.y2) > plus.y), `${focus.id}: ${e.key} runs through ${plus.key}`);
+      for (const at of nodes) assertNoOverlap([plus, at], `${id}: ${plus.key}`);
+      for (const e of edges) assert.ok(!(e.mid > plus.x && e.mid < plus.x + plus.w && e.y1 !== e.y2 && Math.min(e.y1, e.y2) < plus.y + plus.h && Math.max(e.y1, e.y2) > plus.y), `${id}: ${e.key} runs through ${plus.key}`);
     }
   }
 });
@@ -415,63 +394,93 @@ const degree = (a, b) => {
 
 test('the more distantly two nodes are related, the further apart they stand', () => {
   const seen = new Set();
-  for (const focus of focuses) for (const lines of [false, true]) {
-    const { groups } = layoutTree(buildTree(model, focus, { lines }));
+  for (const { id, groups } of layouts) {
     for (const [i, a] of groups.entries()) for (const b of groups.slice(i + 1)) {
       if (a.x + a.w <= b.x || b.x + b.w <= a.x) continue;
       const kin = degree(keyOf(a.stacks[0]), keyOf(b.stacks[0]));
       const apart = Math.max(b.y - a.y - a.h, a.y - b.y - b.h);
-      if (kin) assert.ok(apart >= SIZE.slot.plus + 16 * kin - 0.01, `${focus.id}: ${a.key} and ${b.key} are ${apart} apart, degree ${kin}`);
+      if (kin) assert.ok(apart >= SIZE.slot.plus + 16 * kin - 0.01, `${id}: ${a.key} and ${b.key} are ${apart} apart, degree ${kin}`);
       if (kin && apart < SIZE.slot.plus + 16 * kin + 0.01) seen.add(kin);
     }
   }
-  assert.ok([1, 2, 3].every((kin) => seen.has(kin)), `the smallest distances occur: ${[...seen]}`);
+  assert.ok([1, 2].every((kin) => seen.has(kin)), `the smallest distances occur: ${[...seen]}`);
 });
 
-test('alternatives stand close together, those joined by a + further apart, and any other collapsed nodes even further', () => {
-  for (const focus of focuses) {
-    const { boxes } = layoutTree(buildTree(model, focus, { lines: true }));
-    const group = new Map(); // node -> what it is an alternative for
-    for (const { stack, side, rows: all } of boxes.filter((b) => b.part === 'header')) for (const row of all) if (row.good) group.set(row.key, `${side} ${keyOf(stack)} ${row.slot}`);
-    const lines = boxes.filter((b) => b.part === 'header' && b.stack.type === 'line');
+test('alternatives stand close together, those joined by a + further apart, and any other nodes even further', () => {
+  for (const { id, boxes, center } of layouts) {
+    const group = new Map(); // node -> [the node it is behind, which ingredient it is for]
+    for (const [key, stacks] of nodesOf({ center })) for (const row of rows(stacks)) if (row.good) group.set(row.key, [key, row.slot]);
+    const nodes = boxes.filter((b) => b.part === 'header');
+    const at = new Map(nodes.map((b) => [keyOf(b.stack), b]));
     let close = 0;
-    for (const [i, a] of lines.entries()) for (const b of lines.slice(i + 1)) {
-      if (a.x + a.w <= b.x || b.x + b.w <= a.x) continue;
-      const apart = Math.max(b.y - a.y - a.h, a.y - b.y - b.h);
-      const together = group.has(keyOf(a.stack)) && group.get(keyOf(a.stack)) === group.get(keyOf(b.stack));
-      const [one, two] = [a, b].map((x) => group.get(keyOf(x.stack))?.replace(/ \S+$/, ''));
-      const joined = one && one === two && !together; // by a +
-      assert.ok(together ? apart >= 11.99 : joined ? apart >= SIZE.slot.plus - 0.01 : apart > SIZE.slot.plus + 10, `${focus.id}: ${keyOf(a.stack)} and ${keyOf(b.stack)} are ${apart} apart`);
-      if (together && apart < 12.01) close += 1;
+    for (const [key, [behind, slot]] of group) for (const [other, [too, second]] of group) {
+      const [a, b] = [at.get(key), at.get(other)];
+      if (behind !== too || b.y <= a.y || a.stack.type !== 'line' || b.stack.type !== 'line') continue;
+      const apart = b.y - a.y - a.h;
+      assert.ok(apart >= (slot === second ? 11.99 : SIZE.slot.plus - 0.01), `${id}: ${key} and ${other} are ${apart} apart`);
+      if (apart < 12.01) close += 1;
     }
-    if (focus.id === 'pie') assert.ok(close >= 6, 'alternatives without anything behind them are close');
+    if (id === 'pie') assert.equal(close, 4, 'one below the other');
+    const list = nodes.filter((b) => !group.has(keyOf(b.stack)) && b.side === 'up').sort((a, b) => a.y - b.y); // goods on a list
+    list.slice(1).forEach((b, i) => assert.ok(b.y - list[i].y - list[i].h > SIZE.slot.plus, `${id}: ${keyOf(b.stack)} has nothing to do with ${keyOf(list[i].stack)}`));
   }
 });
 
-test('the header of a node is the same whether it is collapsed or not', () => {
+test('headers name the ingredients slot by slot or the uses, and nothing for goods that are only gathered', () => {
+  const at = (id, options) => { const says = new Map(); for (const [key, [{ header }]] of nodesOf(buildTree(model, { kind: 'good', id }, options))) says.set(key, header && [header.name, header.slots.map((slot) => slot.map((r) => r.good ?? r.species))]); return says; };
+  for (const options of [{}, { all: true }]) {
+    const pie = at('pie', options);
+    assert.deepEqual(pie.get('up:pie/0:flour'), ['Flour', model.recipe('flour').slots]);
+    assert.equal(pie.get('up:pie'), undefined, 'the main recipe shows them anyway');
+    assert.deepEqual(pie.get('down:pie')[1], [model.wantedBy('pie').flatMap((w) => w.species).map((s) => s.id)]);
+    assert.deepEqual(pie.get('up:pie/1:insects'), ['Insects', []]);
+    assert.deepEqual(new Set(at('leather', options).get('down:leather')[1].flat()), new Set(model.uses('leather').map((u) => u.good)));
+    assert.equal(at('barrels', options).get('up:barrels/0:crystalized-dew')[1].length, 3);
+  }
+});
+
+test('a column is as wide as its longest header needs', () => {
+  let wider = 0;
+  for (const { id, boxes } of layouts) {
+    const columns = new Map();
+    for (const { stack, side, w } of boxes.filter((b) => b.part === 'header')) {
+      const column = `${side} ${keyOf(stack).split('/').length}`;
+      const { name = '', slots = [] } = stack.header ?? {};
+      const need = 55 + 7 * name.length + (slots.length ? 14 + slots.flat().length * 20 + (slots.length - 1) * 16 : 0);
+      assert.ok(w >= need, `${id}: ${keyOf(stack)} is ${w} wide and needs ${need}`);
+      assert.equal(columns.get(column) ?? w, w, `${id}: ${column}`);
+      columns.set(column, w);
+      if (stack.main) assert.equal(w, SIZE.boxWidth.up + 2 * SIZE.groupPad, id);
+    }
+    if ([...columns.values()].some((w) => w > 320)) wider += 1;
+    assert.ok([...columns.values()].every((w) => w < 460), id);
+  }
+  assert.ok(wider > 5);
+});
+
+test('a node keeps its header and its width when it collapses or expands', () => {
   for (const focus of focuses) {
-    const [full, lines] = [lay(focus), layoutTree(buildTree(model, focus, { lines: true }))].map(({ boxes, places }) => {
-      const headers = new Map(boxes.filter((b) => b.part === 'header').map((b) => [keyOf(b.stack), b]));
-      for (const [key, at] of places) {
-        const header = headers.get(key);
-        assert.equal(Boolean(header), key !== 'center', `${focus.id}: ${key}`);
-        if (header) assert.deepEqual([header.x, header.y, header.w, header.h], [at.x, at.y, at.w, SIZE.header], `${focus.id}: ${key}`);
-        if (header?.stack.type === 'line') assert.ok(Math.abs(at.h - SIZE.header) < 0.01, `${focus.id}: only the header is left`);
-      }
-      return headers;
-    });
-    for (const [key, a] of full) {
-      const b = lines.get(key);
-      assert.deepEqual([a.w, a.side, a.stack.good, a.rows.length], [b.w, b.side, b.stack.good, b.rows.length], `${focus.id}: ${key}`);
+    const { open } = buildTree(model, focus, { all: true });
+    const before = lay(focus, { open });
+    for (const key of [...open].slice(0, 6)) {
+      const after = lay(focus, { open: new Set([...open].filter((k) => k !== key && !k.startsWith(`${key}/`))) });
+      const [a, b] = [before, after].map(({ boxes }) => boxes.find((x) => x.part === 'header' && keyOf(x.stack) === key));
+      assert.ok(a.stack.type !== 'line' && b.stack.type === 'line', key);
+      assert.deepEqual([a.w, a.side, a.stack.good], [b.w, b.side, b.stack.good], `${focus.id}: ${key}`);
+      assert.deepEqual([a, b].map(({ stack: { header } }) => [header.name, header.slots.map((slot) => slot.map((r) => r.key))]).map(String), Array(2).fill(String([b.stack.header.name, b.stack.header.slots.map((slot) => slot.map((r) => r.key))])));
     }
   }
 });
 
-test('what was collapsed only because the node before it is can be opened by hand', () => {
-  const pie = { kind: 'good', id: 'pie' };
-  const toggled = new Map([['up:pie/0:flour|line', true]]);
-  const grain = () => rows(buildTree(model, pie, { toggled }).center.rows[0].up).find((r) => r.good === 'flour').up[0].rows.find((r) => r.good === 'grain').up;
-  assert.equal(grain()[0].type, 'line');
-  toggled.set('up:pie/0:flour/0:grain|line', false);
-  assert.notEqual(grain()[0].type, 'line');
+test('every node has its header at the top, and nothing else if it is collapsed', () => {
+  for (const { id, boxes, places } of layouts) {
+    const headers = new Map(boxes.filter((b) => b.part === 'header').map((b) => [keyOf(b.stack), b]));
+    for (const [key, at] of places) {
+      const header = headers.get(key);
+      assert.equal(Boolean(header), key !== 'center', `${id}: ${key}`);
+      if (header) assert.deepEqual([header.x, header.y, header.w, header.h], [at.x, at.y, at.w, SIZE.header], `${id}: ${key}`);
+      if (header?.stack.type === 'line') assert.ok(Math.abs(at.h - SIZE.header) < 0.01, `${id}: ${key} is only a header`);
+    }
+  }
 });
+

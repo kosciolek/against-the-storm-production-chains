@@ -62,11 +62,6 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 }
 .btn:hover { border-image-source: url(../assets/ui/btn-hover.webp); }
 .btn:active { border-image-source: url(../assets/ui/btn-down.webp); }
-.arrow { width: 26px; height: 26px; background: center / contain no-repeat; filter: brightness(.92); flex: none; }
-.arrow:hover { filter: brightness(1.35); }
-.arrow:active { filter: brightness(.8); }
-.arrow.left { background-image: url(../assets/ui/arrow-left.webp); }
-.arrow.right { background-image: url(../assets/ui/arrow-right.webp); }
 
 /* ---- stage ---- */
 #stage { position: fixed; inset: 0; overflow: hidden; overflow: clip; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -105,9 +100,6 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .row .label { display: flex; align-items: center; gap: 4px; margin-top: 3px; font-size: 11.5px; }
 .row .label img { height: 15px; }
 .row .required { color: var(--gold); }
-.toggle { position: absolute; top: calc(50% - 16px); width: 32px; height: 32px; z-index: 2; }
-.toggle.up { left: -32px; }
-.toggle.down { right: -32px; }
 
 .icon { position: relative; display: block; flex: none; width: var(--s, 38px); height: var(--s, 38px); background: #050708; box-shadow: 0 0 0 1px #000, 0 0 0 2px #6e5a3a, 0 0 0 3px #17120b, 0 2px 6px 2px rgb(0 0 0 / .5); }
 .icon img { width: 100%; height: 100%; object-fit: cover; }
@@ -139,14 +131,15 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .header :is(button, a) { display: flex; align-items: center; gap: 9px; width: 100%; height: 100%; padding: 0 10px; border-radius: 10px; text-align: left; --s: 26px; }
 .header :is(button, a):hover { background: rgb(233 169 47 / .16); }
 .header .name { font-size: 15px; white-space: nowrap; }
-.header .more { margin-left: auto; font: 500 12.5px/1 var(--label); color: var(--ink-dim); white-space: nowrap; }
+.minis { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.minis span { display: flex; gap: 2px; }
+.minis img { width: 18px; height: 18px; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 1px #000; }
+.minis i { width: 10px; text-align: center; color: var(--gold); font: 700 15px/1 var(--serif); }
 
 /* the recipe a page is about */
 .main { z-index: -1; pointer-events: none; border-radius: 10px; background: rgb(0 0 0 / .3); box-shadow: 0 0 0 3px var(--good), 0 0 0 5px rgb(4 8 11 / .6), 0 0 26px 4px rgb(0 0 0 / .55); }
 .main:focus-visible { outline-offset: 7px; }
 .badge { --s: 118px; display: grid; place-items: center; pointer-events: none; }
-.main-arrow { z-index: 2; }
-.main-arrow .toggle { position: relative; inset: 0; display: block; }
 .header h2 { font: 600 21px/44px var(--serif); text-align: center; color: var(--ink); white-space: nowrap; }
 
 .center-list { padding: 0 32px; }
@@ -156,8 +149,6 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .center-list .row > a { height: 62px; gap: 14px; }
 .center-list .row .name { font-size: 17px; }
 .center-list .row .yields { font-size: 13.5px; color: var(--ink); margin-right: 3px; }
-.center-list .toggle.up { left: -48px; }
-.center-list .toggle.down { right: -48px; }
 
 #open-codex { position: fixed; z-index: 5; top: 20px; left: 14px; display: none; }
 
@@ -303,7 +294,6 @@ body:not(.focused) #bar { display: none; }
   #open-details { right: 14px; bottom: 28px; }
   .side-panel.right { padding: 28px 6px 12px 22px; }
   .recipe, .grid { zoom: .82; }
-  .toggle::after { content: ""; position: absolute; inset: -6px; }
   .has-details #bar { bottom: calc(58vh + 12px); bottom: calc(58dvh + 12px); right: 14px; }
   .about { padding: 14px 44px 14px 18px; gap: 20px; }
   #bar { left: 14px; right: 100px; bottom: 21px; }

@@ -111,7 +111,7 @@ export function createGraph({ model, nodes, edges, viewport }) {
   }
 
   /** A line whose outer end moves with the node it leads to, and whose inner end with the row it starts at. */
-  const bent = (at, { x, y }, outer, inner) => ({ x1: at.x1 + x + outer, y1: at.y1 + y, x2: at.x2 + x + inner, y2: at.y2 + y, end: at.end + x + inner, mid: at.mid + x + (outer + inner) / 2, top: at.top + y, bottom: at.bottom + y });
+  const bent = (at, { x, y }, outer, inner) => ({ x1: at.x1 + x + outer, y1: at.y1 + y, x2: at.x2 + x + inner, y2: at.y2 + y, mid: at.mid + x + (outer + inner) / 2, top: at.top + y, bottom: at.bottom + y });
   const reach = ({ x1, y1, x2, y2, top, bottom }) => ({ x: Math.min(x1, x2), y: Math.min(y1, y2, top), w: Math.abs(x1 - x2), h: Math.max(y1, y2, bottom) - Math.min(y1, y2, top) });
   const remove = ({ el, line, back }) => { el?.remove(); line?.remove(); back?.remove(); };
 
@@ -140,11 +140,9 @@ export function createGraph({ model, nodes, edges, viewport }) {
     for (const p of layout.pluses) put(p.key, p.first, 'plus', '+', p, true);
     for (const g of layout.groups) put(g.key, g.key.split('|')[0], 'group', '', g);
     const { focus, rows: [root] } = layout.center;
-    if (focus.kind === 'good') { // an outline around the recipe the page is about, its icon above, and the arrow for the uses
+    if (focus.kind === 'good') { // an outline around the recipe the page is about, its icon above
       put('center', 'center', 'main', '', layout.center);
       put('center|icon', 'center', 'frame window badge', `<div class="frame wood">${icon('good', root.good)}</div>`, layout.badge);
-      const { x, y, w, h } = layout.center;
-      if (root.downExpandable) put('center|uses', 'center', 'main-arrow', toggle('down', root.downKey, root.down, root.good), { x: x + w - 16, y: y + h / 2 - 16, w: 32, h: 32 });
     }
     for (const b of layout.boxes) {
       if (b.part === 'list') { put('center', 'center', 'frame window center-list', listHtml(b), b); continue; }
@@ -163,30 +161,22 @@ export function createGraph({ model, nodes, edges, viewport }) {
     if (focus.kind === 'good') { center.dataset.root = root.good; center.style.setProperty('--good', COLORS[root.good]); }
   }
 
-  const toggle = (side, key, open, good) => {
-    const outward = side === 'up' ? 'left' : 'right';
-    const label = `${open ? 'Hide' : 'Show'} ${side === 'up' ? 'how to get' : 'uses of'} ${esc(model.goods.get(good).name)}`;
-    return `<button type="button" class="arrow toggle ${side} ${open ? (outward === 'left' ? 'right' : 'left') : outward}" data-toggle="${esc(key)}" data-open="${open ? 1 : ''}" aria-expanded="${Boolean(open)}" aria-label="${label}" title="${label}"></button>`;
-  };
-  const rootToggles = (row) => (row.upExpandable ? toggle('up', row.upKey, row.up, row.good) : '') + (row.downExpandable ? toggle('down', row.downKey, row.down, row.good) : '');
-
   function listHtml({ rows, focus: { kind, id } }) {
     const subject = kind === 'building' ? model.buildings.get(id) : model.species.get(id);
     const items = rows.map((row) => {
       const { amount, most, time, plant, harvest } = row.recipe ?? {};
       const work = time ?? plant + harvest; // a farm field takes work twice
       const sub = row.need?.service ? `${row.need.name} service` : row.recipe ? `${work ? `<span class="yields">${range(amount, most)} in ${clock(work)}</span>` : ''}${stars(row.recipe.stars)}` : '';
-      return `<div class="row" data-good="${row.good}" data-root="${row.good}"${color(row.good)}>${rootToggles(row)}<a href="${link('good', row.good)}" data-tip="good:${row.good}">${icon('good', row.good, amount && range(amount, most))}<span><span class="name">${esc(model.goods.get(row.good).name)}</span>${sub && `<span class="label">${sub}</span>`}${row.recipe?.note ? `<span class="label note">${esc(row.recipe.note)}</span>` : ''}</span></a></div>`;
+      return `<div class="row" data-good="${row.good}" data-root="${row.good}"${color(row.good)}><a href="${link('good', row.good)}" data-tip="good:${row.good}">${icon('good', row.good, amount && range(amount, most))}<span><span class="name">${esc(model.goods.get(row.good).name)}</span>${sub && `<span class="label">${sub}</span>`}${row.recipe?.note ? `<span class="label note">${esc(row.recipe.note)}</span>` : ''}</span></a></div>`;
     });
     return `<header style="--s:42px">${icon(kind, id)}<h2 class="caps">${esc(subject.name)}</h2></header>${items.join('')}`;
   }
 
-  /** The bar at the top of a node, which collapses and expands it: the good, and on the right how many uses it has. */
-  function headerHtml(node, { side, stack: { good, ways }, rows }) {
+  /** The bar at the top of a node, which collapses and expands it: the good, and small icons of what it is made of or used for. */
+  function headerHtml(node, { side, stack: { good, ways, header: { slots } } }) {
     const name = esc(model.goods.get(good).name);
-    const uses = rows.filter((row) => row.good).length;
-    const more = side === 'up' || !rows.length ? '' : `<span class="more">${uses ? `${uses} ${uses === 1 ? 'use' : 'uses'}` : `for ${rows.length} species`}</span>`;
-    const inside = `${icon('good', good)}<span class="name">${name}</span>${more}`;
+    const minis = slots.map((rows) => `<span>${rows.map((r) => `<img src="${r.good ? src('good', r.good) : src('species', r.species)}" alt="" draggable="false">`).join('')}</span>`).join(side === 'up' ? '<i>+</i>' : '<i></i>');
+    const inside = `${icon('good', good)}<span class="name">${name}</span>${minis && `<span class="minis">${minis}</span>`}`;
     return `<div class="row" data-key="${esc(node)}/~" data-good="${good}"${color(good)}>${ways === 0
       ? `<a href="${link('good', good)}" data-tip="good:${good}">${inside}</a>` // nothing more to show
       : `<button type="button" data-fold="${esc(node)}" data-tip="good:${good}" aria-label="${side === 'up' ? 'How to get' : 'Uses of'} ${name}">${inside}</button>`}</div>`;
@@ -227,7 +217,7 @@ export function createGraph({ model, nodes, edges, viewport }) {
     const subject = { good: model.goods, species: model.species }[kind].get(id);
     let sub = '';
     if (side === 'down' && row.good) sub = row.options === 1 ? '<span class="required">Always needed</span>' : `1 of ${row.options} options`;
-    return `<div class="row" data-key="${esc(row.key)}"${row.good ? ` data-good="${id}"${color(id)}` : ''}>${row.expandable ? toggle(side, row.key, row[side], id) : ''}<a href="${link(kind, id)}" data-tip="${kind}:${id}">${icon(kind, id, row.amount)}<span><span class="name">${esc(subject.name)}</span>${sub && `<span class="label">${sub}</span>`}</span></a></div>`;
+    return `<div class="row" data-key="${esc(row.key)}"${row.good ? ` data-good="${id}"${color(id)}` : ''}><a href="${link(kind, id)}" data-tip="${kind}:${id}">${icon(kind, id, row.amount)}<span><span class="name">${esc(subject.name)}</span>${sub && `<span class="label">${sub}</span>`}</span></a></div>`;
   }
 
   /** Lights the route from a hovered row back to the centre, each line in the color of the good that travels to that row. */
@@ -258,15 +248,15 @@ export function createGraph({ model, nodes, edges, viewport }) {
 // ---- line shapes ---------------------------------------------------------------------------------------
 
 /** The edge of the backdrop around a node, and from there to the row it belongs to. */
-function elbow({ side, x1, y1, y2, end, mid, top, bottom }) {
+function elbow({ side, x1, y1, x2, y2, mid, top, bottom }) {
   const out = side === 'up' ? 1 : -1;
   const x = x1 - out * 1.5; // the line is 3 wide and stays on the backdrop
   const [a, b] = [top + 1.5, bottom - 1.5];
   const [r1, bend] = [8.5, 2.5]; // follows the rounded corners half way
   const sweep = side === 'up' ? 1 : 0;
   const border = `M${x - out * bend} ${a + bend}A${r1} ${r1} 0 0 ${sweep} ${x} ${a + r1}V${b - r1}A${r1} ${r1} 0 0 ${sweep} ${x - out * bend} ${b - bend}`;
-  if (Math.abs(y1 - y2) < 1) return `${border}M${x} ${y1}H${end}`;
+  if (Math.abs(y1 - y2) < 1) return `${border}M${x} ${y1}H${x2}`;
   const r = Math.min(9, Math.abs(y2 - y1) / 2);
   const s = Math.sign(y2 - y1);
-  return `${border}M${x} ${y1}H${mid - out * r}Q${mid} ${y1} ${mid} ${y1 + s * r}V${y2 - s * r}Q${mid} ${y2} ${mid + out * r} ${y2}H${end}`;
+  return `${border}M${x} ${y1}H${mid - out * r}Q${mid} ${y1} ${mid} ${y1 + s * r}V${y2 - s * r}Q${mid} ${y2} ${mid + out * r} ${y2}H${x2}`;
 }
