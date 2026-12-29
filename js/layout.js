@@ -3,11 +3,12 @@
 export const SIZE = {
   row: 46, slim: 28, split: 11, boxPad: 9, title: 26, head: 26, headGap: 4, groupPad: 10, boxWidth: { up: 300, down: 224 }, maker: 25, join: 32, stackGap: 32, orGap: 44,
   arrow: { row: 22, center: 16 }, gap: 104, lane: 20, corner: 14, // how far arrows stick out, and room between columns, plus one lane for each line that has to bend
-  card: { w: 250, h: 236 }, centerRow: 66, centerWidth: 290, centerPad: { top: 64, bottom: 30 },
+  mainHead: 36, centerRow: 66, centerWidth: 290, centerPad: { top: 64, bottom: 30 },
 };
 const CATEGORIES = ['food', 'consumable', 'building', 'crafting', 'fuel', 'trade'];
 
 /**
+ * The page of a good is centred on its own recipe, the page of a building or species on a list of goods.
  * Everything opens by itself, except raw goods and goods already opened nearer the centre.
  * focus:   { kind: 'good' | 'building' | 'species', id }
  * options: toggled   Map of row key -> true (opened by hand) or false (closed by hand)
@@ -24,9 +25,11 @@ export function buildTree(model, focus, { toggled = new Map(), makers = new Map(
       const next = [];
       for (const { row, key, root } of level) {
         const stacks = side === 'up' ? originsOf(model, row, key, root && focus, makers) : usesOf(model, row, key, root && focus);
-        row[root ? `${side}Expandable` : 'expandable'] = stacks.length > 0;
+        const main = root && side === 'up' && focus.kind === 'good'; // what the page is about
+        if (main) for (const stack of stacks) stack.main = true;
+        row[root ? `${side}Expandable` : 'expandable'] = stacks.length > 0 && !main;
         const auto = root || (!model.isRaw(row.good) && !opened.has(row.good));
-        const open = stacks.length > 0 && (toggled.get(key) ?? auto);
+        const open = stacks.length > 0 && (main || (toggled.get(key) ?? auto));
         row[side] = open ? stacks : null;
         if (auto) opened.add(row.good);
         if (!open && !auto) continue; // what was closed by hand counts as open, so that it does not open somewhere else instead
@@ -122,8 +125,9 @@ function measure(stack, side) {
     y += h;
   });
   const half = y / 2;
-  const lead = stack.verb ? SIZE.head + SIZE.headGap : 0;
-  if (lead) parts.unshift({ part: 'head', y: -lead, h: SIZE.head });
+  const head = stack.main ? SIZE.mainHead : SIZE.head;
+  const lead = stack.verb ? head + SIZE.headGap : 0;
+  if (lead) parts.unshift({ part: 'head', y: -lead, h: head });
   const rows = stack.boxes.flatMap((b) => b.rows);
   const back = settle(rows.flatMap((row) => behind(row, side, rowY.get(row) - half)));
   const own = { from: -SIZE.groupPad, to: SIZE.boxWidth[side] + SIZE.arrow.row, top: -half - lead - SIZE.groupPad, bottom: half + SIZE.groupPad };
@@ -204,13 +208,7 @@ export function layoutTree({ center }) {
   const boxes = [];
   const groups = []; // backdrops: one behind each node, and one around those that an OR joins
   const edges = [];
-  const card = center.focus.kind === 'good';
-  const w = card ? SIZE.card.w : SIZE.centerWidth;
-  const h = card ? SIZE.card.h : SIZE.centerPad.top + center.rows.length * SIZE.centerRow + SIZE.centerPad.bottom;
-  const main = { x: -w / 2, y: -h / 2, w, h, side: 'center', part: card ? 'card' : 'list', focus: center.focus, rows: center.rows };
-  boxes.push(main);
   const spots = new Map(); // row key -> where the row is
-  const rowAt = (i) => (card ? 0 : -h / 2 + SIZE.centerPad.top + (i + 0.5) * SIZE.centerRow);
 
   const place = (node, x, y, side) => {
     const w = SIZE.boxWidth[side];
@@ -224,27 +222,45 @@ export function layoutTree({ center }) {
     }
     connect(node.back, side === 'up' ? left : left + w, y, side, (row) => row.key);
   };
+  /** Draws the nodes of a section, with their sides towards the centre at `x`. */
+  const draw = ({ nodes, pad, top, bottom }, x, y, side) => {
+    const w = SIZE.boxWidth[side];
+    if (nodes.length > 1) groups.push({ key: `${nodes[0].node.stack.key}|either`, either: true, stacks: nodes.map((n) => n.node.stack), x: (side === 'up' ? x - w : x) - pad, y: y + top, w: w + 2 * pad, h: bottom - top });
+    for (const { node, y: offset } of nodes) place(node, x, y + offset, side);
+  };
   const connect = ({ sections, reach }, near, y, side, keyOf, arrow = SIZE.arrow.row) => {
     const out = side === 'up' ? -1 : 1;
     const far = near + out * reach;
     const width = SIZE.boxWidth[side];
-    for (const { row, nodes, pad, at, from, lane, top, bottom } of sections) {
-      if (nodes.length > 1) {
-        groups.push({ key: `${nodes[0].node.stack.key}|either`, either: true, stacks: nodes.map((n) => n.node.stack), x: Math.min(far, far + out * width) - pad, y: y + top, w: width + 2 * pad, h: bottom - top });
-      }
+    for (const section of sections) {
+      const { row, pad, at, from, lane, top, bottom } = section;
       edges.push({
         side, key: keyOf(row), x1: far - out * pad, y1: y + from, x2: near, y2: y + at, end: near + out * (arrow + 2), mid: near + out * (SIZE.gap / 2 + SIZE.lane * lane),
         outer: far + out * (width + pad), top: y + top, bottom: y + bottom,
       });
-      for (const { node, y: offset } of nodes) place(node, far, y + offset, side);
+      draw(section, far, y, side);
     }
   };
-  for (const side of ['up', 'down']) {
-    center.rows.forEach((row, i) => spots.set(row[`${side}Key`], card ? main : { x: main.x, y: rowAt(i) - SIZE.centerRow / 2, w, h: SIZE.centerRow }));
-    const back = settle(center.rows.flatMap((row, i) => behind(row, side, rowAt(i))));
-    connect(back, side === 'up' ? main.x : main.x + w, 0, side, (row) => row[`${side}Key`], SIZE.arrow.center);
+  const behindAll = (side, rowAt) => settle(center.rows.flatMap((row, i) => behind(row, side, rowAt(i))));
+  let main;
+  if (center.focus.kind === 'good') {
+    const [own] = behindAll('up', () => 0).sections;
+    const w = SIZE.boxWidth.up;
+    main = { x: -w / 2 - own.pad, y: own.top, w: w + 2 * own.pad, h: own.bottom - own.top };
+    draw(own, w / 2, 0, 'up');
+    spots.set(center.rows[0].downKey, main);
+    connect(behindAll('down', () => 0), main.x + main.w, 0, 'down', (row) => row.downKey, SIZE.arrow.center);
+  } else {
+    const [w, h] = [SIZE.centerWidth, SIZE.centerPad.top + center.rows.length * SIZE.centerRow + SIZE.centerPad.bottom];
+    const rowAt = (i) => -h / 2 + SIZE.centerPad.top + (i + 0.5) * SIZE.centerRow;
+    main = { x: -w / 2, y: -h / 2, w, h };
+    boxes.push({ ...main, side: 'center', part: 'list', focus: center.focus, rows: center.rows });
+    for (const side of ['up', 'down']) {
+      center.rows.forEach((row, i) => spots.set(row[`${side}Key`], { x: main.x, y: rowAt(i) - SIZE.centerRow / 2, w, h: SIZE.centerRow }));
+      connect(behindAll(side, rowAt), side === 'up' ? main.x : main.x + w, 0, side, (row) => row[`${side}Key`], SIZE.arrow.center);
+    }
   }
-  return { center: main, boxes, groups, edges, spots, bounds: bounds([...boxes, ...groups]) };
+  return { center: { ...main, focus: center.focus, rows: center.rows }, boxes, groups, edges, spots, bounds: bounds([...boxes, ...groups]) };
 }
 
 const around = (x, w, top, bottom, pad) => ({ x: x - pad, y: top - pad, w: w + 2 * pad, h: bottom - top + 2 * pad });

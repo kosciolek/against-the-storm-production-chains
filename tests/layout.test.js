@@ -37,7 +37,8 @@ test('everything is unfolded, except raw goods and repeats of an opened good', (
       const opened = new Set(center.rows.map((r) => r.good));
       const walk = (stack) => rows(stack).filter((r) => r.expandable).forEach((r) => (r[side] ? (opened.add(r.good), walk(r[side])) : closed.push(r.good)));
       for (const row of center.rows) {
-        assert.equal(Boolean(row[side]), row[`${side}Expandable`], `${focus.id} ${row.good}`);
+        if (focus.kind === 'good' && side === 'up') assert.ok(row.up && !row.upExpandable, `${focus.id}: its own recipe is always there`);
+        else assert.equal(Boolean(row[side]), row[`${side}Expandable`], `${focus.id} ${row.good}`);
         if (row[side]) walk(row[side]);
       }
       for (const good of closed) assert.ok(model.isRaw(good) || opened.has(good), `${focus.id}: ${good} is folded`);
@@ -91,6 +92,25 @@ test('a branch can be folded, and a raw good unfolded, by hand', () => {
   assert.ok(find(tree, 'meat').up);
 });
 
+test('the page of a good is centred on its own recipe, and the uses start there', () => {
+  for (const { id, center, boxes, groups, edges } of layouts) {
+    if (center.focus.kind !== 'good') continue;
+    const [row] = center.rows;
+    const own = groups.filter((g) => row.up.includes(g.stacks[0]));
+    const outer = own.find((g) => g.either) ?? own[0];
+    assert.deepEqual([center.x, center.y, center.w, center.h], [outer.x, outer.y, outer.w, outer.h], id);
+    assert.ok(Math.abs(center.x + center.w / 2) < 0.01 && Math.abs(center.y + center.h / 2) < 1, `${id} is in the middle`);
+    assert.ok(boxes.every((b) => b.stack), `${id}: no other card`);
+    assert.ok(row.up.every((s) => s.main) && boxes.filter((b) => b.stack.main).every((b) => row.up.includes(b.stack)), id);
+    assert.ok(!edges.some((e) => e.key === `up:${row.good}`), `${id}: no line from the recipe to itself`);
+    const line = edges.find((e) => e.key === `down:${row.good}`);
+    assert.equal(Boolean(line), Boolean(row.down), id);
+    if (line) assert.ok(Math.abs(line.x2 - center.x - center.w) < 0.01 && line.y1 === line.y2, `${id}: a straight line to the uses`);
+  }
+  const { center } = lay({ kind: 'good', id: 'pie' }, new Map([['up:pie', false], ['down:pie', false]]));
+  assert.ok(center.rows[0].up && !center.rows[0].down, 'only the uses can be collapsed');
+});
+
 test('nothing overlaps, for any focus', () => {
   for (const { id, boxes } of layouts) assertNoOverlap(boxes, id);
 });
@@ -125,7 +145,7 @@ test('a label right above every node on the left says how the good is obtained',
 test('nodes joined by OR share one colored edge and one line, and every other node has its own', () => {
   for (const { id, boxes, groups, edges } of layouts) {
     const joined = new Set(groups.filter((g) => g.either).flatMap((g) => g.stacks));
-    const outer = groups.filter((g) => g.either || !joined.has(g.stacks[0]));
+    const outer = groups.filter((g) => (g.either || !joined.has(g.stacks[0])) && !g.stacks[0].main); // the main recipe leads nowhere on its right but to its uses
     assert.equal(edges.length, outer.length, id);
     assert.equal(new Set(edges.map((e) => e.key)).size, edges.length, `${id}: one line for each row`);
     for (const g of outer) { // the colored edge is the whole side of the backdrop that faces the centre
@@ -205,7 +225,7 @@ test('columns stand well apart, and lines bend in the open space between them', 
 test('ingredients sit left of the centre and uses sit right of it', () => {
   const { boxes, center } = lay({ kind: 'good', id: 'flour' });
   for (const b of boxes) {
-    if (b.side === 'up') assert.ok(b.x + b.w < center.x);
+    if (b.side === 'up') assert.ok(b.stack.main || b.x + b.w < center.x);
     if (b.side === 'down') assert.ok(b.x > center.x + center.w);
   }
   assert.ok(boxes.some((b) => b.side === 'up') && boxes.some((b) => b.side === 'down'));
@@ -243,17 +263,14 @@ test('a raw good shows where it is gathered', () => {
   assert.deepEqual([list.at(-1).building, list.filter((r) => r.building).length], ['woodcutters-camp', 1], 'one building for all trees');
 });
 
-test('crafting and gathering the same good are separate nodes on one line', () => {
+test('crafting and gathering the same good are separate nodes that belong together', () => {
   const both = [...model.goods.keys()].filter((id) => model.isRaw(id) && model.recipe(id));
   for (const id of both) {
     const layout = lay({ kind: 'good', id });
     const [make, gather] = layout.center.rows[0].up;
     assert.deepEqual(layout.center.rows[0].up.map((s) => s.type).slice(0, 2), ['ingredients', 'sources'], id);
     assert.ok(rows([make]).every((r) => r.good) && rows([gather]).every((r) => r.building || r.place), id);
-    const [line, ...others] = layout.edges.filter((e) => e.key === `up:${id}`);
-    assert.equal(others.length, 0, id);
-    assert.ok(Math.abs(line.top + line.bottom) < 1, `${id}: together they are centred on the card`);
-    assert.equal(line.y1, line.y2, `${id}: so the line is straight`);
+    assert.ok(Math.abs(2 * layout.center.y + layout.center.h) < 1, `${id}: together they are the centre`);
   }
 });
 

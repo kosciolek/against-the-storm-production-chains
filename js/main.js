@@ -35,7 +35,7 @@ async function start() {
     return {
       top: (drawer.matches ? 52 : 0) + pad, left: codex + pad,
       right: pad + (open && !narrow.matches ? details.offsetWidth : 0),
-      bottom: pad + (open && narrow.matches ? details.offsetHeight : 0),
+      bottom: pad + (narrow.matches ? 52 + (open ? details.offsetHeight : 0) : 0), // the buttons at the bottom of a phone
     };
   });
   const graph = createGraph({ model, nodes: $('#nodes'), edges: $('#edges'), world });
@@ -51,6 +51,17 @@ async function start() {
   function fit({ glide = true, whole = false } = {}) {
     if (whole) { viewport.fit(state.layout.bounds, { glide }); return; }
     const { x, y, w, h } = state.layout.center;
+    if (state.focus.kind === 'good') { // the recipe, with what is next to it if there is room
+      const [{ up, down }] = state.layout.center.rows;
+      const next = new Set([...down ?? [], ...up.flatMap((s) => s.boxes).flatMap((b) => b.rows).flatMap((row) => row.up ?? [])]);
+      const beside = state.layout.boxes.filter((b) => next.has(b.stack));
+      const across = Math.max(w / 2, ...beside.flatMap((b) => [-b.x, b.x + b.w]));
+      const reach = Math.max(h / 2, ...beside.flatMap((b) => [-b.y, b.y + b.h]));
+      const views = narrow.matches ? [] : [[reach, 0.66], [h / 2, 0.57]].map(([half, least]) => ({ least, x: -across, y: -half, w: 2 * across, h: 2 * half }));
+      if (views.length && !down) views.push({ least: 0.57, x: -across, y, w: across + w / 2, h }); // without uses, the ingredients may take their side
+      viewport.fit(views.find((v) => viewport.scaleFor(v) >= v.least) ?? state.layout.center, { glide });
+      return;
+    }
     const zoom = narrow.matches ? { floor: 0.55, least: 0.55, column: 0.55 } : { floor: 0.75, least: 0.57, column: 0.66 };
     const stacks = new Set(state.layout.center.rows.flatMap((row) => [...(row.up ?? []), ...(row.down ?? [])]));
     const first = state.layout.boxes.filter((b) => stacks.has(b.stack));
@@ -96,7 +107,7 @@ async function start() {
     draw(true);
     graph.trace(null);
     fit({ glide: false });
-    if (byKey) $('.card, .center-list').focus({ preventScroll: true });
+    if (byKey) $('.main, .center-list').focus({ preventScroll: true });
     byKey = false;
     document.title = `ATStorm - ${known[kind].get(id).name}`;
   }
@@ -124,7 +135,7 @@ async function start() {
       flip([toggle]);
       $(`[data-toggle="${CSS.escape(toggle.dataset.toggle)}"]`)?.focus({ preventScroll: true });
     } else if (e.shiftKey && !maker) {
-      const row = e.target.closest('.row, .card');
+      const row = e.target.closest('.row');
       if (!row) return;
       e.preventDefault(); // the browser would open a new window
       const toggles = [...row.querySelectorAll('.toggle')];

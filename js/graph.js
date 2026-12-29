@@ -2,7 +2,7 @@
 
 import { COLORS } from './colors.js';
 import { carries } from './layout.js';
-import { CATEGORY, chances, clock, esc, icon, link, range, src, stars } from './html.js';
+import { chances, clock, esc, icon, link, range, src, stars } from './html.js';
 
 const color = (good) => (good ? ` style="--good:${COLORS[good]}"` : '');
 
@@ -31,21 +31,27 @@ export function createGraph({ model, nodes, edges, world }) {
     world.classList.toggle('moves', !fresh);
     const seen = new Set();
     for (const g of layout.groups) put(g.key, g.either ? 'group either' : 'group', '', g, seen);
+    const { focus, rows: [root] } = layout.center;
+    if (focus.kind === 'good') { // an outline around the recipe the page is about, and the arrow for the uses on it
+      put('center', 'main', '', layout.center, seen);
+      const { x, y, w, h } = layout.center;
+      if (root.downExpandable) put('center|uses', 'main-arrow', toggle('down', root.downKey, root.down, root.good), { x: x + w - 16, y: y + h / 2 - 16, w: 32, h: 32 }, seen);
+    }
     for (const b of layout.boxes) {
-      if (b.part === 'card') { put('center', 'frame window card', cardHtml(b.rows[0]), b, seen); elements.get('center').dataset.root = b.rows[0].good; }
-      else if (b.part === 'list') put('center', 'frame window center-list', listHtml(b), b, seen);
-      else if (b.part === 'head') put(`${b.stack.key}|head`, 'head', headHtml(b.stack), b, seen);
+      if (b.part === 'list') put('center', 'frame window center-list', listHtml(b), b, seen);
+      else if (b.part === 'head') put(`${b.stack.key}|head`, `head${b.stack.main ? ' big' : ''}`, headHtml(b.stack), b, seen);
       else if (b.part === 'makers') {
         const key = `${b.stack.key}|makers`;
         put(key, 'makers', makersHtml(b.stack), b, seen);
         [...elements.get(key).children].forEach((el, i) => el.setAttribute('aria-pressed', b.stack.makers[i] === b.stack.maker));
       }
-      else put(`${b.stack.key}|${b.stack.boxes.indexOf(b.box)}`, 'frame box', boxHtml(b.box, b.side), b, seen);
+      else put(`${b.stack.key}|${b.stack.boxes.indexOf(b.box)}`, `frame box${b.stack.main ? ' own' : ''}`, boxHtml(b.box, b.side), b, seen);
     }
     const center = elements.get('center');
     center.tabIndex = -1; // takes the focus when a page opens with the keyboard
     center.setAttribute('role', 'group');
-    center.setAttribute('aria-label', center.querySelector('h2').textContent);
+    center.setAttribute('aria-label', center.querySelector('h2')?.textContent ?? model.goods.get(root.good).name);
+    if (focus.kind === 'good') { center.dataset.root = root.good; center.style.setProperty('--good', COLORS[root.good]); }
     for (const [key, el] of elements) if (!seen.has(key)) { el.remove(); elements.delete(key); }
     // The outlines go below all lines, as one shape, so that lines meet without seams.
     const paths = layout.edges.map(elbow);
@@ -61,11 +67,6 @@ export function createGraph({ model, nodes, edges, world }) {
   };
   const rootToggles = (row) => (row.upExpandable ? toggle('up', row.upKey, row.up, row.good) : '') + (row.downExpandable ? toggle('down', row.downKey, row.down, row.good) : '');
 
-  function cardHtml(row) {
-    const good = model.goods.get(row.good);
-    return `${rootToggles(row)}<div class="frame wood" style="--s:88px">${icon('good', good.id)}</div><h2 class="caps">${esc(good.name)}</h2><div class="label">${CATEGORY[good.category]}</div>`;
-  }
-
   function listHtml({ rows, focus: { kind, id } }) {
     const subject = kind === 'building' ? model.buildings.get(id) : model.species.get(id);
     const items = rows.map((row) => {
@@ -77,8 +78,10 @@ export function createGraph({ model, nodes, edges, world }) {
     return `<header style="--s:42px">${icon(kind, id)}<h2 class="caps">${esc(subject.name)}</h2></header>${items.join('')}`;
   }
 
-  function headHtml({ verb, good }) {
-    return `<span>${verb}</span><img src="${src('good', good)}" alt="${esc(model.goods.get(good).name)}" draggable="false"><span>in</span>`;
+  /** How a good is obtained. Only the main recipe says the name, smaller if it is long. Elsewhere the line leads to it. */
+  function headHtml({ verb, good, main }) {
+    const name = esc(model.goods.get(good).name);
+    return `<span>${verb}</span><img src="${src('good', good)}" alt="${main ? '' : name}" draggable="false">${main ? `<h2 style="font-size:${Math.min(19, 360 / name.length).toFixed(1)}px">${name}</h2>` : ''}<span>in</span>`;
   }
 
   function makersHtml(stack) {
@@ -135,7 +138,7 @@ export function createGraph({ model, nodes, edges, world }) {
 
   return {
     showTree,
-    trace: (target) => traceRow(target?.closest('.row, .card')),
+    trace: (target) => traceRow(target?.closest('.row')),
   };
 }
 
