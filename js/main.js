@@ -44,36 +44,37 @@ async function start() {
   const panel = createDetails({ model, body: $('#details-body') });
   const tooltip = createTooltip({ model, el: $('#tooltip'), viewport, preview: graph.preview });
 
-  /** Draws the tree. The node `hold` stays where it is on the screen, and everything else moves around it. */
+  /** Draws the tree. The node `hold` stays where it is on the screen, and everything else moves around it. Returns how long that takes. */
   function draw({ all, ...how } = {}) {
     const tree = buildTree(model, state.focus, { open: state.open, all, makers: state.makers });
-    state.open = tree.open;
+    if (all) for (const key of tree.open) state.open.add(key);
     state.layout = layoutTree(tree);
-    const by = graph.showTree(state.layout, how);
-    if (by) viewport.hold(by);
+    const { held, ms } = graph.showTree(state.layout, how);
+    if (held) viewport.hold(held, ms);
+    return ms;
   }
   /** Centres on what was opened, with its neighbours beside it if they fit. `whole` shows the entire tree instead. */
   function fit({ glide = true, whole = false } = {}) {
     state.whole = whole;
     if (whole) { viewport.fit(state.layout.bounds, { glide }); return; }
     const { x, y, w, h } = state.layout.center;
+    const parts = [...state.layout.boxes, ...state.layout.arrows];
     if (state.focus.kind === 'good') { // the recipe, with what is next to it if there is room
       const [{ up, down }] = state.layout.center.rows;
       const next = new Set([...down ?? [], ...up.flatMap((s) => s.slots).flat().flatMap((row) => row.up)]);
-      const beside = state.layout.boxes.filter((b) => next.has(b.stack));
-      const top = state.layout.badge.y - SIZE.badge.frame;
-      const own = { x, y: top, w, h: y + h - top }; // with its icon
+      const beside = parts.filter((b) => next.has(b.stack));
+      const own = { x, y, w, h };
       const around = (boxes) => { // the recipe and what is beside it
-        const [left, up, right, down] = [Math.min(x, ...boxes.map((b) => b.x)), Math.min(top, ...boxes.map((b) => b.y)), Math.max(x + w, ...boxes.map((b) => b.x + b.w)), Math.max(y + h, ...boxes.map((b) => b.y + b.h))];
+        const [left, up, right, down] = [Math.min(x, ...boxes.map((b) => b.x)), Math.min(y, ...boxes.map((b) => b.y)), Math.max(x + w, ...boxes.map((b) => b.x + b.w)), Math.max(y + h, ...boxes.map((b) => b.y + b.h))];
         return { x: left, y: up, w: right - left, h: down - up };
       };
       const all = around(beside);
       const across = Math.max(-all.x, all.x + all.w);
-      const reach = Math.max(top + own.h / 2 - all.y, all.y + all.h - top - own.h / 2);
+      const reach = Math.max(y + h / 2 - all.y, all.y + all.h - y - h / 2);
       const { x: from, w: width } = around(beside.filter((b) => b.side === (up.some((s) => s.type === 'ingredients') ? 'up' : 'down')));
       const least = Math.min(0.42, viewport.scaleFor(own) - 0.001); // if the recipe is that small anyway, what is beside it costs nothing
       const views = narrow.matches ? [] : [
-        { least: 0.62, x: -across, y: top + own.h / 2 - reach, w: 2 * across, h: 2 * reach }, // with the recipe in the middle
+        { least: 0.6, x: -across, y: y + h / 2 - reach, w: 2 * across, h: 2 * reach }, // with the recipe in the middle
         { least: 0.6, ...all }, // smaller names are hard to read
         { ...own, least: 0.6, x: -across, w: 2 * across },
         { ...own, least: 0.6, x: all.x, w: all.w },
@@ -84,7 +85,7 @@ async function start() {
     }
     const zoom = narrow.matches ? { floor: 0.55, least: 0.55, column: 0.55 } : { floor: 0.75, least: 0.57, column: 0.66 };
     const stacks = new Set(state.layout.center.rows.flatMap((row) => [...(row.up ?? []), ...(row.down ?? [])]));
-    const first = state.layout.boxes.filter((b) => stacks.has(b.stack));
+    const first = parts.filter((b) => stacks.has(b.stack));
     const spare = 20; // backdrops may reach into the margin of the view
     const beside = Math.max(SIZE.boxWidth.up + SIZE.gap, ...first.flatMap((b) => [x - b.x, b.x + b.w - x - w])) - spare;
     const wide = { x: x - beside, y, w: w + 2 * beside, h };
@@ -140,18 +141,31 @@ async function start() {
     document.title = `ATStorm - ${known[kind].get(id).name}`;
   }
 
-  /** Collapses nodes and forgets what was expanded behind them, or expands them if all are collapsed. The node `hold` stays in place. */
-  function toggle(keys, hold = keys[0]) {
-    if (keys.some((key) => state.open.has(key))) state.open = new Set([...state.open].filter((k) => !keys.some((key) => k === key || k === `${key}|all` || k.startsWith(`${key}/`))));
-    else for (const key of keys) state.open.add(key);
+  /**
+   * Opens what the buttons `folds` stand for or, if the first of them is open, closes it. A header opens the card of its node (`|card`)
+   * together with what is behind the node, and closes both, but what was opened with the arrow (`|kept`) is only closed with the arrow.
+   * What is open further behind is remembered. The node `hold` stays in place.
+   */
+  function toggle(folds, hold = folds[0].split('|')[0]) {
+    const open = !state.open.has(folds[0]);
+    for (const fold of folds) {
+      const [node, card] = fold.split('|');
+      const kept = `${node}|kept`;
+      if (open) state.open.add(node).add(card ? fold : kept);
+      else {
+        state.open.delete(fold);
+        if (!card || !state.open.has(kept)) state.open.delete(node);
+        if (!card) state.open.delete(kept);
+      }
+    }
     draw({ hold });
     remember();
   }
   /** Collapses every node and shows all that is left, or expands every good once. */
   function toggleAll(all) {
     if (!all) state.open = new Set();
-    draw({ all });
-    fit({ whole: !all });
+    const ms = draw({ all });
+    fit({ whole: !all, glide: ms }); // together with the tree
     remember();
   }
   $('#collapse-all').addEventListener('click', () => toggleAll(false));
@@ -161,18 +175,10 @@ async function start() {
   $('#nodes').addEventListener('click', (e) => {
     const maker = e.target.closest('[data-maker]');
     const header = e.target.closest('[data-fold]');
-    const more = e.target.closest('[data-more]')?.dataset.more;
+    const root = e.target.closest('[data-root] > button')?.parentElement.dataset.root; // a good in the list of a building or species: both its sides
     if (header) toggle([header.dataset.fold]);
-    else if (more) toggle([more], more.replace('|all', '')); // its node stays in place
-    else if (e.shiftKey && !maker) {
-      const row = e.target.closest('.row');
-      if (!row) return;
-      e.preventDefault(); // the browser would open a new window
-      const { key, root } = row.dataset;
-      const keys = (root ? [`up:${root}`, `down:${root}`] : [key.replace(/\/~$/, '')]).filter((k) => $(`[data-fold="${CSS.escape(k)}"]`));
-      if (keys.length) toggle(keys, root ? 'center' : keys[0]); // what was pressed stays
-    }
-    if (header) tooltip.hush(e);
+    else if (root) toggle([`up:${root}`, `down:${root}`].map((k) => $(`.fold:is([data-fold="${k}"], [data-fold="${k}|card"])`)?.dataset.fold).filter(Boolean), 'center');
+    if (header || root) tooltip.hush(e);
     else if (!e.detail) tooltip.hide(); // from the keyboard: the popup of the focused row would cover what moves there
     if (maker) {
       const [good, building] = maker.dataset.maker.split(':');
@@ -185,7 +191,7 @@ async function start() {
   stage.addEventListener('focusin', (e) => {
     graph.trace(e.target);
     if (!tabbed) return;
-    viewport.reveal(viewport.spot(e.target.closest('.row, .maker') ?? e.target));
+    viewport.reveal(viewport.spot(e.target.closest('.arrow, .row, .maker') ?? e.target));
   });
   stage.addEventListener('focusout', (e) => { if (!stage.contains(e.relatedTarget)) graph.trace(null); });
   document.addEventListener('click', (e) => {

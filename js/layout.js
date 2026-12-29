@@ -1,47 +1,53 @@
 // Turns a focus into a tree of ingredient and use stacks, and gives everything a position. Pure: no DOM.
 
 export const SIZE = {
-  row: 46, slim: 28, split: 11, boxPad: 6, title: 26, head: 22, headGap: 3, groupPad: 7, boxWidth: { up: 300, down: 224 }, maker: 25, plus: 32, lineGap: 16, kinGap: 40, listGap: 60, wayGap: 14,
+  row: 46, slim: 28, split: 11, boxPad: 6, title: 26, head: 22, headGap: 3, groupPad: 7, boxWidth: { up: 318, down: 224 }, maker: 26, plus: 32, lineGap: 16, kinGap: 40, listGap: 60, wayGap: 14,
   gap: 104, lane: 20, corner: 14, step: 18, // room between columns, plus one lane for each line that has to bend
   slot: { gap: 12, plus: 44 }, // room between nodes behind the same one: between alternatives, and for the + where those for the next ingredient begin
   header: 50, headerGap: 3, // the bar with the name at the top of every node: all that is left of a collapsed one
   port: { pad: 8, least: 6, most: 16 }, // lines that end at the same card: room above and below them, and between two of them
   inHeader: { start: 74, amount: 37, letter: 9, icon: 28, plus: 22, before: 16 }, // what it needs: the margins and the large icon, how much of the good, then for each letter, small icon and +, and before the small icons
-  badge: { w: 212, h: 200, gap: 36, frame: 4 }, centerRow: 66, centerWidth: 290, centerPad: { top: 64, bottom: 30 },
+  arrow: { w: 40, gap: 4 }, // the button beside a header that shows what is behind the node, and the room between them
+  mainTitle: 142, // the header of the recipe the page is about: a large icon with the name below
+  centerRow: 66, centerWidth: 290, centerPad: { top: 64, bottom: 30 },
 };
 const CATEGORIES = ['food', 'consumable', 'building', 'crafting', 'fuel', 'trade'];
 
 /**
  * The page of a good is centred on its own recipe, the page of a building or species on a list of goods.
- * A node is collapsed, which leaves only its header, or expanded: then it shows how to get its good, or what it is used for,
- * and has a node behind it for each of its ingredients or uses. The main recipe is always expanded.
+ * A node is a header. It opens in two ways of its own: its card shows how to get its good, or who wants it, and behind it stand
+ * nodes for each of its ingredients or uses. The main recipe always has both.
  * focus:   { kind: 'good' | 'building' | 'species', id }
- * options: open    keys of the expanded nodes, and with `|all` after it, of those that list every place to gather their good
- *          all     whether to expand every good as well, once, as near the centre as possible
+ * options: open    keys of the nodes that show what is behind them, with `|card` after it of those that show their card
+ *          all     whether to open every good in both ways as well, once, as near the centre as possible
  *          makers  Map of good -> building id whose amounts to show
- * Also returns what is expanded in the end, in the form of `open`.
+ * Also returns what is open in the end, in the form of `open`.
  */
 export function buildTree(model, focus, { open = new Set(), all = false, makers = new Map() } = {}) {
   const center = { focus, rows: centerRows(model, focus) };
   const expanded = new Set();
   for (const side of ['up', 'down']) {
-    const seen = new Set(); // goods that are expanded
+    const seen = new Set(); // goods that are open
     let level = center.rows.map((row) => ({ row, key: (row[`${side}Key`] = `${side}:${row.good}`), root: true }));
     while (level.length) {
       const next = [];
       for (const { row, key, root } of level) {
-        const stacks = side === 'up' ? originsOf(model, row, key, root && focus, makers, open.has(`${key}|all`)) : usesOf(model, row, key, root && focus);
+        const stacks = side === 'up' ? originsOf(model, row, key, root && focus, makers) : usesOf(model, row, key, root && focus);
         if (root && !stacks.length) continue;
         const main = root && side === 'up' && focus.kind === 'good'; // what the page is about
-        const show = main || (stacks.length > 0 && (open.has(key) || (all && !seen.has(row.good))));
-        const slots = stacks.flatMap((s) => (s.box && s.type === 'uses' ? [...s.slots, s.box.rows] : s.slots));
-        row[side] = show ? stacks : [{ type: 'line', key, good: row.good, side, makers: [], slots: [], ways: stacks.length, inside: stacks }];
-        for (const stack of row[side]) if (main) stack.main = true; else stack.header = { name: model.goods.get(row.good).name, amount: root ? undefined : row.amount, slots };
-        if (!show) continue;
-        seen.add(row.good);
-        if (!main) expanded.add(key);
-        if (stacks.some((s) => s.more?.full)) expanded.add(`${key}|all`);
-        for (const child of stacks.flatMap((s) => s.slots).flat()) next.push({ row: child, key: child.key });
+        const now = (k) => main || open.has(k) || (all && !seen.has(row.good));
+        const behind = stacks.some((s) => s.slots.length) ? now(key) : undefined; // nothing to show: undefined
+        const card = stacks.some((s) => s.verb || s.box) ? now(`${key}|card`) : undefined;
+        const kids = behind ? stacks.flatMap((s) => s.slots) : [];
+        const header = { name: model.goods.get(row.good).name, amount: root ? undefined : row.amount, slots: stacks.flatMap((s) => (s.type === 'uses' && s.box ? [...s.slots, s.box.rows] : s.slots)), behind, card };
+        row[side] = card
+          ? stacks.map((s) => (behind ? s : { ...s, slots: [] }))
+          : [{ type: 'line', key, good: row.good, side, makers: [], slots: kids, ways: stacks.length, inside: stacks }];
+        for (const stack of row[side]) if (main) stack.main = true; else stack.header = header;
+        if (behind || card) seen.add(row.good);
+        if (behind && !main) expanded.add(key);
+        if (card && !main) expanded.add(`${key}|card`);
+        for (const child of kids.flat()) next.push({ row: child, key: child.key });
       }
       level = next;
     }
@@ -57,7 +63,7 @@ function centerRows(model, focus) {
 }
 
 /** Where a good comes from: a stack for crafting it and one for gathering it. `slots` are the goods with a node behind the stack, `box` is what it lists itself. */
-function originsOf(model, row, key, focus, makers, full) {
+function originsOf(model, row, key, focus, makers) {
   const recipe = model.recipe(row.good);
   let maker = recipe?.makers.find((m) => m.building.id === makers.get(row.good)) ?? recipe?.makers[0];
   if (focus?.kind === 'building' && !row.need) { // only what this building does, not how others do it
@@ -80,19 +86,18 @@ function originsOf(model, row, key, focus, makers, full) {
         ...makers.map(({ building, recipe: r, time }) => ({ key: `${key}/${building.id}${slim ? `@${i}` : ''}`, building: building.id, amount, time, stars: r.stars, note: slim ? undefined : r.note, slim })),
       ].map((x, n) => ({ ...x, split: split && n === 0 }));
     });
-    const { best, more } = shorten(rows);
-    stacks.push({ type: 'sources', key: `${key}|sources`, good: row.good, verb: 'Gather', makers: [], slots: [], box: { rows: more && !full ? best : rows }, more: more && { ...more, full } });
+    stacks.push({ type: 'sources', key: `${key}|sources`, good: row.good, verb: 'Gather', makers: [], slots: [], box: { rows }, brief: shorten(rows) });
   }
   return stacks;
 }
 
-/** The best place to gather a good with the best building for it, or only a building if it needs no place. `more` tells what else there is, unless that is so little that it fits as well. */
+/** The rows for a popup, which has little room: the best place to gather a good with the best building for it, or only a building if it needs no place. `more` tells what else there is, unless that is so little that it fits as well. */
 function shorten(rows) {
   const best = rows[0].place ? [rows[0], rows.find((r) => r.building)] : [rows[0]];
   const rest = rows.filter((r) => !best.includes(r) && (r.place || !r.slim)); // not the buildings below the places
-  if (!rest.length || listHeight(rows) - listHeight(best) < 2 * SIZE.slim) return { best };
+  if (!rest.length || listHeight(rows) - listHeight(best) < 2 * SIZE.slim) return { rows };
   const icons = new Map(rest.map((r) => (r.place ? ['good', r.place.good] : ['building', r.building])).map((x) => [String(x), x]));
-  return { best, more: { count: rest.length, icons: [...icons.values()].slice(0, 5) } };
+  return { rows: best, more: { count: rest.length, icons: [...icons.values()].slice(0, 5) } };
 }
 const listHeight = (rows) => rows.reduce((sum, row) => sum + (row.slim ? SIZE.slim : SIZE.row) + (row.split ? SIZE.split : 0), 0);
 
@@ -116,7 +121,7 @@ export function carries(edge, row) {
 /** The node that a row is part of, by its key. Nodes have the key of the row they belong to. */
 export const nodeOf = (row) => (row.includes('/') ? row.slice(0, row.lastIndexOf('/')) : 'center');
 
-/** Makes the nodes behind one card all as wide as the longest header among them needs. A node has the same header, and so the same width, collapsed or expanded. */
+/** Makes the nodes behind one card all as wide as the longest header among them needs. A node has the same header, and so the same width, however much of it is open. */
 function widen(rows, side) {
   const { start, amount: number, letter, icon, plus, before } = SIZE.inHeader;
   const room = ({ name, amount, slots }) => start + (amount ? number : 0) + name.length * letter + (slots.length ? before + slots.flat().length * icon + (slots.length - 1) * plus : 0) - 2 * SIZE.groupPad;
@@ -129,7 +134,7 @@ function widen(rows, side) {
 }
 
 /** Spreads the lines of the goods in `slots` around the height `middle`, those of different slots twice as far apart. */
-function ports(slots, middle, room) {
+export function ports(slots, middle, room) {
   const { pad, most } = SIZE.port;
   const step = Math.min(most, (room - 2 * pad) / (steps(slots) || 1));
   let y = middle - (steps(slots) * step) / 2;
@@ -156,8 +161,8 @@ function measure(stack, side) {
   const half = bare ? SIZE.header / 2 - SIZE.groupPad : h / 2;
   const lead = stack.verb ? SIZE.head + SIZE.headGap : 0;
   if (lead) parts.unshift({ part: 'head', y: -lead, h: SIZE.head });
-  const at = type === 'uses' ? ports(slots, bare ? 0 : -half - SIZE.headerGap - SIZE.header / 2, SIZE.header) : ports(slots, 0, h); // the lines of uses start at the header
-  const back = settle(slots.flat().flatMap((row) => behind(row, side, at.get(row), row.slot)));
+  const at = bare || type === 'uses' ? ports(slots, bare ? 0 : -half - SIZE.headerGap - SIZE.header / 2, SIZE.header) : ports(slots, 0, h); // the lines lead to the header, or to the list of buildings
+  const back = settle(slots.flat().flatMap((row) => behind(row, side, at.get(row), row.slot)), stack.main ? 0 : SIZE.arrow.w + SIZE.arrow.gap);
   const own = { from: -SIZE.groupPad, to: w + SIZE.groupPad, top: -half - lead - SIZE.groupPad, bottom: half + SIZE.groupPad };
   return { stack, parts, bare, half, lead, back, shape: [own, ...shapeOf(back, w)] };
 }
@@ -166,17 +171,19 @@ function measure(stack, side) {
  * What a node takes up, as rectangles: itself first, then the lines and nodes behind it. `from` and `to` count outwards from
  * the side of the node that faces the centre, `top` and `bottom` from its middle.
  */
-function shapeOf({ kids, sections, reach }, width) {
+function shapeOf({ kids, sections, room, reach }, width) {
   if (!kids.length) return [];
-  const lines = { from: width + SIZE.gap / 2 - SIZE.lane, to: width + reach - SIZE.gap / 2 + SIZE.lane, top: Math.min(...sections.map((s) => Math.min(s.at, s.from))), bottom: Math.max(...sections.map((s) => Math.max(s.at, s.from))), lines: true };
+  const lines = { from: width + room + SIZE.gap / 2 - SIZE.lane, to: width + reach - SIZE.gap / 2 + SIZE.lane, top: Math.min(...sections.map((s) => Math.min(s.at, s.from))), bottom: Math.max(...sections.map((s) => Math.max(s.at, s.from))), lines: true };
   const nodes = kids.flatMap((kid) => kid.shape.map((s) => ({ ...s, from: s.from + width + reach, to: s.to + width + reach, top: s.top + kid.y, bottom: s.bottom + kid.y, depth: (s.depth ?? 0) + 1 })));
   return [lines, ...nodes];
 }
 
+const headerHeight = (stack) => (stack.main ? SIZE.mainTitle : SIZE.header);
+
 /** The stacks behind a row. Together, with their labels, they want to be centred on the row's line, at the height `at`. `slot` says which of them are alternatives, if nothing else shows it. */
 function behind(row, side, at, slot) {
   const nodes = (row[side] ?? []).map((stack) => measure(stack, side));
-  nodes.forEach((n, i) => { n.over = n.lead + (i || n.bare ? 0 : SIZE.header + SIZE.headerGap - SIZE.groupPad); });
+  nodes.forEach((n, i) => { n.over = n.lead + (i || n.bare ? 0 : headerHeight(n.stack) + SIZE.headerGap - SIZE.groupPad); });
   const above = (i) => (i ? SIZE.wayGap + nodes[i].lead : 0);
   let top = at + ((nodes[0]?.over ?? 0) - nodes.reduce((sum, n, i) => sum + above(i) + 2 * n.half, 0)) / 2;
   return nodes.map((node, i) => {
@@ -188,7 +195,7 @@ function behind(row, side, at, slot) {
 }
 
 /** Puts siblings where they want to be, moved apart where they or anything behind them would overlap, and routes their lines. */
-function settle(kids) {
+function settle(kids, room = 0) {
   kids.forEach((kid, i) => {
     kid.y = kid.want;
     for (const above of kids.slice(0, i)) {
@@ -211,7 +218,7 @@ function settle(kids) {
     const own = sections.filter((s) => s.nodes[0].slot === slot);
     return { slot, key: own[0].row.key, top: own[0].top, bottom: own.at(-1).bottom };
   });
-  return { kids, sections, slots, reach: SIZE.gap + SIZE.lane * Math.max(0, ...sections.map((s) => s.lane)) };
+  return { kids, sections, slots, room, reach: room + SIZE.gap + SIZE.lane * Math.max(0, ...sections.map((s) => s.lane)) };
 }
 
 /**
@@ -247,13 +254,14 @@ export function layoutTree({ center }) {
   const edges = [];
   const pluses = []; // where the alternatives for one ingredient end and those for the next begin
   const places = new Map(); // node key -> where its backdrop is
+  const arrows = []; // the buttons beside the headers
 
   const place = (node, x, y, side) => {
     const { w } = node.stack;
     const left = side === 'up' ? x - w : x;
     const top = y - node.half;
     for (const p of node.parts) boxes.push({ ...p, x: left, y: top + p.y, w, side, stack: node.stack });
-    connect(node.back, side === 'up' ? left : left + w, y, side, (row) => row.key, node.stack.type === 'uses' ? SIZE.groupPad : 0);
+    connect(node.back, side === 'up' ? left : left + w, y, side, (row) => row.key, node.bare || node.stack.type === 'uses' ? SIZE.groupPad + node.back.room : 0);
   };
   /** Draws the nodes of a section, with their sides towards the centre at `x`. */
   const draw = ({ nodes, top, bottom }, x, y, side) => {
@@ -263,11 +271,12 @@ export function layoutTree({ center }) {
     const at = { x: (side === 'up' ? x - w : x) - SIZE.groupPad, y: y + top, w: w + 2 * SIZE.groupPad, h: bottom - top };
     places.set(key, at);
     groups.push({ key: `${key}|back`, stacks: nodes.map((n) => n.node.stack), ...at });
-    boxes.push({ part: 'header', side, stack, ...at, h: SIZE.header });
+    boxes.push({ part: 'header', side, stack, ...at, h: headerHeight(stack) });
+    if (stack.header?.behind !== undefined) arrows.push({ side, stack, x: side === 'up' ? at.x - SIZE.arrow.gap - SIZE.arrow.w : at.x + at.w + SIZE.arrow.gap, y: at.y, w: SIZE.arrow.w, h: SIZE.header });
     for (const { node, y: offset } of nodes) place(node, x, y + offset, side);
   };
   /** Draws what is behind the edge `near` of a card. The lines end `rim` before it. */
-  const connect = ({ sections, slots, reach }, near, y, side, keyOf, rim = 0) => {
+  const connect = ({ sections, slots, room, reach }, near, y, side, keyOf, rim = 0) => {
     const out = side === 'up' ? -1 : 1;
     const far = near + out * reach;
     const w = sections[0]?.nodes[0].node.stack.w;
@@ -276,19 +285,17 @@ export function layoutTree({ center }) {
     });
     for (const section of sections) {
       const { row, at, from, lane } = section;
-      edges.push({ side, key: keyOf(row), x1: far - out * SIZE.groupPad, y1: y + from, x2: near + out * rim, y2: y + at, mid: near + out * (SIZE.gap / 2 + SIZE.lane * lane) });
+      edges.push({ side, key: keyOf(row), x1: far - out * SIZE.groupPad, y1: y + from, x2: near + out * rim, y2: y + at, mid: near + out * (room + SIZE.gap / 2 + SIZE.lane * lane) });
       draw(section, far, y, side);
     }
   };
   for (const side of ['up', 'down']) widen(center.rows, side);
   const behindAll = (side, rowAt) => settle(center.rows.flatMap((row, i) => behind(row, side, rowAt(i))));
   let main;
-  let badge; // the icon above the main recipe
   if (center.focus.kind === 'good') {
     const [own] = behindAll('up', () => 0).sections;
     const { w } = own.nodes[0].node.stack;
     main = { x: -w / 2 - SIZE.groupPad, y: own.top, w: w + 2 * SIZE.groupPad, h: own.bottom - own.top };
-    badge = { x: -SIZE.badge.w / 2, y: main.y - SIZE.badge.gap - SIZE.badge.h, w: SIZE.badge.w, h: SIZE.badge.h };
     draw(own, w / 2, 0, 'up');
     connect(behindAll('down', () => 0), main.x + main.w, 0, 'down', (row) => row.downKey);
   } else {
@@ -301,10 +308,8 @@ export function layoutTree({ center }) {
     }
   }
   places.set('center', main);
-  return { center: { ...main, focus: center.focus, rows: center.rows }, badge, boxes, groups, edges, pluses, places, bounds: bounds([...boxes, ...groups, ...pluses, ...(badge ? [around(badge.x, badge.w, badge.y, badge.y + badge.h, SIZE.badge.frame)] : [])]) };
+  return { center: { ...main, focus: center.focus, rows: center.rows }, boxes, groups, arrows, edges, pluses, places, bounds: bounds([...boxes, ...groups, ...arrows, ...pluses]) };
 }
-
-const around = (x, w, top, bottom, pad) => ({ x: x - pad, y: top - pad, w: w + 2 * pad, h: bottom - top + 2 * pad });
 
 function bounds(boxes) {
   const x = Math.min(...boxes.map((b) => b.x));

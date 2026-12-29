@@ -25,7 +25,7 @@ export function createViewport(stage, world, insets) {
     view = to;
     gap = { x: from.x - to.x, y: from.y - to.y, k: from.k - to.k };
     left = 0;
-    if (glide) motion = animate((e) => { left = 1 - e; paint(); });
+    if (glide) motion = animate((e) => { left = 1 - e; paint(); }, glide === true ? undefined : glide);
     else paint();
   };
   const zoomAt = (px, py, factor) => {
@@ -108,11 +108,11 @@ export function createViewport(stage, world, insets) {
       touched = true;
       go({ k, x: a.x + a.w / 2 - x * k, y: a.y + a.h / 2 - y * k }, false);
     },
-    /** Keeps what moves by `x` and `y` in the tree at its place on the screen, in every frame. */
-    hold({ x, y }) {
+    /** Keeps what moves by `x` and `y` in the tree within `ms` milliseconds at its place on the screen, in every frame. */
+    hold({ x, y }, ms) {
       const at = shown(); // not `view`: a click may come while everything still moves
       touched = true;
-      go({ k: at.k, x: at.x - x * at.k, y: at.y - y * at.k }, true);
+      go({ k: at.k, x: at.x - x * at.k, y: at.y - y * at.k }, ms);
     },
     /** Moves as little as possible to show `box`. */
     reveal(box) {

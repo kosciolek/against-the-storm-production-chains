@@ -1,8 +1,8 @@
 // Draws the tree around a focus into #nodes and #edges.
 
 import { COLORS } from './colors.js';
-import { carries, nodeOf } from './layout.js';
-import { animate, during, mix } from './motion.js';
+import { carries, nodeOf, ports, SIZE } from './layout.js';
+import { animate, during, mix, pace } from './motion.js';
 import { chances, clock, esc, icon, link, range, src, stars } from './html.js';
 
 const color = (good) => (good ? ` style="--good:${COLORS[good]}"` : '');
@@ -24,7 +24,7 @@ export function createGraph({ model, nodes, edges, viewport }) {
    * Draws a tree. Everything moves from where it is to its new place, unless it is a `fresh` page.
    * If a node collapses or expands, its backdrop changes its height and shows as much of the content as fits.
    * What belongs to other new nodes comes out of the nearest node that was there before, and goes back the same way.
-   * Returns how far the node `hold` moves, so that the view can move against it.
+   * Returns how far the node `hold` moves, so that the view can move against it, and how long the change takes.
    */
   function showTree(layout, { fresh = false, hold } = {}) {
     motion?.stop();
@@ -89,6 +89,11 @@ export function createGraph({ model, nodes, edges, viewport }) {
     for (const item of [...cards.values(), ...wires.values()]) Object.assign(item, { from: item.at, start: item.alpha });
     const from = new Map([...after].map(([node, at]) => [node, before.get(node) ?? at]));
     const held = hold && before.has(hold) && after.has(hold) ? { x: after.get(hold).x - before.get(hold).x, y: after.get(hold).y - before.get(hold).y } : null;
+    const only = (some, others) => { // how high all that is only in `some` is together
+      const parts = [...some].map(([node, { y, h }]) => [y + Math.min(h, others.get(node)?.h ?? 0), y + h]).filter(([top, bottom]) => bottom > top);
+      return parts.length ? Math.max(...parts.map(([, bottom]) => bottom)) - Math.min(...parts.map(([top]) => top)) : 0;
+    };
+    const ms = fresh ? undefined : pace(Math.max(only(after, before), only(before, after)));
     motion = animate((e, t) => {
       places = new Map([...after].map(([node, at]) => [node, mix(from.get(node), at, e)]));
       const fade = ({ start, end, gone, cut }) => start + (end - start) * (fresh ? t : gone ? (cut ? during(t, 0.5, 1) : during(t, 0, 0.45)) : cut ? during(t, 0, 0.3) : during(t, 0.2, 0.85));
@@ -108,8 +113,8 @@ export function createGraph({ model, nodes, edges, viewport }) {
         const box = reach(wire.at);
         if (last || !wire.drawn || near(box) || near(wire.drawn)) { drawWire(wire); wire.drawn = box; }
       }
-    });
-    return held;
+    }, ms);
+    return { held, ms };
   }
 
   /** A line whose outer end moves with the node it leads to, and whose inner end with the row it starts at. */
@@ -125,7 +130,7 @@ export function createGraph({ model, nodes, edges, viewport }) {
     el.style.opacity = alpha === 1 ? '' : alpha;
     const place = !last && card.cut && places.get(node);
     const below = place ? at.y + at.h - place.y - place.h : 0;
-    el.style.clipPath = below > 0 ? `inset(-120px -60px ${below}px)` : '';
+    el.style.clipPath = below > 0 ? `inset(-120px -80px ${below}px)` : '';
     if (last) card.cut = false;
     card.drawn = at;
   }
@@ -149,18 +154,24 @@ export function createGraph({ model, nodes, edges, viewport }) {
       if (!lit) el.style.setProperty('--good', COLORS[carries(node, node)]);
     }
     const { focus, rows: [root] } = layout.center;
-    if (focus.kind === 'good') { // an outline around the recipe the page is about, its icon above
-      put('center', 'center', 'main', '', layout.center);
-      put('center|icon', 'center', 'frame window badge', `<div class="frame wood">${icon('good', root.good)}</div>`, layout.badge);
-    }
+    if (focus.kind === 'good') put('center', 'center', 'main', '', layout.center); // an outline around the recipe the page is about
     for (const b of layout.boxes) {
       if (b.part === 'list') { put('center', 'center', 'frame window center-list', listHtml(b), b); continue; }
       const { stack } = b;
       const node = stack.key.split('|')[0];
-      if (b.part === 'header' && stack.main) put(`${node}|header`, node, 'header', titleHtml(stack), b);
-      else if (b.part === 'header') put(`${node}|header`, node, `header ${b.side}`, headerHtml(node, b), b).querySelector('button')?.setAttribute('aria-expanded', stack.type !== 'line'); // the same element before and after a click
-      else if (b.part === 'head') put(`${stack.key}|head`, node, 'head', headHtml(node, stack), b).querySelector('button')?.setAttribute('aria-expanded', stack.more.full);
-      else if (b.part === 'makers') [...put(`${stack.key}|makers`, node, 'makers', makersHtml(stack), b).children].forEach((el, i) => el.setAttribute('aria-pressed', stack.makers[i] === stack.maker));
+      if (b.part === 'header' && stack.main) put(`${node}|header`, node, 'header title', titleHtml(stack), b);
+      else if (b.part === 'header') { // the same element before and after a click
+        const { behind, card } = stack.header;
+        const el = put(`${node}|header`, node, `header ${b.side}`, headerHtml(node, b), b);
+        el.querySelector('.arrow')?.setAttribute('aria-expanded', behind);
+        el.querySelector('.fold')?.setAttribute('aria-expanded', card ?? behind);
+      }
+      else if (b.part === 'head') put(`${stack.key}|head`, node, 'head', `<h3>${stack.verb}</h3>`, b);
+      else if (b.part === 'makers') {
+        const el = put(`${stack.key}|makers`, node, 'makers', makersHtml(stack), b);
+        el.dataset.node = node;
+        [...el.children].forEach((x, i) => x.setAttribute('aria-pressed', stack.makers[i] === stack.maker));
+      }
       else put(`${stack.key}|box`, node, 'frame box', boxHtml(b.box), b);
     }
     const center = cards.get('center').el;
@@ -176,31 +187,32 @@ export function createGraph({ model, nodes, edges, viewport }) {
       const { amount, most, time, plant, harvest } = row.recipe ?? {};
       const work = time ?? plant + harvest; // a farm field takes work twice
       const sub = row.need?.service ? `${row.need.name} service` : row.recipe ? `${work ? `<span class="yields">${range(amount, most)} in ${clock(work)}</span>` : ''}${stars(row.recipe.stars)}` : '';
-      return `<div class="row" data-good="${row.good}" data-root="${row.good}"${color(row.good)}><a href="${link('good', row.good)}" data-tip="good:${row.good}">${icon('good', row.good, amount && range(amount, most))}<span><span class="name">${esc(model.goods.get(row.good).name)}</span>${sub && `<span class="label">${sub}</span>`}${row.recipe?.note ? `<span class="label note">${esc(row.recipe.note)}</span>` : ''}</span></a></div>`;
+      return `<div class="row" data-good="${row.good}" data-root="${row.good}"${color(row.good)}><button type="button" data-tip="good:${row.good}">${icon('good', row.good, amount && range(amount, most))}<span><span class="name">${esc(model.goods.get(row.good).name)}</span>${sub && `<span class="label">${sub}</span>`}${row.recipe?.note ? `<span class="label note">${esc(row.recipe.note)}</span>` : ''}</span></button></div>`;
     });
     return `<header style="--s:42px">${icon(kind, id)}<h2 class="caps">${esc(subject.name)}</h2></header>${items.join('')}`;
   }
 
-  /** The bar at the top of a node, which collapses and expands it: how much of which good is needed, and small icons of what it is made of or used for. The large icon leads to the page of the good. */
-  function headerHtml(node, { side, stack: { good, ways, header: { slots, amount } } }) {
+  /** The bar at the top of a node, which opens and closes its card: how much of which good is needed, and small icons of what it is made of or used for. The button beside it shows only what is behind the node. */
+  function headerHtml(node, { side, stack: { good, header: { slots, amount, behind, card } } }) {
     const name = esc(model.goods.get(good).name);
     const minis = slots.map((rows) => `<span>${rows.map((r) => `<img src="${r.good ? src('good', r.good) : src('species', r.species)}" alt="" draggable="false">`).join('')}</span>`).join(side === 'up' ? '<i>+</i>' : '<i></i>');
+    const ways = [behind, card].filter((x) => x !== undefined).length;
+    const stubs = [...ports(slots.map((slot) => slot.filter((r) => r.good)).filter((slot) => slot.length), SIZE.header / 2, SIZE.header)].map(([r, y]) => `<i style="top:${y.toFixed(1)}px;--good:${COLORS[r.good]}"></i>`).join('');
+    const arrow = behind === undefined ? '' : `<button type="button" class="arrow" data-fold="${esc(node)}" aria-label="${side === 'up' ? 'Ingredients' : 'Uses'} of ${name}">${stubs}<img src="assets/ui/arrow.svg" alt="" draggable="false"></button>`;
     const count = amount ? `<span class="count">${amount}</span>` : '';
-    return `<div class="row${count && ' counted'}" data-key="${esc(node)}/~" data-good="${good}" data-tip="${ways === 0 ? `good:${good}` : `node:${esc(node)}`}"${color(good)}>${ways === 0
-      ? `<a href="${link('good', good)}">${count}${icon('good', good)}<span class="name">${name}</span></a>` // nothing more to show
-      : `<button type="button" data-fold="${esc(node)}" aria-label="${side === 'up' ? 'How to get' : 'Uses of'} ${name}">${count}<span class="name">${name}</span><span class="minis">${minis}</span></button><a class="open" href="${link('good', good)}" aria-label="${amount ? `${amount} ` : ''}${name}">${icon('good', good)}</a>`}</div>`;
+    const what = `${count}${icon('good', good)}<span class="name">${name}</span>`;
+    const main = ways
+      ? `<button type="button" class="fold" data-fold="${esc(node)}${card === undefined ? '' : '|card'}" aria-label="${side === 'up' ? 'How to get' : card === undefined ? 'Uses of' : 'Who wants'} ${name}">${what}<span class="minis">${minis}</span></button>`
+      : `<div tabindex="0">${what}</div>`; // nothing more to show
+    return `<div class="row" data-key="${esc(node)}/~" data-good="${good}" data-tip="${ways ? `node:${esc(node)}` : `good:${good}`}"${color(good)}>${side === 'up' ? arrow + main : main + arrow}</div>`;
   }
 
-  /** The same bar on the recipe the page is about, which is always open. Long names are smaller. */
+  /** The same bar on the recipe the page is about, which is always open: a large icon with the name below. Long names are smaller. */
   function titleHtml({ good }) {
     const name = esc(model.goods.get(good).name);
-    return `<h2 style="font-size:${Math.min(21, 420 / name.length).toFixed(1)}px">${name}</h2>`;
+    return `${icon('good', good)}<h2 style="font-size:${Math.min(25, 500 / name.length).toFixed(1)}px">${name}</h2>`;
   }
 
-  /** The title of a section. If it lists only the best place, the others are here as a pile of icons: a button that lists them all, or only the best again. */
-  function headHtml(node, { verb, good, more }) {
-    return `<h3>${verb}</h3>${more ? `<button type="button" class="more" data-more="${esc(node)}|all" aria-label="All ways to gather ${esc(model.goods.get(good).name)}">${moreHtml(more)}<span class="less">Less</span></button>` : ''}`;
-  }
   const moreHtml = ({ count, icons }) => `<span class="pile">${icons.map(([kind, id]) => `<img src="${src(kind, id)}" alt="" draggable="false">`).join('')}</span><span class="count">${count} more</span>`;
 
   function makersHtml(stack) {
@@ -210,14 +222,14 @@ export function createGraph({ model, nodes, edges, viewport }) {
 
   /** What the collapsed node `node` would show, for its popup: the same sections, but the goods as a short list. Nothing if it is expanded. */
   function preview(node) {
-    const [{ type, inside }] = shown.get(node);
-    if (type !== 'line') return null;
+    const [{ type, inside, header }] = shown.get(node);
+    if (type !== 'line' || (header.card === undefined && header.behind)) return null;
     const head = (text, more) => `<div class="head"><h3>${text}</h3>${more ? `<span class="more">${moreHtml(more)}</span>` : ''}</div>`;
-    const list = (items) => `<div class="alts">${items.map(([kind, { id, name }, amount]) => `<span class="alt${name.length > 16 ? ' long' : ''}">${amount ? `<b>${amount}</b>` : ''}<img src="${src(kind, id)}" alt="">${esc(name)}</span>`).join('')}</div>`;
-    return `<div inert>${inside.map(({ verb, slots, maker, makers, box, more }) => {
+    const list = (items) => `<div class="alts">${items.map(([kind, { id, name }, amount]) => `<span class="alt">${amount ? `<b>${amount}</b>` : ''}<img src="${src(kind, id)}" alt="">${esc(name)}</span>`).join('')}</div>`;
+    return `<div inert>${inside.map(({ verb, slots, maker, makers, box, brief }) => {
       const goods = slots.map((slot) => list(slot.map((row) => ['good', model.goods.get(row.good), row.amount]))).join('<div class="and">+</div>');
       const by = makers.map((m) => `<div class="maker" aria-pressed="${m === maker}">${makerHtml(m)}</div>`).join('');
-      if (verb) return head(verb, more) + goods + `<div class="makers">${by || box.rows.map(gatherHtml).join('')}</div>`;
+      if (verb) return head(verb, brief?.more) + goods + `<div class="makers">${by || brief.rows.map(gatherHtml).join('')}</div>`;
       return (goods && head('Used in') + goods) + (box ? head(box.title) + list(box.rows.map((row) => ['species', model.species.get(row.species)])) : '');
     }).join('')}</div>`;
   }
@@ -233,7 +245,7 @@ export function createGraph({ model, nodes, edges, viewport }) {
     const good = key.slice(0, key.lastIndexOf('/?')).split(/[:/]/).pop();
     const amounts = place.versions.map((v) => v.amount);
     const badge = place.main && Math.max(...amounts) > 1 ? range(Math.min(...amounts), Math.max(...amounts)) : null;
-    return `<div class="row slim${split ? ' split' : ''}" data-key="${esc(key)}"><a href="${link('good', place.good)}" data-tip="place:${good}:${place.id}">${icon('good', place.good, badge)}<span class="name">${esc(place.name)}</span>${place.main ? '' : `<span class="yields">${chances(place)}</span>`}</a></div>`;
+    return `<div class="row slim${split ? ' split' : ''}" data-key="${esc(key)}"><div tabindex="0" data-tip="place:${good}:${place.id}">${icon('good', place.good, badge)}<span class="name">${esc(place.name)}</span>${place.main ? '' : `<span class="yields">${chances(place)}</span>`}</div></div>`;
   }
 
   /** A building that gathers a good: below its places, or on its own if it needs none. */
@@ -249,6 +261,19 @@ export function createGraph({ model, nodes, edges, viewport }) {
   }
 
   /** Lights the route from a hovered row back to the centre, each line in the color of the good that travels to that row. */
+  let pointed = null; // the building that is pointed at
+  /** Has the headers of the ingredients say how much the building `el` needs, or the chosen one if none is pointed at. */
+  function showAmounts(el = null) {
+    if (el === pointed) return;
+    for (const at of [pointed, el]) {
+      const stack = at && shown.get(at.parentElement?.dataset.node)?.find((s) => s.maker);
+      if (!stack) continue;
+      const { amounts } = (at === el && stack.makers.find((m) => at.dataset.maker === `${stack.good}:${m.building.id}`)) || stack.maker;
+      for (const { key, slot, good } of stack.slots.flat()) cards.get(`${key}|header`)?.el.querySelector('.count').replaceChildren(amounts[slot][good]);
+    }
+    pointed = el;
+  }
+
   function traceRow(el) {
     const { key, root, good } = el?.dataset ?? {};
     const passes = (k) => Boolean(key) && (key === k || key.startsWith(`${k}/`));
@@ -269,7 +294,7 @@ export function createGraph({ model, nodes, edges, viewport }) {
   return {
     showTree,
     preview,
-    trace: (target) => traceRow(target?.closest('.row')),
+    trace: (target) => { traceRow(target?.closest('.row')); showAmounts(target?.closest('.maker')); },
   };
 }
 
