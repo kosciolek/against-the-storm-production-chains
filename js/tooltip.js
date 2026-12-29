@@ -1,6 +1,6 @@
 // One tooltip for every element with data-tip="kind:id[:id]".
 
-import { CATEGORY, KIND, chances, clock, esc, makersLabel, percent, range, src, stars } from './html.js';
+import { CATEGORY, KIND, chances, clock, esc, ingredients, makersLabel, percent, range, src, stars, versus } from './html.js';
 
 export function createTooltip({ model, el, viewport, preview }) {
   let target = null;
@@ -39,8 +39,9 @@ export function createTooltip({ model, el, viewport, preview }) {
       return `<h3 class="caps">${esc(place.name)}</h3><p>Each harvest gives ${most > 1 ? `${range(Math.min(...amounts), most)} ` : ''}${goodName(place.good)}${place.versions.some((v) => v.drops.length) ? ', plus' : ''}:</p>${versions.join('')}`;
     },
     maker(good, id) {
-      const m = model.recipe(good).makers.find((x) => x.building.id === id);
-      return `<h3 class="caps">${esc(m.building.name)}</h3><div class="label">${m.amount} ${goodName(good)} in ${clock(m.time)}</div><ul><li>${stars(m.stars)}</li></ul>`;
+      const { makers, slots } = model.recipe(good);
+      const m = makers.find((x) => x.building.id === id);
+      return `<h3 class="caps">${esc(m.building.name)}</h3><div class="label">${m.amount} ${goodName(good)} in ${clock(m.time)}${versus(makers, m, (x) => x.amount, true)}</div>${stars(m.stars)}${ingredients(model, slots, (i, x) => m.amounts[i][x], (i, x) => versus(makers, m, (other) => other.amounts[i][x]))}`;
     },
     slot(all) {
       return `<h3 class="caps">Any one of</h3><ul>${all.split(',').map((x) => x.split('.')).map(([n, id]) => line('good', id, `${n} ${goodName(id)}`)).join('')}</ul>`;
@@ -79,8 +80,8 @@ export function createTooltip({ model, el, viewport, preview }) {
   document.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && !quiet) show(e.target.closest?.('[data-tip]')); });
   document.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) show(e.target.closest('[data-tip]')); });
   document.addEventListener('focusout', (e) => { if (target?.contains(e.target) && !target.matches(':hover')) hide(); });
-  // The places in the panel lead nowhere, so a tap opens their popup.
-  document.addEventListener('click', (e) => { const el = e.target.closest?.('button[data-tip^="place:"]'); if (el) show(el); });
+  // The places in the panel and the buildings in the tree lead nowhere, so a tap opens their popup.
+  document.addEventListener('click', (e) => { const el = e.target.closest?.('button:is([data-tip^="place:"], [data-tip^="maker:"])'); if (el) show(el); });
   // Buttons act in place, so their popup stays; links lead elsewhere and the stage starts to move.
   document.addEventListener('pointerdown', (e) => { if (!e.target.closest?.('button[data-tip]')) hide(); }, { capture: true, passive: true });
   for (const type of ['wheel', 'scroll']) document.addEventListener(type, hide, { capture: true, passive: true });

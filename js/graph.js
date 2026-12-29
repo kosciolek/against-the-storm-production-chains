@@ -3,11 +3,12 @@
 import { COLORS } from './colors.js';
 import { carries, nodeOf, ports, SIZE } from './layout.js';
 import { animate, during, mix, pace } from './motion.js';
-import { chances, clock, esc, icon, link, range, src, stars } from './html.js';
+import { chances, clock, esc, icon, ingredients, link, listed, range, src, stars } from './html.js';
 
 const color = (good) => (good ? ` style="--good:${COLORS[good]}"` : '');
 
 const SLIDE = 28; // how far new nodes slide out from the node they belong to
+const HEAVY = 5000; // elements in a tree that takes the browser too long to draw for every frame: it changes at once
 const SVG = 'http://www.w3.org/2000/svg';
 
 export function createGraph({ model, nodes, edges, viewport }) {
@@ -26,7 +27,7 @@ export function createGraph({ model, nodes, edges, viewport }) {
    * What belongs to other new nodes comes out of the nearest node that was there before, and goes back the same way.
    * Returns how far the node `hold` moves, so that the view can move against it, and how long the change takes.
    */
-  function showTree(layout, { fresh = false, hold } = {}) {
+  function showTree(layout, { fresh = false, hold, brisk = false } = {}) {
     motion?.stop();
     shown = new Map(layout.groups.map(({ key, stacks }) => [key.split('|')[0], stacks]));
     if (fresh) {
@@ -93,7 +94,8 @@ export function createGraph({ model, nodes, edges, viewport }) {
       const parts = [...some].map(([node, { y, h }]) => [y + Math.min(h, others.get(node)?.h ?? 0), y + h]).filter(([top, bottom]) => bottom > top);
       return parts.length ? Math.max(...parts.map(([, bottom]) => bottom)) - Math.min(...parts.map(([top]) => top)) : 0;
     };
-    const ms = fresh ? undefined : pace(Math.max(only(after, before), only(before, after)));
+    const heavy = nodes.getElementsByTagName('*').length > HEAVY;
+    const ms = fresh ? undefined : heavy ? 0 : pace(Math.max(only(after, before), only(before, after)), brisk);
     motion = animate((e, t) => {
       places = new Map([...after].map(([node, at]) => [node, mix(from.get(node), at, e)]));
       const fade = ({ start, end, gone, cut }) => start + (end - start) * (fresh ? t : gone ? (cut ? during(t, 0.5, 1) : during(t, 0, 0.45)) : cut ? during(t, 0, 0.3) : during(t, 0.2, 0.85));
@@ -167,11 +169,7 @@ export function createGraph({ model, nodes, edges, viewport }) {
         el.querySelector('.fold')?.setAttribute('aria-expanded', card ?? behind);
       }
       else if (b.part === 'head') put(`${stack.key}|head`, node, 'head', `<h3>${stack.verb}</h3>`, b);
-      else if (b.part === 'makers') {
-        const el = put(`${stack.key}|makers`, node, 'makers', makersHtml(stack), b);
-        el.dataset.node = node;
-        [...el.children].forEach((x, i) => x.setAttribute('aria-pressed', stack.makers[i] === stack.maker));
-      }
+      else if (b.part === 'makers') put(`${stack.key}|makers`, node, 'makers', makersHtml(stack), b);
       else put(`${stack.key}|box`, node, 'frame box', boxHtml(b.box), b);
     }
     const center = cards.get('center').el;
@@ -192,15 +190,14 @@ export function createGraph({ model, nodes, edges, viewport }) {
     return `<header style="--s:42px">${icon(kind, id)}<h2 class="caps">${esc(subject.name)}</h2></header>${items.join('')}`;
   }
 
-  /** The bar at the top of a node, which opens and closes its card: how much of which good is needed, and small icons of what it is made of or used for. The button beside it shows only what is behind the node. */
-  function headerHtml(node, { side, stack: { good, header: { slots, amount, behind, card } } }) {
+  /** The bar at the top of a node, which opens and closes its card: the good, and small icons of what it is made of or used for. The button beside it shows only what is behind the node. */
+  function headerHtml(node, { side, stack: { good, header: { slots, behind, card } } }) {
     const name = esc(model.goods.get(good).name);
     const minis = slots.map((rows) => `<span>${rows.map((r) => `<img src="${r.good ? src('good', r.good) : src('species', r.species)}" alt="" draggable="false">`).join('')}</span>`).join(side === 'up' ? '<i>+</i>' : '<i></i>');
     const ways = [behind, card].filter((x) => x !== undefined).length;
     const stubs = [...ports(slots.map((slot) => slot.filter((r) => r.good)).filter((slot) => slot.length), SIZE.header / 2, SIZE.header)].map(([r, y]) => `<i style="top:${y.toFixed(1)}px;--good:${COLORS[r.good]}"></i>`).join('');
     const arrow = behind === undefined ? '' : `<button type="button" class="arrow" data-fold="${esc(node)}" aria-label="${side === 'up' ? 'Ingredients' : 'Uses'} of ${name}">${stubs}<img src="assets/ui/arrow.svg" alt="" draggable="false"></button>`;
-    const count = amount ? `<span class="count">${amount}</span>` : '';
-    const what = `${count}${icon('good', good)}<span class="name">${name}</span>`;
+    const what = `${icon('good', good)}<span class="name">${name}</span>`;
     const main = ways
       ? `<button type="button" class="fold" data-fold="${esc(node)}${card === undefined ? '' : '|card'}" aria-label="${side === 'up' ? 'How to get' : card === undefined ? 'Uses of' : 'Who wants'} ${name}">${what}<span class="minis">${minis}</span></button>`
       : `<div tabindex="0">${what}</div>`; // nothing more to show
@@ -216,7 +213,7 @@ export function createGraph({ model, nodes, edges, viewport }) {
   const moreHtml = ({ count, icons }) => `<span class="pile">${icons.map(([kind, id]) => `<img src="${src(kind, id)}" alt="" draggable="false">`).join('')}</span><span class="count">${count} more</span>`;
 
   function makersHtml(stack) {
-    return stack.makers.map((m) => `<button type="button" class="maker" data-maker="${stack.good}:${m.building.id}" data-tip="maker:${stack.good}:${m.building.id}" aria-label="Show amounts for ${esc(m.building.name)}: ${m.amount} in ${clock(m.time)}">${makerHtml(m)}</button>`).join('');
+    return stack.makers.map((m) => `<button type="button" class="maker" data-tip="maker:${stack.good}:${m.building.id}">${makerHtml(m)}</button>`).join('');
   }
   const makerHtml = (m) => `<img src="${src('building', m.building.id)}" alt="" draggable="false"><span>${esc(m.building.name)}</span><span class="yields">${m.amount} in ${clock(m.time)}</span>${stars(m.stars)}`;
 
@@ -225,12 +222,12 @@ export function createGraph({ model, nodes, edges, viewport }) {
     const [{ type, inside, header }] = shown.get(node);
     if (type !== 'line' || (header.card === undefined && header.behind)) return null;
     const head = (text, more) => `<div class="head"><h3>${text}</h3>${more ? `<span class="more">${moreHtml(more)}</span>` : ''}</div>`;
-    const list = (items) => `<div class="alts">${items.map(([kind, { id, name }, amount]) => `<span class="alt">${amount ? `<b>${amount}</b>` : ''}<img src="${src(kind, id)}" alt="">${esc(name)}</span>`).join('')}</div>`;
-    return `<div inert>${inside.map(({ verb, slots, maker, makers, box, brief }) => {
-      const goods = slots.map((slot) => list(slot.map((row) => ['good', model.goods.get(row.good), row.amount]))).join('<div class="and">+</div>');
-      const by = makers.map((m) => `<div class="maker" aria-pressed="${m === maker}">${makerHtml(m)}</div>`).join('');
+    return `<div inert>${inside.map(({ verb, slots, makers, box, brief }) => {
+      const amount = (i, good) => { const all = makers.map((m) => m.amounts[i][good]); return all.length ? range(Math.min(...all), Math.max(...all)) : null; }; // depends on the building
+      const goods = ingredients(model, slots.map((slot) => slot.map((row) => row.good)), amount);
+      const by = makers.map((m) => `<div class="maker">${makerHtml(m)}</div>`).join('');
       if (verb) return head(verb, brief?.more) + goods + `<div class="makers">${by || brief.rows.map(gatherHtml).join('')}</div>`;
-      return (goods && head('Used in') + goods) + (box ? head(box.title) + list(box.rows.map((row) => ['species', model.species.get(row.species)])) : '');
+      return (goods && head('Used in') + goods) + (box ? head(box.title) + listed(box.rows.map((row) => ['species', model.species.get(row.species)])) : '');
     }).join('')}</div>`;
   }
 
@@ -261,19 +258,6 @@ export function createGraph({ model, nodes, edges, viewport }) {
   }
 
   /** Lights the route from a hovered row back to the centre, each line in the color of the good that travels to that row. */
-  let pointed = null; // the building that is pointed at
-  /** Has the headers of the ingredients say how much the building `el` needs, or the chosen one if none is pointed at. */
-  function showAmounts(el = null) {
-    if (el === pointed) return;
-    for (const at of [pointed, el]) {
-      const stack = at && shown.get(at.parentElement?.dataset.node)?.find((s) => s.maker);
-      if (!stack) continue;
-      const { amounts } = (at === el && stack.makers.find((m) => at.dataset.maker === `${stack.good}:${m.building.id}`)) || stack.maker;
-      for (const { key, slot, good } of stack.slots.flat()) cards.get(`${key}|header`)?.el.querySelector('.count').replaceChildren(amounts[slot][good]);
-    }
-    pointed = el;
-  }
-
   function traceRow(el) {
     const { key, root, good } = el?.dataset ?? {};
     const passes = (k) => Boolean(key) && (key === k || key.startsWith(`${k}/`));
@@ -294,7 +278,7 @@ export function createGraph({ model, nodes, edges, viewport }) {
   return {
     showTree,
     preview,
-    trace: (target) => { traceRow(target?.closest('.row')); showAmounts(target?.closest('.maker')); },
+    trace: (target) => traceRow(target?.closest('.row')),
   };
 }
 

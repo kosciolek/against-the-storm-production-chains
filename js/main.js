@@ -1,5 +1,5 @@
 import { buildModel } from './model.js';
-import { SIZE, buildTree, layoutTree } from './layout.js';
+import { buildTree, layoutTree, nextLevel, SIZE } from './layout.js';
 import { createViewport } from './viewport.js';
 import { createGraph } from './graph.js';
 import { createCodex } from './codex.js';
@@ -23,7 +23,7 @@ async function start() {
   const world = $('#world');
   const details = $('#details');
   const known = { good: model.goods, building: model.buildings, species: model.species };
-  const state = { focus: null, open: new Set(), makers: new Map(), detailsOpen: !narrow.matches, layout: null, whole: false }; // open: the expanded nodes, whole: whether all of the tree was asked for
+  const state = { focus: null, open: new Set(), detailsOpen: !narrow.matches, layout: null, next: [], whole: false }; // open: the expanded nodes, next: what Expand One opens, whole: whether all of the tree was asked for
   let byKey = false; // whether a link was followed with the keyboard, so that the focus has to move to the new page
   let tabbed = false; // whether the last thing pressed was Tab
 
@@ -45,9 +45,10 @@ async function start() {
   const tooltip = createTooltip({ model, el: $('#tooltip'), viewport, preview: graph.preview });
 
   /** Draws the tree. The node `hold` stays where it is on the screen, and everything else moves around it. Returns how long that takes. */
-  function draw({ all, ...how } = {}) {
-    const tree = buildTree(model, state.focus, { open: state.open, all, makers: state.makers });
-    if (all) for (const key of tree.open) state.open.add(key);
+  function draw(how) {
+    const tree = buildTree(model, state.focus, { open: state.open });
+    state.next = nextLevel(tree);
+    $('#expand-one').setAttribute('aria-disabled', !state.next.length);
     state.layout = layoutTree(tree);
     const { held, ms } = graph.showTree(state.layout, how);
     if (held) viewport.hold(held, ms);
@@ -158,33 +159,34 @@ async function start() {
         if (!card) state.open.delete(kept);
       }
     }
-    draw({ hold });
+    draw({ hold, brisk: !folds[0].endsWith('|card') }); // one-line nodes are easier to follow than cards
     remember();
   }
-  /** Collapses every node and shows all that is left, or expands every good once. */
-  function toggleAll(all) {
-    if (!all) state.open = new Set();
-    const ms = draw({ all });
-    fit({ whole: !all, glide: ms }); // together with the tree
+  /** Closes every node, forgets what was open and shows all that is left. */
+  function collapseAll() {
+    state.open = new Set();
+    const ms = draw();
+    fit({ whole: true, glide: ms }); // together with the tree
     remember();
   }
-  $('#collapse-all').addEventListener('click', () => toggleAll(false));
-  $('#expand-all').addEventListener('click', () => toggleAll(true));
+  /** Opens the next level of the tree, or the rest of a level that is partly open. Shows the whole tree as long as it is readable. */
+  function expandOne() {
+    for (const key of state.next) state.open.add(key);
+    const ms = draw({ hold: 'center' });
+    if (viewport.scaleFor(state.layout.bounds) >= 0.6) fit({ whole: true, glide: ms });
+    remember();
+  }
+  $('#collapse-all').addEventListener('click', collapseAll);
+  $('#expand-one').addEventListener('click', expandOne);
   $('#fit-view').addEventListener('click', () => fit({ whole: true }));
 
   $('#nodes').addEventListener('click', (e) => {
-    const maker = e.target.closest('[data-maker]');
     const header = e.target.closest('[data-fold]');
     const root = e.target.closest('[data-root] > button')?.parentElement.dataset.root; // a good in the list of a building or species: both its sides
     if (header) toggle([header.dataset.fold]);
     else if (root) toggle([`up:${root}`, `down:${root}`].map((k) => $(`.fold:is([data-fold="${k}"], [data-fold="${k}|card"])`)?.dataset.fold).filter(Boolean), 'center');
     if (header || root) tooltip.hush(e);
     else if (!e.detail) tooltip.hide(); // from the keyboard: the popup of the focused row would cover what moves there
-    if (maker) {
-      const [good, building] = maker.dataset.maker.split(':');
-      state.makers.set(good, building);
-      draw();
-    }
   });
   stage.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && !viewport.dragging) graph.trace(e.target); });
   stage.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') graph.trace(null); });
