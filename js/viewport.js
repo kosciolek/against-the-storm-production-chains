@@ -60,6 +60,9 @@ export function createViewport(stage, world, insets) {
     /** Whether the stage is held. */
     get dragging() { return pointers.size > 0; },
     get touched() { return touched; },
+    get now() { return { ...view, touched }; },
+    /** Goes back to what `now` was. */
+    restore({ touched: before, ...then }) { view = then; touched = before; apply(true); },
     /** Where an element is in the tree, even while the view still glides. */
     spot(el) {
       const [r, origin] = [el.getBoundingClientRect(), world.getBoundingClientRect()];

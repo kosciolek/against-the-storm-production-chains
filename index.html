@@ -46,10 +46,18 @@
   </aside>
   <button id="open-details" class="btn" type="button" hidden>Details</button>
 
+  <div id="bar">
   <div id="zoom" role="group" aria-label="Zoom">
     <button type="button" data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button>
     <button type="button" data-zoom="fit" aria-label="Fit to screen" title="Fit to screen">Fit</button>
     <button type="button" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button>
+  </div>
+  <button id="collapse-all" type="button" hidden>Collapse all</button>
+  <div id="variants" hidden role="group" aria-label="Variant of collapsed nodes">
+    <button type="button" data-variant="a" title="One line. What lies behind it is hidden, too">A</button>
+    <button type="button" data-variant="b" title="One line. The chain goes on behind it">B</button>
+    <button type="button" data-variant="c" title="One line with small icons of the ingredients. The chain goes on behind it">C</button>
+  </div>
   </div>
 
   <div id="tooltip" class="frame" role="tooltip" hidden></div>

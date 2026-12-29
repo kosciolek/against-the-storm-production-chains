@@ -24,13 +24,15 @@ export function createGraph({ model, nodes, edges, world }) {
     if (el.source !== html) { el.innerHTML = html; el.source = html; }
     el.style.cssText = `width:${w}px;height:${h}px;transform:translate(${x}px,${y}px)`;
     seen.add(key);
+    return el;
   }
 
   function showTree(layout, fresh) {
     if (fresh) clear();
     world.classList.toggle('moves', !fresh);
     const seen = new Set();
-    for (const g of layout.groups) put(g.key, g.either ? 'group either' : 'group', '', g, seen);
+    for (const g of layout.groups) put(g.key, g.either ? 'group either' : `group${g.stacks[0].type === 'line' ? ' thin' : ''}`, '', g, seen);
+    for (const f of layout.folds) if (!f.line) put(`${f.key}|fold`, 'fold', foldHtml(f), f, seen);
     const { focus, rows: [root] } = layout.center;
     if (focus.kind === 'good') { // an outline around the recipe the page is about, its icon above, and the arrow for the uses
       put('center', 'main', '', layout.center, seen);
@@ -40,7 +42,8 @@ export function createGraph({ model, nodes, edges, world }) {
     }
     for (const b of layout.boxes) {
       if (b.part === 'list') put('center', 'frame window center-list', listHtml(b), b, seen);
-      else if (b.part === 'head') put(`${b.stack.key}|head`, `head${b.stack.main ? ' big' : ''}`, headHtml(b.stack), b, seen);
+      else if (b.part === 'line') put(`${b.stack.key}|one`, 'one-line', lineHtml(b.stack), b, seen);
+      else if (b.part === 'head') put(`${b.stack.key}|head`, `head${b.stack.main ? ' big' : ''}`, headHtml(b.stack), b, seen).dataset.fold = b.stack.main || !layout.folds.length ? '' : b.stack.key.split('|')[0];
       else if (b.part === 'makers') {
         const key = `${b.stack.key}|makers`;
         put(key, 'makers', makersHtml(b.stack), b, seen);
@@ -77,6 +80,28 @@ export function createGraph({ model, nodes, edges, world }) {
       return `<div class="row" data-good="${row.good}" data-root="${row.good}"${color(row.good)}>${rootToggles(row)}<a href="${link('good', row.good)}" data-tip="good:${row.good}">${icon('good', row.good, amount && range(amount, most))}<span><span class="name">${esc(model.goods.get(row.good).name)}</span>${sub && `<span class="label">${sub}</span>`}${row.recipe?.note ? `<span class="label note">${esc(row.recipe.note)}</span>` : ''}</span></a></div>`;
     });
     return `<header style="--s:42px">${icon(kind, id)}<h2 class="caps">${esc(subject.name)}</h2></header>${items.join('')}`;
+  }
+
+  /** Collapses a node into one line. */
+  function foldHtml({ key, good, side }) {
+    const label = `Collapse ${side === 'up' ? 'how to get' : 'uses of'} ${esc(model.goods.get(good).name)} into one line`;
+    return `<button type="button" data-fold="${esc(key)}" aria-label="${label}" title="${label}"></button>`;
+  }
+
+  /** A collapsed node: the good, and depending on the variant how much is hidden behind it or its ingredients as small icons. */
+  function lineHtml({ key, good, side, variant, hidden, stacks, rows }) {
+    const name = esc(model.goods.get(good).name);
+    const uses = rows.filter((row) => row.good).length;
+    const count = (n, one, more) => `${n} ${n === 1 ? one : more}`;
+    let more = '';
+    if (side === 'down') more = `<span class="more">${uses ? count(uses, 'use', 'uses') : `for ${rows.length} species`}</span>`;
+    else if (variant === 'a' && hidden) more = `<span class="more">+${hidden}</span>`;
+    else if (variant === 'c') {
+      const made = stacks.find((s) => s.type === 'ingredients');
+      const slots = made?.boxes.map((b) => `<span class="slot-icons">${b.rows.map((row) => `<img src="${src('good', row.good)}" alt="${esc(model.goods.get(row.good).name)}" draggable="false">`).join('')}</span>`).join('<i>+</i>');
+      more = `<span class="minis">${slots ?? '<span class="more">Gather</span>'}</span>`;
+    }
+    return `<div class="row one" data-key="${esc(key)}/~" data-good="${good}"${color(good)}><button type="button" data-unfold="${esc(key)}" data-tip="good:${good}" aria-expanded="false" aria-label="Show ${side === 'up' ? 'how to get' : 'uses of'} ${name}">${icon('good', good)}<span class="name">${name}</span>${more}</button></div>`;
   }
 
   /** How a good is obtained. Only the main recipe says the name, smaller if it is long. Elsewhere the line leads to it. */

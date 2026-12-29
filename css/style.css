@@ -137,6 +137,23 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .maker[aria-pressed="true"] { background: rgb(233 169 47 / .24); }
 .maker[aria-pressed="true"] img:first-child { opacity: 1; box-shadow: 0 0 0 1px var(--gold); }
 
+/* a node collapsed into one line, and the button for that */
+.group.thin { background: rgb(5 9 13 / .82); }
+.row.one { height: 24px; }
+.one button { display: flex; align-items: center; gap: 9px; width: calc(100% + 16px); height: 38px; margin: 0 -8px; padding: 0 8px; border-radius: 7px; text-align: left; --s: 26px; }
+.one button:hover { background: rgb(233 169 47 / .16); }
+.one .name { font-size: 15px; white-space: nowrap; }
+.one .more { margin-left: auto; font: 500 12.5px/1 var(--label); color: var(--ink-dim); white-space: nowrap; }
+.minis { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.minis i { color: var(--gold); font: 700 13px/1 var(--serif); }
+.slot-icons { display: flex; gap: 2px; }
+.slot-icons img { width: 18px; height: 18px; object-fit: cover; box-shadow: 0 0 0 1px #000; }
+.fold { z-index: 3; }
+.fold button { position: relative; width: 22px; height: 22px; background: url(../assets/ui/circle-button.webp) center / contain; filter: brightness(1.3); opacity: .75; }
+.fold button::before { content: ""; position: absolute; left: 7px; top: 10px; width: 8px; height: 2px; background: var(--ink); }
+.fold button:hover, .fold button:focus-visible { filter: brightness(1.8); opacity: 1; }
+.head[data-fold]:not([data-fold=""]):hover { color: var(--gold); }
+
 /* the recipe a page is about */
 .main { z-index: -1; pointer-events: none; border-radius: 10px; background: rgb(0 0 0 / .3); box-shadow: 0 0 0 3px var(--good), 0 0 0 5px rgb(4 8 11 / .6), 0 0 26px 4px rgb(0 0 0 / .55); }
 .main:focus-visible { outline-offset: 7px; }
@@ -262,8 +279,16 @@ a.inline:hover, .chip:hover, .places a:hover { color: var(--gold); }
 .found span { white-space: nowrap; color: var(--ink-dim); font-family: var(--label); }
 
 /* ---- floating bits ---- */
-body:not(.focused) #zoom { display: none; }
-#zoom { position: fixed; z-index: 4; bottom: 20px; left: calc(var(--codex) + 26px); display: flex; gap: 8px; }
+body:not(.focused) #bar { display: none; }
+#bar { position: fixed; z-index: 4; bottom: 20px; left: calc(var(--codex) + 26px); display: flex; align-items: center; gap: 14px; }
+#zoom { display: flex; gap: 8px; }
+#variants:not([hidden]) { display: flex; padding: 2px; }
+#collapse-all, #variants { border-radius: 17px; background: rgb(6 11 16 / .8); box-shadow: 0 0 0 1px #000, 0 0 0 2px #6e5a3a; }
+#collapse-all { height: 34px; padding: 0 14px; font: 500 14px/34px var(--label); white-space: nowrap; }
+#collapse-all:hover { color: var(--gold); }
+#variants button { width: 32px; height: 30px; border-radius: 15px; font: 500 14px/30px var(--label); color: var(--ink-dim); }
+#variants button:hover { color: var(--ink); }
+#variants button[aria-pressed="true"] { background: rgb(233 169 47 / .26); color: var(--ink); box-shadow: inset 0 0 0 1px rgb(233 169 47 / .55); }
 #zoom button { width: 44px; height: 44px; font: 500 16px/40px var(--label); background: url(../assets/ui/circle-button.webp) center / contain; }
 #zoom button:hover { filter: brightness(1.6); }
 #tooltip { position: fixed; z-index: 20; max-width: 320px; padding: 16px 20px 18px; pointer-events: none; font-size: 15px; line-height: 1.3; --img: url(../assets/ui/tooltip.webp); --slice: 32 40 38 40 fill; --bw: 24px 30px 28px; --out: -7px; }
@@ -295,9 +320,11 @@ body:not(.focused) #zoom { display: none; }
   .side-panel.right { padding: 28px 6px 12px 22px; }
   .recipe, .grid { zoom: .82; }
   .toggle::after { content: ""; position: absolute; inset: -6px; }
-  .has-details #zoom { bottom: calc(58vh + 6px); bottom: calc(58dvh + 6px); }
+  .has-details #bar { bottom: calc(58vh + 6px); bottom: calc(58dvh + 6px); }
   .about { padding: 14px 44px 14px 18px; gap: 20px; }
-  #zoom { left: 14px; bottom: 16px; }
+  #bar { left: 14px; bottom: 16px; gap: 9px; }
+  #collapse-all { padding: 0 10px; font-size: 13px; }
+  #variants button { width: 26px; }
   #zoom [data-zoom="in"], #zoom [data-zoom="out"] { display: none; }
 }
 /* The recipe rows have a fixed size, so they shrink with the panel. */

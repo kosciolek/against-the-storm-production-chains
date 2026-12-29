@@ -359,3 +359,31 @@ test('lines never cross or run on top of each other', () => {
     }
   }
 });
+
+test('nodes collapse into one line, in three variants', () => {
+  const behind = (stacks, side) => stacks.flatMap((s) => (s.rows ?? s.boxes.flatMap((b) => b.rows)).filter((row) => row[side]));
+  for (const variant of ['a', 'b', 'c']) for (const focus of focuses) {
+    const full = lay(focus);
+    const some = new Map(full.folds.filter((_, i) => i % 3 === 0).map((f) => [`${f.key}|line`, true]));
+    for (const options of [{ lines: true, variant }, { toggled: some, variant }]) {
+      const id = `${variant} ${focus.id}${options.lines ? '' : ', some'}`;
+      const { boxes, groups, edges, folds, bounds } = layoutTree(buildTree(model, focus, options));
+      const nodes = groups.filter((g) => !g.either);
+      assertNoOverlap(nodes, id);
+      const lines = boxes.filter((b) => b.part === 'line');
+      assert.equal(lines.length, folds.filter((f) => f.line).length, id);
+      if (options.lines) assert.equal(lines.length, folds.length, `${id}: all but the main recipe`);
+      if (options.lines) assert.ok(bounds.h <= full.bounds.h + 1, `${id}: not taller than before`);
+      for (const { stack } of lines) {
+        const next = behind([stack], stack.side).map((row) => row.key);
+        const drawn = edges.filter((e) => next.some((key) => e.key.startsWith(key)));
+        assert.equal(drawn.length > 0, variant !== 'a' && next.length > 0, `${id}: ${stack.key}`);
+        assert.equal(stack.hidden > 0, variant === 'a' && next.length > 0, `${id}: ${stack.key} counts what it hides`);
+      }
+      for (const e of edges) for (const g of nodes) {
+        const through = e.mid > g.x - 8 && e.mid < g.x + g.w + 8 && Math.min(e.y1, e.y2) < g.y + g.h && Math.max(e.y1, e.y2) > g.y && e.y1 !== e.y2;
+        assert.ok(!through, `${id}: ${e.key} runs through a node`);
+      }
+    }
+  }
+});

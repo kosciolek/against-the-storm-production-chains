@@ -2,7 +2,8 @@
 
 export const SIZE = {
   row: 46, slim: 28, split: 11, boxPad: 9, title: 26, head: 26, headGap: 4, groupPad: 10, boxWidth: { up: 300, down: 224 }, maker: 25, join: 32, stackGap: 32, orGap: 44,
-  arrow: { row: 22, center: 16 }, gap: 104, lane: 20, corner: 14, // how far arrows stick out, and room between columns, plus one lane for each line that has to bend
+  arrow: { row: 22, center: 16 }, gap: 104, lane: 20, corner: 14, step: 18, // how far arrows stick out, and room between columns, plus one lane for each line that has to bend
+  line: { h: 24, w: 210, wide: 312 }, fold: 22, // a node collapsed into one line, and the button for that
   mainHead: 36, badge: { w: 212, h: 200, gap: 36, frame: 4 }, centerRow: 66, centerWidth: 290, centerPad: { top: 64, bottom: 30 },
 };
 const CATEGORIES = ['food', 'consumable', 'building', 'crafting', 'fuel', 'trade'];
@@ -14,7 +15,7 @@ const CATEGORIES = ['food', 'consumable', 'building', 'crafting', 'fuel', 'trade
  * options: toggled   Map of row key -> true (opened by hand) or false (closed by hand)
  *          makers    Map of good -> building id whose amounts to show
  */
-export function buildTree(model, focus, { toggled = new Map(), makers = new Map() } = {}) {
+export function buildTree(model, focus, { toggled = new Map(), makers = new Map(), lines = false, variant = null } = {}) {
   const center = { focus, rows: centerRows(model, focus) };
   const seeds = center.rows.map((r) => r.good);
 
@@ -30,7 +31,9 @@ export function buildTree(model, focus, { toggled = new Map(), makers = new Map(
         row[root ? `${side}Expandable` : 'expandable'] = stacks.length > 0 && !main;
         const auto = root || (!model.isRaw(row.good) && !opened.has(row.good));
         const open = stacks.length > 0 && (main || (toggled.get(key) ?? auto));
-        row[side] = open ? stacks : null;
+        const line = variant && !main && (toggled.get(`${key}|line`) ?? lines); // collapsed into one line
+        if (variant) row.step = SIZE.step;
+        row[side] = !open ? null : line ? [lineOf(stacks, row, key, side, variant)] : stacks;
         if (auto) opened.add(row.good);
         if (!open && !auto) continue; // what was closed by hand counts as open, so that it does not open somewhere else instead
         for (const stack of stacks) for (const box of stack.boxes) for (const child of box.rows) if (child.good) next.push({ row: child, key: child.key });
@@ -40,6 +43,13 @@ export function buildTree(model, focus, { toggled = new Map(), makers = new Map(
   }
   return { center };
 }
+
+/** All ways to get or use a good, as one line. In variant a, what lies behind is hidden; otherwise it hangs on the line. */
+function lineOf(stacks, { good }, key, side, variant) {
+  return { type: 'line', key, good, side, variant, makers: [], boxes: [], stacks, rows: stacks.flatMap((s) => s.boxes).flatMap((b) => b.rows) };
+}
+const nodesBehind = (rows, side) => rows.reduce((sum, row) => sum + (row[side] ? 1 + nodesBehind(rowsOf(row[side]), side) : 0), 0);
+const rowsOf = (stacks) => stacks.flatMap((s) => s.rows ?? s.boxes.flatMap((b) => b.rows));
 
 function centerRows(model, focus) {
   if (focus.kind === 'good') return [{ good: focus.id }];
@@ -100,8 +110,25 @@ export function carries(edge, row) {
 
 // ---- tree positions -------------------------------------------------------------------------
 
-/** Sizes a stack and everything behind it. Offsets are relative to the vertical centre of its cards; `lead` is the label above them. */
-function measure(stack, side) {
+const widthOf = (stack, side) => (stack.type !== 'line' ? SIZE.boxWidth[side] : stack.variant === 'c' && side === 'up' ? SIZE.line.wide : SIZE.line.w);
+/** How wide each column is, from the centre outwards: as wide as its widest node. */
+function columnsOf(rows, side) {
+  const stacks = rows.flatMap((row) => row[side] ?? []);
+  if (!stacks.length) return [];
+  return [Math.max(...stacks.map((s) => widthOf(s, side))), ...columnsOf(rowsOf(stacks.filter((s) => s.variant !== 'a')), side)];
+}
+
+/** Sizes a stack, `w` wide, and everything behind it. `columns` are the widths of its own column and of those behind. Offsets are relative to the vertical centre of its cards; `lead` is the label above them. */
+function measure(stack, side, w, columns) {
+  if (stack.type === 'line') {
+    const half = SIZE.line.h / 2;
+    const rows = stack.variant === 'a' ? [] : stack.rows.filter((row) => row[side]);
+    stack.hidden = stack.variant === 'a' ? nodesBehind(stack.rows, side) : 0;
+    const apart = Math.min(10, 28 / Math.max(1, rows.length - 1)); // their lines end side by side
+    const back = settle(rows.flatMap((row, i) => behind(row, side, (i - (rows.length - 1) / 2) * apart, columns.slice(1))));
+    const own = { from: -SIZE.groupPad, to: w + SIZE.groupPad, top: -half - SIZE.groupPad, bottom: half + SIZE.groupPad };
+    return { stack, w, column: columns[0], parts: [{ part: 'line', y: 0, h: SIZE.line.h }], rowY: new Map(), half, lead: 0, back, shape: [own, ...shapeOf(back, columns[0])] };
+  }
   const parts = [];
   const rowY = new Map();
   let y = 0;
@@ -129,9 +156,9 @@ function measure(stack, side) {
   const lead = stack.verb ? head + SIZE.headGap : 0;
   if (lead) parts.unshift({ part: 'head', y: -lead, h: head });
   const rows = stack.boxes.flatMap((b) => b.rows);
-  const back = settle(rows.flatMap((row) => behind(row, side, rowY.get(row) - half)));
-  const own = { from: -SIZE.groupPad, to: SIZE.boxWidth[side] + SIZE.arrow.row, top: -half - lead - SIZE.groupPad, bottom: half + SIZE.groupPad };
-  return { stack, parts, rowY, half, lead, back, shape: [own, ...shapeOf(back, SIZE.boxWidth[side])] };
+  const back = settle(rows.flatMap((row) => behind(row, side, rowY.get(row) - half, columns.slice(1))));
+  const own = { from: -SIZE.groupPad, to: w + SIZE.arrow.row, top: -half - lead - SIZE.groupPad, bottom: half + SIZE.groupPad };
+  return { stack, w, column: columns[0], parts, rowY, half, lead, back, shape: [own, ...shapeOf(back, columns[0])] };
 }
 
 /**
@@ -146,8 +173,8 @@ function shapeOf({ kids, sections, reach }, width) {
 }
 
 /** The stacks behind a row. Together, with their labels, they want to be centred on the row's line, at the height `at`. */
-function behind(row, side, at) {
-  const nodes = (row[side] ?? []).map((stack) => measure(stack, side));
+function behind(row, side, at, columns) {
+  const nodes = (row[side] ?? []).map((stack) => measure(stack, side, widthOf(stack, side), columns));
   const above = (i) => (i ? SIZE.orGap + 2 * SIZE.groupPad + nodes[i].lead : 0);
   let top = at + ((nodes[0]?.lead ?? 0) - nodes.reduce((sum, n, i) => sum + above(i) + 2 * n.half, 0)) / 2;
   return nodes.map((node, i) => {
@@ -192,7 +219,10 @@ function route(kids) {
     const { at } = first;
     const [top, bottom] = [first.y - first.node.half - first.node.lead - pad, last.y + last.node.half + pad];
     const level = at > top + SIZE.corner && at < bottom - SIZE.corner;
-    return { row, nodes, pad, at, top, bottom, from: level ? at : (top + bottom) / 2, lane: 0 };
+    const middle = (top + bottom) / 2;
+    const step = row.step ?? 0; // far enough for a full curve
+    const from = level ? at : Math.abs(middle - at) >= step ? middle : at + (middle < at ? -step : step);
+    return { row, nodes, pad, at, top, bottom, from, lane: 0 };
   });
   for (let pass = 0; pass < sections.length; pass++) {
     sections.forEach((upper, i) => sections.slice(i + 1).forEach((lower) => {
@@ -208,10 +238,11 @@ export function layoutTree({ center }) {
   const boxes = [];
   const groups = []; // backdrops: one behind each node, and one around those that an OR joins
   const edges = [];
+  const folds = []; // the buttons that collapse a node into one line
   const spots = new Map(); // row key -> where the row is
 
   const place = (node, x, y, side) => {
-    const w = SIZE.boxWidth[side];
+    const { w } = node;
     const left = side === 'up' ? x - w : x;
     const top = y - node.half;
     for (const p of node.parts) boxes.push({ ...p, x: left, y: top + p.y, w, side, stack: node.stack });
@@ -220,28 +251,32 @@ export function layoutTree({ center }) {
       const line = row.slim ? SIZE.slim : SIZE.row;
       spots.set(row.key, { x: left, y: top + at - line / 2, w, h: line });
     }
-    connect(node.back, side === 'up' ? left : left + w, y, side, (row) => row.key);
+    const edge = side === 'up' ? left : left + w;
+    connect(node.back, side === 'up' ? x - node.column : x + node.column, edge, y, side, (row) => row.key, node.stack.type === 'line' ? SIZE.groupPad - 2 : SIZE.arrow.row);
   };
   /** Draws the nodes of a section, with their sides towards the centre at `x`. */
   const draw = ({ nodes, pad, top, bottom }, x, y, side) => {
-    const w = SIZE.boxWidth[side];
-    if (nodes.length > 1) groups.push({ key: `${nodes[0].node.stack.key}|either`, either: true, stacks: nodes.map((n) => n.node.stack), x: (side === 'up' ? x - w : x) - pad, y: y + top, w: w + 2 * pad, h: bottom - top });
+    const { w, stack } = nodes[0].node;
+    const around = { x: (side === 'up' ? x - w : x) - pad, y: y + top, w: w + 2 * pad, h: bottom - top };
+    const key = stack.key.split('|')[0];
+    spots.set(`${key}|line`, around);
+    if (!stack.main) folds.push({ key, good: stack.good, side, line: stack.type === 'line', x: (side === 'up' ? around.x : around.x + around.w) - SIZE.fold / 2, y: around.y - SIZE.fold / 2, w: SIZE.fold, h: SIZE.fold });
+    if (nodes.length > 1) groups.push({ key: `${nodes[0].node.stack.key}|either`, either: true, stacks: nodes.map((n) => n.node.stack), ...around });
     for (const { node, y: offset } of nodes) place(node, x, y + offset, side);
   };
-  const connect = ({ sections, reach }, near, y, side, keyOf, arrow = SIZE.arrow.row) => {
+  const connect = ({ sections, reach }, near, edge, y, side, keyOf, arrow = SIZE.arrow.row) => {
     const out = side === 'up' ? -1 : 1;
     const far = near + out * reach;
-    const width = SIZE.boxWidth[side];
     for (const section of sections) {
       const { row, pad, at, from, lane, top, bottom } = section;
       edges.push({
-        side, key: keyOf(row), x1: far - out * pad, y1: y + from, x2: near, y2: y + at, end: near + out * (arrow + 2), mid: near + out * (SIZE.gap / 2 + SIZE.lane * lane),
-        outer: far + out * (width + pad), top: y + top, bottom: y + bottom,
+        side, key: keyOf(row), x1: far - out * pad, y1: y + from, x2: edge, y2: y + at, end: edge + out * (arrow + 2), mid: near + out * (SIZE.gap / 2 + SIZE.lane * lane),
+        outer: far + out * (section.nodes[0].node.w + pad), top: y + top, bottom: y + bottom,
       });
       draw(section, far, y, side);
     }
   };
-  const behindAll = (side, rowAt) => settle(center.rows.flatMap((row, i) => behind(row, side, rowAt(i))));
+  const behindAll = (side, rowAt) => settle(center.rows.flatMap((row, i) => behind(row, side, rowAt(i), columnsOf(center.rows, side))));
   let main;
   let badge; // the icon above the main recipe
   if (center.focus.kind === 'good') {
@@ -251,7 +286,7 @@ export function layoutTree({ center }) {
     badge = { x: -SIZE.badge.w / 2, y: main.y - SIZE.badge.gap - SIZE.badge.h, w: SIZE.badge.w, h: SIZE.badge.h };
     draw(own, w / 2, 0, 'up');
     spots.set(center.rows[0].downKey, main);
-    connect(behindAll('down', () => 0), main.x + main.w, 0, 'down', (row) => row.downKey, SIZE.arrow.center);
+    connect(behindAll('down', () => 0), main.x + main.w, main.x + main.w, 0, 'down', (row) => row.downKey, SIZE.arrow.center);
   } else {
     const [w, h] = [SIZE.centerWidth, SIZE.centerPad.top + center.rows.length * SIZE.centerRow + SIZE.centerPad.bottom];
     const rowAt = (i) => -h / 2 + SIZE.centerPad.top + (i + 0.5) * SIZE.centerRow;
@@ -259,10 +294,11 @@ export function layoutTree({ center }) {
     boxes.push({ ...main, side: 'center', part: 'list', focus: center.focus, rows: center.rows });
     for (const side of ['up', 'down']) {
       center.rows.forEach((row, i) => spots.set(row[`${side}Key`], { x: main.x, y: rowAt(i) - SIZE.centerRow / 2, w, h: SIZE.centerRow }));
-      connect(behindAll(side, rowAt), side === 'up' ? main.x : main.x + w, 0, side, (row) => row[`${side}Key`], SIZE.arrow.center);
+      const edge = side === 'up' ? main.x : main.x + w;
+      connect(behindAll(side, rowAt), edge, edge, 0, side, (row) => row[`${side}Key`], SIZE.arrow.center);
     }
   }
-  return { center: { ...main, focus: center.focus, rows: center.rows }, badge, boxes, groups, edges, spots, bounds: bounds([...boxes, ...groups, ...(badge ? [around(badge.x, badge.w, badge.y, badge.y + badge.h, SIZE.badge.frame)] : [])]) };
+  return { center: { ...main, focus: center.focus, rows: center.rows }, badge, boxes, groups, edges, folds, spots, bounds: bounds([...boxes, ...groups, ...(badge ? [around(badge.x, badge.w, badge.y, badge.y + badge.h, SIZE.badge.frame)] : [])]) };
 }
 
 const around = (x, w, top, bottom, pad) => ({ x: x - pad, y: top - pad, w: w + 2 * pad, h: bottom - top + 2 * pad });

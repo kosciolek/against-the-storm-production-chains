@@ -4,6 +4,7 @@ import { CATEGORY, KIND, chances, clock, esc, makersLabel, percent, range, src, 
 
 export function createTooltip({ model, el, viewport }) {
   let target = null;
+  let quiet = null; // where the mouse was when the tree moved below it: no popup until it moves away
   const line = (kind, id, text, after = '') => `<li><img src="${src(kind, id)}" alt=""><span>${text}</span>${after}</li>`;
   const goodName = (id) => esc(model.goods.get(id).name);
 
@@ -65,7 +66,12 @@ export function createTooltip({ model, el, viewport }) {
     el.hidden = false;
     place(next.getBoundingClientRect());
   };
-  document.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') show(e.target.closest?.('[data-tip]')); });
+  document.addEventListener('pointermove', (e) => {
+    if (!quiet || e.pointerType !== 'mouse' || Math.hypot(e.clientX - quiet.x, e.clientY - quiet.y) < 8) return;
+    quiet = null;
+    show(e.target.closest?.('[data-tip]'));
+  });
+  document.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && !quiet) show(e.target.closest?.('[data-tip]')); });
   document.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) show(e.target.closest('[data-tip]')); });
   document.addEventListener('focusout', (e) => { if (target?.contains(e.target) && !target.matches(':hover')) hide(); });
   // The places in the panel lead nowhere, so a tap opens their popup.
@@ -73,5 +79,9 @@ export function createTooltip({ model, el, viewport }) {
   // Buttons act in place, so their popup stays; links lead elsewhere and the stage starts to move.
   document.addEventListener('pointerdown', (e) => { if (!e.target.closest?.('button[data-tip]')) hide(); }, { capture: true, passive: true });
   for (const type of ['wheel', 'scroll']) document.addEventListener(type, hide, { capture: true, passive: true });
-  return { hide };
+  return {
+    hide,
+    /** Hides the popup after a click that moves the tree. */
+    hush(e) { hide(); quiet = { x: e.clientX, y: e.clientY }; },
+  };
 }
