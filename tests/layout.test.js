@@ -405,7 +405,30 @@ test('between collapsed nodes, a + stands where the alternatives for one ingredi
   }
 });
 
-test('alternatives stand close together, and any other collapsed nodes further apart', () => {
+/** 0 for nodes behind the same node, 1 if they only share what is behind that, and so on. */
+const degree = (a, b) => {
+  const [one, two] = [a, b].map((key) => key.split('/'));
+  let shared = 0;
+  while (shared < one.length && one[shared] === two[shared]) shared += 1;
+  return Math.max(one.length, two.length) - shared - 1;
+};
+
+test('the more distantly two nodes are related, the further apart they stand', () => {
+  const seen = new Set();
+  for (const focus of focuses) for (const lines of [false, true]) {
+    const { groups } = layoutTree(buildTree(model, focus, { lines }));
+    for (const [i, a] of groups.entries()) for (const b of groups.slice(i + 1)) {
+      if (a.x + a.w <= b.x || b.x + b.w <= a.x) continue;
+      const kin = degree(keyOf(a.stacks[0]), keyOf(b.stacks[0]));
+      const apart = Math.max(b.y - a.y - a.h, a.y - b.y - b.h);
+      if (kin) assert.ok(apart >= SIZE.slot.plus + 16 * kin - 0.01, `${focus.id}: ${a.key} and ${b.key} are ${apart} apart, degree ${kin}`);
+      if (kin && apart < SIZE.slot.plus + 16 * kin + 0.01) seen.add(kin);
+    }
+  }
+  assert.ok([1, 2, 3].every((kin) => seen.has(kin)), `the smallest distances occur: ${[...seen]}`);
+});
+
+test('alternatives stand close together, those joined by a + further apart, and any other collapsed nodes even further', () => {
   for (const focus of focuses) {
     const { boxes } = layoutTree(buildTree(model, focus, { lines: true }));
     const group = new Map(); // node -> what it is an alternative for
@@ -416,7 +439,9 @@ test('alternatives stand close together, and any other collapsed nodes further a
       if (a.x + a.w <= b.x || b.x + b.w <= a.x) continue;
       const apart = Math.max(b.y - a.y - a.h, a.y - b.y - b.h);
       const together = group.has(keyOf(a.stack)) && group.get(keyOf(a.stack)) === group.get(keyOf(b.stack));
-      assert.ok(apart >= (together ? 12 : 28) - 0.01, `${focus.id}: ${keyOf(a.stack)} and ${keyOf(b.stack)} are ${apart} apart`);
+      const [one, two] = [a, b].map((x) => group.get(keyOf(x.stack))?.replace(/ \S+$/, ''));
+      const joined = one && one === two && !together; // by a +
+      assert.ok(together ? apart >= 11.99 : joined ? apart >= SIZE.slot.plus - 0.01 : apart > SIZE.slot.plus + 10, `${focus.id}: ${keyOf(a.stack)} and ${keyOf(b.stack)} are ${apart} apart`);
       if (together && apart < 12.01) close += 1;
     }
     if (focus.id === 'pie') assert.ok(close >= 6, 'alternatives without anything behind them are close');

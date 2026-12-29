@@ -46,13 +46,10 @@
   </aside>
   <button id="open-details" class="btn" type="button" hidden>Details</button>
 
-  <div id="bar">
-  <div id="zoom" role="group" aria-label="Zoom">
-    <button type="button" data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button>
-    <button type="button" data-zoom="fit" aria-label="Fit to screen" title="Fit to screen">Fit</button>
-    <button type="button" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button>
-  </div>
-  <button id="collapse-all" type="button">Collapse all</button>
+  <div id="bar" role="group" aria-label="Tree">
+    <button id="fit-view" class="btn" type="button"><img src="assets/ui/fit-view.svg" alt="" width="20" height="20"><span>Fit view</span></button>
+    <button id="collapse-all" class="btn" type="button"><img src="assets/ui/collapse-all.svg" alt="" width="20" height="20"><span>Collapse All</span></button>
+    <button id="expand-all" class="btn" type="button"><img src="assets/ui/expand-all.svg" alt="" width="20" height="20"><span>Expand All</span></button>
   </div>
 
   <div id="tooltip" class="frame" role="tooltip" hidden></div>

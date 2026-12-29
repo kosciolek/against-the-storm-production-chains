@@ -1,4 +1,4 @@
-// Pan and zoom for the stage: drag, wheel, pinch, buttons.
+// Pan and zoom for the stage: drag, wheel, pinch.
 
 const LIMITS = { min: 0.12, max: 1.8 };
 
@@ -28,12 +28,11 @@ export function createViewport(stage, world, insets) {
     if (glide) motion = animate((e) => { left = 1 - e; paint(); });
     else paint();
   };
-  const zoomAt = (px, py, factor, glide) => {
+  const zoomAt = (px, py, factor) => {
     const k = Math.min(LIMITS.max, Math.max(Math.min(LIMITS.min, view.k), view.k * factor)); // a very big tree may start below the limit
     const by = k / view.k;
     const to = { k, x: px - (px - view.x) * by, y: py - (py - view.y) * by };
     touched = true;
-    if (glide) { go(to, true); return; }
     view = to; // a view that still glides goes on doing so
     gap = { x: gap.x * by, y: gap.y * by, k: gap.k * by };
     paint();
@@ -100,6 +99,15 @@ export function createViewport(stage, world, insets) {
       touched = false;
       go({ k, x: a.x + a.w / 2 - (box.x + box.w / 2) * k, y: a.y + a.h / 2 - (box.y + box.h / 2) * k }, glide);
     },
+    /** What is in the middle of the visible part of the stage, and the zoom: the same view for any size of the window. */
+    get place() { const a = area(); return { x: (a.x + a.w / 2 - view.x) / view.k, y: (a.y + a.h / 2 - view.y) / view.k, k: view.k }; },
+    /** Goes back to a `place`. */
+    put({ x, y, k: zoom }) {
+      const a = area();
+      const k = Math.min(LIMITS.max, zoom);
+      touched = true;
+      go({ k, x: a.x + a.w / 2 - x * k, y: a.y + a.h / 2 - y * k }, false);
+    },
     /** Keeps what moves by `x` and `y` in the tree at its place on the screen, in every frame. */
     hold({ x, y }) {
       const at = shown(); // not `view`: a click may come while everything still moves
@@ -116,6 +124,5 @@ export function createViewport(stage, world, insets) {
       touched = true;
       go({ ...view, x: view.x + nudge(a.x, a.w, view.x + box.x * view.k, box.w * view.k), y: view.y + nudge(a.y, a.h, view.y + box.y * view.k, box.h * view.k) }, true);
     },
-    zoom(factor) { const a = area(); zoomAt(a.x + a.w / 2, a.y + a.h / 2, factor, true); },
   };
 }

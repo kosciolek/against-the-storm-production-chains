@@ -1,9 +1,9 @@
 // Turns a focus into a tree of ingredient and use stacks, and gives everything a position. Pure: no DOM.
 
 export const SIZE = {
-  row: 46, slim: 28, split: 11, boxPad: 9, title: 26, head: 22, headGap: 4, groupPad: 10, boxWidth: { up: 300, down: 224 }, maker: 25, join: 32, stackGap: 32, wayGap: 20,
+  row: 46, slim: 28, split: 11, boxPad: 9, title: 26, head: 22, headGap: 4, groupPad: 10, boxWidth: { up: 300, down: 224 }, maker: 25, join: 32, stackGap: 32, kinGap: 16, wayGap: 20,
   arrow: { row: 22, center: 16 }, gap: 104, lane: 20, corner: 14, step: 18, // how far arrows stick out, and room between columns, plus one lane for each line that has to bend
-  slot: { gap: 12, apart: 28, plus: 44 }, // room between collapsed nodes: between alternatives, between any others, and for the + where other alternatives begin
+  slot: { gap: 12, plus: 44 }, // room between collapsed nodes: between alternatives, and for the + where other alternatives begin
   header: 44, headerGap: 6, // the bar with the icon and the name at the top of every node: all that is left of a collapsed one
   badge: { w: 212, h: 200, gap: 36, frame: 4 }, centerRow: 66, centerWidth: 290, centerPad: { top: 64, bottom: 30 },
 };
@@ -165,7 +165,7 @@ function measure(stack, side) {
 function shapeOf({ kids, sections, reach }, width) {
   if (!kids.length) return [];
   const lines = { from: width + SIZE.gap / 2 - SIZE.lane, to: width + reach - SIZE.gap / 2 + SIZE.lane, top: Math.min(...sections.map((s) => Math.min(s.at, s.from))), bottom: Math.max(...sections.map((s) => Math.max(s.at, s.from))), lines: true };
-  const nodes = kids.flatMap((kid) => kid.shape.map((s) => ({ ...s, from: s.from + width + reach, to: s.to + width + reach, top: s.top + kid.y, bottom: s.bottom + kid.y })));
+  const nodes = kids.flatMap((kid) => kid.shape.map((s) => ({ ...s, from: s.from + width + reach, to: s.to + width + reach, top: s.top + kid.y, bottom: s.bottom + kid.y, depth: (s.depth ?? 0) + 1 })));
   return [lines, ...nodes];
 }
 
@@ -191,8 +191,9 @@ function settle(kids) {
       above.shape.forEach((a, m) => kid.shape.forEach((b, n) => {
         if (a.from >= b.to || b.from >= a.to) return; // side by side
         const siblings = m === 0 && n === 0;
-        let gap = a.lines || b.lines ? SIZE.stackGap / 2 : SIZE.stackGap;
-        if (a.thin && b.thin) gap = siblings && !kid.row.upKey ? SIZE.slot.gap : SIZE.slot.apart; // the goods on a list are no alternatives
+        let gap = SIZE.slot.plus + SIZE.kinGap * Math.max(a.depth ?? 0, b.depth ?? 0, 1); // the more distantly related, the further apart, and always further than a +
+        if (a.lines || b.lines) gap = SIZE.stackGap / 2;
+        if (siblings && !kid.row.upKey) gap = a.thin && b.thin ? SIZE.slot.gap : SIZE.stackGap; // the goods on a list have nothing to do with each other
         if (siblings && above.slot !== kid.slot) gap = SIZE.slot.plus;
         if (siblings && above.row === kid.row) gap = SIZE.wayGap - 2 * SIZE.groupPad;
         kid.y = Math.max(kid.y, above.y + a.bottom + gap - b.top);

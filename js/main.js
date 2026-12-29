@@ -22,9 +22,10 @@ async function start() {
   const world = $('#world');
   const details = $('#details');
   const known = { good: model.goods, building: model.buildings, species: model.species };
-  const state = { focus: null, toggled: new Map(), makers: new Map(), detailsOpen: !narrow.matches, layout: null, lines: false }; // lines: whether nodes are collapsed
+  const state = { focus: null, toggled: new Map(), makers: new Map(), detailsOpen: !narrow.matches, layout: null, lines: false, whole: false }; // lines: whether nodes are collapsed, whole: whether all of the tree was asked for
   const LINES = 'production-chains/lines';
-  try { state.lines = localStorage.getItem(LINES) === 'all'; } catch { /* blocked */ }
+  let usually = false; // whether nodes are collapsed on a page not seen yet
+  try { usually = localStorage.getItem(LINES) === 'all'; } catch { /* blocked */ }
   let byKey = false; // whether a link was followed with the keyboard, so that the focus has to move to the new page
   let tabbed = false; // whether the last thing pressed was Tab
 
@@ -53,6 +54,7 @@ async function start() {
   }
   /** Centres on what was opened, with its neighbours beside it if they fit. `whole` shows the entire tree instead. */
   function fit({ glide = true, whole = false } = {}) {
+    state.whole = whole;
     if (whole || (state.lines && !narrow.matches && viewport.scaleFor(state.layout.bounds) >= 0.6)) { viewport.fit(state.layout.bounds, { glide }); return; }
     const { x, y, w, h } = state.layout.center;
     if (state.focus.kind === 'good') { // the recipe, with what is next to it if there is room
@@ -100,6 +102,11 @@ async function start() {
     $('#open-codex').setAttribute('aria-expanded', open);
   }
 
+  /** Keeps the page as it is now, for the next visit. */
+  function remember() {
+    if (state.focus) memory.saveView(state.focus, { lines: state.lines, at: viewport.touched || state.whole ? viewport.place : null });
+  }
+
   function route() {
     const [, kind, id] = /^#\/(good|building|species)\/([^/]+)$/.exec(location.hash) ?? [];
     if (!known[kind]?.has(id)) { // no address, or an unknown one
@@ -107,8 +114,11 @@ async function start() {
       route();
       return;
     }
+    remember(); // the page that is left, before anything changes
     const focus = { kind, id };
+    const last = memory.view(focus);
     state.focus = focus;
+    state.lines = last?.lines ?? usually;
     document.body.classList.add('focused');
     state.toggled = memory.load(focus);
     showDetails();
@@ -117,7 +127,8 @@ async function start() {
     panel.show(focus);
     draw({ fresh: true });
     graph.trace(null);
-    fit({ glide: false });
+    if (last?.at) viewport.put(last.at);
+    if (!last?.at || !viewport.sees(state.layout.bounds)) fit({ glide: false });
     if (byKey) $('.main, .center-list').focus({ preventScroll: true });
     byKey = false;
     document.title = `ATStorm - ${known[kind].get(id).name}`;
@@ -138,17 +149,18 @@ async function start() {
     memory.save(state.focus, state.toggled);
     draw({ hold: key });
   }
+  /** Collapses every node, or expands every node, also those that were closed by hand. */
   function collapseAll(on) {
-    state.lines = on;
+    state.lines = usually = on;
     try { localStorage.setItem(LINES, on ? 'all' : 'none'); } catch { /* blocked or full */ }
-    for (const key of [...state.toggled.keys()]) if (key.endsWith('|line')) state.toggled.delete(key);
+    for (const [key, value] of [...state.toggled]) if (key.endsWith('|line') ? on || value : !on && !value) state.toggled.delete(key);
     memory.save(state.focus, state.toggled);
-    nameCollapse();
     draw();
     fit();
   }
-  const nameCollapse = () => { $('#collapse-all').textContent = state.lines ? 'Expand all' : 'Collapse all'; };
-  $('#collapse-all').addEventListener('click', () => collapseAll(!state.lines));
+  $('#collapse-all').addEventListener('click', () => collapseAll(true));
+  $('#expand-all').addEventListener('click', () => collapseAll(false));
+  $('#fit-view').addEventListener('click', () => fit({ whole: true }));
 
   $('#nodes').addEventListener('click', (e) => {
     const toggle = e.target.closest('[data-toggle]');
@@ -188,11 +200,6 @@ async function start() {
     const a = e.target.closest('a');
     if (a && !e.detail && !e.ctrlKey && !e.metaKey && !e.shiftKey && a.hash !== location.hash && (drawer.matches || !a.closest('#codex'))) byKey = true;
   });
-  $('#zoom').addEventListener('click', (e) => {
-    const how = e.target.closest('[data-zoom]')?.dataset.zoom;
-    if (how === 'fit') fit({ whole: true });
-    else if (how) viewport.zoom(how === 'in' ? 1.3 : 1 / 1.3);
-  });
   const setDetails = (open) => { state.detailsOpen = open; showDetails(); if (!viewport.touched) fit(); $(open ? '#close-details' : '#open-details').focus({ preventScroll: true }); };
   $('#close-details').addEventListener('click', () => setDetails(false));
   $('#open-details').addEventListener('click', () => setDetails(true));
@@ -214,11 +221,12 @@ async function start() {
     } else location.hash = MAIN_PAGE;
   });
   addEventListener('hashchange', route);
+  addEventListener('pagehide', remember);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) remember(); }); // phones may close a page without another word
   let resizing;
   addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { if (!viewport.touched || !viewport.sees(state.layout.bounds)) fit(); }, 120); });
 
   $('#credit').innerHTML = `Unofficial fan project. Art and data © Eremite Games. ${model.data.version ? `Game version ${model.data.version}. ` : ''}<a href="${REPOSITORY}">Source</a>`;
-  nameCollapse();
   route();
 }
 

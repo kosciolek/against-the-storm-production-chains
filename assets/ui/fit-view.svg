@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F2E6C4"/>
+      <stop offset="52%" stop-color="#DEC992"/>
+      <stop offset="100%" stop-color="#AD8E58"/>
+    </linearGradient>
+  </defs>
+  <path d="M6 4 H24 L25 5 V11 L24 12 H12 V24 L11 25 H5 L4 24 V6 Z" fill="url(#goldGrad)"/>
+  <path d="M6 4.8 H23.6 L24.2 5.4 V7 H7.2 V24.2 H5.4 L4.8 23.6 V6.2 Z" fill="#F7EED4" opacity="0.75"/>
+  <path d="M12 10.2 H24.2 V11 L23.6 12 H12 Z M10.2 12 H12 V24 L11 24.6 H10.2 Z" fill="#937544" opacity="0.8"/>
+  <path d="M6 4 H24 L25 5 V11 L24 12 H12 V24 L11 25 H5 L4 24 V6 Z" fill="none" stroke="#1E130B" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M40 4 H58 L60 6 V24 L59 25 H53 L52 24 V12 H40 L39 11 V5 Z" fill="url(#goldGrad)"/>
+  <path d="M40.4 4.8 H57.8 L59.2 6.2 V7.2 H40.4 L39.8 6.4 V5.4 Z" fill="#F7EED4" opacity="0.75"/>
+  <path d="M40 10.2 H52 V12 H40.4 L39.8 11 Z M57.8 6.2 L59.2 7.2 V23.6 L58.4 24.4 H53.4 L52.6 23.6 V22.5 H57.8 Z" fill="#937544" opacity="0.8"/>
+  <path d="M40 4 H58 L60 6 V24 L59 25 H53 L52 24 V12 H40 L39 11 V5 Z" fill="none" stroke="#1E130B" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M5 39 H11 L12 40 V52 H24 L25 53 V59 L24 60 H6 L4 58 V40 Z" fill="url(#goldGrad)"/>
+  <path d="M5.4 39.8 H10.6 L11.4 40.6 V42 H5.4 Z M12 52 H23.6 L24.2 52.8 V54.2 H12 Z" fill="#F7EED4" opacity="0.75"/>
+  <path d="M4.8 56.8 L6.4 58.4 H24.2 V59 L23.6 59.5 H6.2 L4.8 58 Z" fill="#937544" opacity="0.8"/>
+  <path d="M5 39 H11 L12 40 V52 H24 L25 53 V59 L24 60 H6 L4 58 V40 Z" fill="none" stroke="#1E130B" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M53 39 H59 L60 40 V58 L58 60 H40 L39 59 V53 L40 52 H52 V40 Z" fill="url(#goldGrad)"/>
+  <path d="M53.4 39.8 H58.6 L59.2 40.4 V42 H52.8 V40.4 Z M40.4 52.8 H52 V54.2 H39.8 V53.4 Z" fill="#F7EED4" opacity="0.75"/>
+  <path d="M57.6 40.4 H59.2 V57.8 L57.8 59.2 H40.4 L39.8 58.4 V57.4 H57.6 Z" fill="#937544" opacity="0.8"/>
+  <path d="M53 39 H59 L60 40 V58 L58 60 H40 L39 59 V53 L40 52 H52 V40 Z" fill="none" stroke="#1E130B" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="25,22 39,22 42,25 42,39 39,42 25,42 22,39 22,25" fill="url(#goldGrad)"/>
+  <polygon points="25.4,22.8 38.6,22.8 40.8,25 23.2,25" fill="#F7EED4" opacity="0.8"/>
+  <polygon points="23.2,39 40.8,39 38.6,41.2 25.4,41.2" fill="#937544" opacity="0.85"/>
+  <polygon points="25,22 39,22 42,25 42,39 39,42 25,42 22,39 22,25" fill="none" stroke="#1E130B" stroke-width="2" stroke-linejoin="round"/>
+</svg>
