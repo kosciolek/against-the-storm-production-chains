@@ -99,9 +99,9 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .box h3 { height: 26px; text-align: center; font-size: 15px; line-height: 22px; color: var(--ink-dim); }
 .plus { container-type: size; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--gold); font: 700 56px/36px var(--serif); text-shadow: 0 0 6px #000, 0 0 3px #000; }
 /* where the nodes above and below it are further away than usual, lines from the + to them show what it joins */
-@container (min-height: 60px) {
-  .plus::before, .plus::after { content: ''; flex: 1 1 0; width: 3px; margin: 9px 0 -5px; border-radius: 2px; background: var(--gold); box-shadow: 0 0 4px #000; }
-  .plus::after { margin: -2px 0 6px; }
+@container (min-height: 84px) {
+  .plus::before, .plus::after { content: ''; flex: 1 1 0; width: 3px; margin: 14px 0 1px; border-radius: 2px; background: var(--gold); opacity: .6; }
+  .plus::after { margin: 4px 0 14px; }
 }
 .row { position: relative; height: 46px; display: flex; align-items: center; border-radius: 3px; }
 .row > * { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 4px; border-radius: 3px; }
