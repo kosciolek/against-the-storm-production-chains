@@ -140,8 +140,8 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 /* a node collapsed into one line, and the button for that */
 .group.thin { background: rgb(5 9 13 / .82); }
 .row.one { height: 24px; }
-.one button { display: flex; align-items: center; gap: 9px; width: calc(100% + 16px); height: 38px; margin: 0 -8px; padding: 0 8px; border-radius: 7px; text-align: left; --s: 26px; }
-.one button:hover { background: rgb(233 169 47 / .16); }
+.one button, .one a { display: flex; align-items: center; gap: 9px; width: calc(100% + 16px); height: 38px; margin: 0 -8px; padding: 0 8px; border-radius: 7px; text-align: left; --s: 26px; }
+.one button:hover, .one a:hover { background: rgb(233 169 47 / .16); }
 .one .name { font-size: 15px; white-space: nowrap; }
 .one .more { margin-left: auto; font: 500 12.5px/1 var(--label); color: var(--ink-dim); white-space: nowrap; }
 .minis { display: flex; align-items: center; gap: 4px; margin-left: auto; }

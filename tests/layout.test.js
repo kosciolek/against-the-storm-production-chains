@@ -373,7 +373,8 @@ test('nodes collapse into one line, in three variants', () => {
       const lines = boxes.filter((b) => b.part === 'line');
       assert.equal(lines.length, folds.filter((f) => f.line).length, id);
       if (options.lines) assert.equal(lines.length, folds.length, `${id}: all but the main recipe`);
-      if (options.lines) assert.ok(bounds.h <= full.bounds.h + 1, `${id}: not taller than before`);
+      if (options.lines && variant !== 'b') assert.ok(bounds.h <= full.bounds.h + 1, `${id}: not taller than before`);
+      if (variant === 'b') for (const { stack } of lines) for (const row of stack.rows) if (row.good) assert.ok(row[stack.side], `${id}: ${row.key} is behind its line`);
       for (const { stack } of lines) {
         const next = behind([stack], stack.side).map((row) => row.key);
         const drawn = edges.filter((e) => next.some((key) => e.key.startsWith(key)));

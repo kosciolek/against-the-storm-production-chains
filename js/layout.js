@@ -1,7 +1,7 @@
 // Turns a focus into a tree of ingredient and use stacks, and gives everything a position. Pure: no DOM.
 
 export const SIZE = {
-  row: 46, slim: 28, split: 11, boxPad: 9, title: 26, head: 26, headGap: 4, groupPad: 10, boxWidth: { up: 300, down: 224 }, maker: 25, join: 32, stackGap: 32, orGap: 44,
+  row: 46, slim: 28, split: 11, boxPad: 9, title: 26, head: 26, headGap: 4, groupPad: 10, boxWidth: { up: 300, down: 224 }, maker: 25, join: 32, stackGap: 32, orGap: 44, lineGap: 12,
   arrow: { row: 22, center: 16 }, gap: 104, lane: 20, corner: 14, step: 18, // how far arrows stick out, and room between columns, plus one lane for each line that has to bend
   line: { h: 24, w: 210, wide: 312 }, fold: 22, // a node collapsed into one line, and the button for that
   mainHead: 36, badge: { w: 212, h: 200, gap: 36, frame: 4 }, centerRow: 66, centerWidth: 290, centerPad: { top: 64, bottom: 30 },
@@ -14,6 +14,8 @@ const CATEGORIES = ['food', 'consumable', 'building', 'crafting', 'fuel', 'trade
  * focus:   { kind: 'good' | 'building' | 'species', id }
  * options: toggled   Map of row key -> true (opened by hand) or false (closed by hand)
  *          makers    Map of good -> building id whose amounts to show
+ *          lines     whether nodes are collapsed into one line, unless changed by hand
+ *          variant   what is behind a collapsed node: 'a' nothing, 'b' everything, 'c' the same as behind an open one
  */
 export function buildTree(model, focus, { toggled = new Map(), makers = new Map(), lines = false, variant = null } = {}) {
   const center = { focus, rows: centerRows(model, focus) };
@@ -24,19 +26,20 @@ export function buildTree(model, focus, { toggled = new Map(), makers = new Map(
     let level = center.rows.map((row) => ({ row, key: (row[`${side}Key`] = `${side}:${row.good}`), root: true }));
     while (level.length) {
       const next = [];
-      for (const { row, key, root } of level) {
+      for (const { row, key, root, extra, under } of level) {
         const stacks = side === 'up' ? originsOf(model, row, key, root && focus, makers) : usesOf(model, row, key, root && focus);
         const main = root && side === 'up' && focus.kind === 'good'; // what the page is about
         if (main) for (const stack of stacks) stack.main = true;
         row[root ? `${side}Expandable` : 'expandable'] = stacks.length > 0 && !main;
-        const auto = root || (!model.isRaw(row.good) && !opened.has(row.good));
-        const open = stacks.length > 0 && (main || (toggled.get(key) ?? auto));
-        const line = variant && !main && (toggled.get(`${key}|line`) ?? lines); // collapsed into one line
+        const auto = root || (!extra && !model.isRaw(row.good) && !opened.has(row.good));
+        const all = variant === 'b' && (lines || under); // a line has no arrows, so everything behind it is shown, as lines
+        const open = stacks.length > 0 ? main || (variant === 'b' && under) || (toggled.get(key) ?? (auto || all)) : variant === 'b' && under;
+        const line = variant && !main && (toggled.get(`${key}|line`) ?? (lines || (all && !auto))); // collapsed into one line
         if (variant) row.step = SIZE.step;
-        row[side] = !open ? null : line ? [lineOf(stacks, row, key, side, variant)] : stacks;
+        row[side] = !open ? null : line || !stacks.length ? [lineOf(stacks, row, key, side, variant)] : stacks;
         if (auto) opened.add(row.good);
         if (!open && !auto) continue; // what was closed by hand counts as open, so that it does not open somewhere else instead
-        for (const stack of stacks) for (const box of stack.boxes) for (const child of box.rows) if (child.good) next.push({ row: child, key: child.key });
+        for (const stack of stacks) for (const box of stack.boxes) for (const child of box.rows) if (child.good) next.push({ row: child, key: child.key, extra: !auto, under: open && line });
       }
       level = next;
     }
@@ -126,7 +129,7 @@ function measure(stack, side, w, columns) {
     stack.hidden = stack.variant === 'a' ? nodesBehind(stack.rows, side) : 0;
     const apart = Math.min(10, 28 / Math.max(1, rows.length - 1)); // their lines end side by side
     const back = settle(rows.flatMap((row, i) => behind(row, side, (i - (rows.length - 1) / 2) * apart, columns.slice(1))));
-    const own = { from: -SIZE.groupPad, to: w + SIZE.groupPad, top: -half - SIZE.groupPad, bottom: half + SIZE.groupPad };
+    const own = { from: -SIZE.groupPad, to: w + SIZE.groupPad, top: -half - SIZE.groupPad, bottom: half + SIZE.groupPad, thin: true };
     return { stack, w, column: columns[0], parts: [{ part: 'line', y: 0, h: SIZE.line.h }], rowY: new Map(), half, lead: 0, back, shape: [own, ...shapeOf(back, columns[0])] };
   }
   const parts = [];
@@ -195,7 +198,7 @@ function settle(kids) {
       above.shape.forEach((a, m) => kid.shape.forEach((b, n) => {
         if (a.from >= b.to || b.from >= a.to) return; // side by side
         const joined = m === 0 && n === 0 && above.row === kid.row;
-        const gap = joined ? SIZE.orGap : a.lines || b.lines ? SIZE.stackGap / 2 : SIZE.stackGap;
+        const gap = joined ? SIZE.orGap : a.thin && b.thin ? SIZE.lineGap : a.lines || b.lines ? SIZE.stackGap / 2 : SIZE.stackGap;
         kid.y = Math.max(kid.y, above.y + a.bottom + gap - b.top);
       }));
     }

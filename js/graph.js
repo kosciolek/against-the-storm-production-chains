@@ -94,13 +94,14 @@ export function createGraph({ model, nodes, edges, world }) {
     const uses = rows.filter((row) => row.good).length;
     const count = (n, one, more) => `${n} ${n === 1 ? one : more}`;
     let more = '';
-    if (side === 'down') more = `<span class="more">${uses ? count(uses, 'use', 'uses') : `for ${rows.length} species`}</span>`;
+    if (side === 'down' && rows.length) more = `<span class="more">${uses ? count(uses, 'use', 'uses') : `for ${rows.length} species`}</span>`;
     else if (variant === 'a' && hidden) more = `<span class="more">+${hidden}</span>`;
     else if (variant === 'c') {
       const made = stacks.find((s) => s.type === 'ingredients');
       const slots = made?.boxes.map((b) => `<span class="slot-icons">${b.rows.map((row) => `<img src="${src('good', row.good)}" alt="${esc(model.goods.get(row.good).name)}" draggable="false">`).join('')}</span>`).join('<i>+</i>');
       more = `<span class="minis">${slots ?? '<span class="more">Gather</span>'}</span>`;
     }
+    if (!stacks.length) return `<div class="row one" data-key="${esc(key)}/~" data-good="${good}"${color(good)}><a href="#/good/${good}" data-tip="good:${good}">${icon('good', good)}<span class="name">${name}</span></a></div>`; // nothing more to show
     return `<div class="row one" data-key="${esc(key)}/~" data-good="${good}"${color(good)}><button type="button" data-unfold="${esc(key)}" data-tip="good:${good}" aria-expanded="false" aria-label="Show ${side === 'up' ? 'how to get' : 'uses of'} ${name}">${icon('good', good)}<span class="name">${name}</span>${more}</button></div>`;
   }
 
