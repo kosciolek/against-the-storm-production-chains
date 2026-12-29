@@ -1,5 +1,5 @@
 import { buildModel } from './model.js';
-import { SIZE, buildTree, layoutTree, nodeOf } from './layout.js';
+import { SIZE, buildTree, layoutTree } from './layout.js';
 import { createViewport } from './viewport.js';
 import { createGraph } from './graph.js';
 import { createCodex } from './codex.js';
@@ -8,6 +8,7 @@ import { createMemory } from './memory.js';
 import { createTooltip } from './tooltip.js';
 
 const REPOSITORY = 'https://github.com/kosciolek/against-the-storm-production-chains';
+const GITHUB = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z'; // its mark
 const $ = (selector) => document.querySelector(selector);
 const narrow = matchMedia('(max-width: 860px)');
 const drawer = matchMedia('(max-width: 1080px)'); // the list slides in over the tree
@@ -58,7 +59,7 @@ async function start() {
     const { x, y, w, h } = state.layout.center;
     if (state.focus.kind === 'good') { // the recipe, with what is next to it if there is room
       const [{ up, down }] = state.layout.center.rows;
-      const next = new Set([...down ?? [], ...up.flatMap((s) => s.boxes).flatMap((b) => b.rows).flatMap((row) => row.up ?? [])]);
+      const next = new Set([...down ?? [], ...up.flatMap((s) => s.slots).flat().flatMap((row) => row.up)]);
       const beside = state.layout.boxes.filter((b) => next.has(b.stack));
       const top = state.layout.badge.y - SIZE.badge.frame;
       const own = { x, y: top, w, h: y + h - top }; // with its icon
@@ -73,9 +74,9 @@ async function start() {
       const least = Math.min(0.54, viewport.scaleFor(own) - 0.001); // if the recipe is that small anyway, what is beside it costs nothing
       const views = narrow.matches ? [] : [
         { least: 0.66, x: -across, y: top + own.h / 2 - reach, w: 2 * across, h: 2 * reach }, // with the recipe in the middle
-        { least: 0.62, ...all },
-        { ...own, least, x: -across, w: 2 * across },
-        { ...own, least, x: all.x, w: all.w },
+        { least: 0.6, ...all }, // smaller names are hard to read
+        { ...own, least: 0.6, x: -across, w: 2 * across },
+        { ...own, least: 0.6, x: all.x, w: all.w },
         { ...own, least, x: from, w: width }, // only the ingredients, or only the uses if there are none
       ];
       viewport.fit(views.find((v) => viewport.scaleFor(v) >= v.least) ?? own, { glide });
@@ -146,11 +147,11 @@ async function start() {
     draw({ hold });
     remember();
   }
-  /** Collapses every node, or expands every good once. */
+  /** Collapses every node and shows all that is left, or expands every good once. */
   function toggleAll(all) {
     if (!all) state.open = new Set();
     draw({ all });
-    fit();
+    fit({ whole: !all });
     remember();
   }
   $('#collapse-all').addEventListener('click', () => toggleAll(false));
@@ -166,8 +167,8 @@ async function start() {
       if (!row) return;
       e.preventDefault(); // the browser would open a new window
       const { key, root } = row.dataset;
-      const keys = (root ? [`up:${root}`, `down:${root}`] : [key]).filter((k) => $(`[data-fold="${CSS.escape(k)}"]`));
-      if (keys.length) toggle(keys, nodeOf(keys[0])); // what was pressed stays, not the node that changes
+      const keys = (root ? [`up:${root}`, `down:${root}`] : [key.replace(/\/~$/, '')]).filter((k) => $(`[data-fold="${CSS.escape(k)}"]`));
+      if (keys.length) toggle(keys, root ? 'center' : keys[0]); // what was pressed stays
     }
     if (header) tooltip.hush(e);
     else if (!e.detail) tooltip.hide(); // from the keyboard: the popup of the focused row would cover what moves there
@@ -215,7 +216,7 @@ async function start() {
   let resizing;
   addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { if (!viewport.touched || !viewport.sees(state.layout.bounds)) fit(); }, 120); });
 
-  $('#credit').innerHTML = `Unofficial fan project. Art and data © Eremite Games. ${model.data.version ? `Game version ${model.data.version}. ` : ''}<a href="${REPOSITORY}">Source</a>`;
+  $('#credit').innerHTML = `Unofficial fan project. Art and data © Eremite Games. ${model.data.version ? `Game version ${model.data.version}. ` : ''}<a href="${REPOSITORY}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="${GITHUB}"/></svg>Source</a>`;
   route();
 }
 

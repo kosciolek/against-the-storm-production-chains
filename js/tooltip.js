@@ -67,6 +67,7 @@ export function createTooltip({ model, el, viewport }) {
     place(next.getBoundingClientRect());
   };
   document.addEventListener('pointermove', (e) => {
+    if (viewport.dragging && target) hide(); // the tree moves away with what the popup is about
     if (!quiet || e.pointerType !== 'mouse' || Math.hypot(e.clientX - quiet.x, e.clientY - quiet.y) < 8) return;
     quiet = null;
     show(e.target.closest?.('[data-tip]'));

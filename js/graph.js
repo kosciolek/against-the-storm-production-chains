@@ -111,8 +111,8 @@ export function createGraph({ model, nodes, edges, viewport }) {
   }
 
   /** A line whose outer end moves with the node it leads to, and whose inner end with the row it starts at. */
-  const bent = (at, { x, y }, outer, inner) => ({ x1: at.x1 + x + outer, y1: at.y1 + y, x2: at.x2 + x + inner, y2: at.y2 + y, mid: at.mid + x + (outer + inner) / 2, top: at.top + y, bottom: at.bottom + y });
-  const reach = ({ x1, y1, x2, y2, top, bottom }) => ({ x: Math.min(x1, x2), y: Math.min(y1, y2, top), w: Math.abs(x1 - x2), h: Math.max(y1, y2, bottom) - Math.min(y1, y2, top) });
+  const bent = (at, { x, y }, outer, inner) => ({ x1: at.x1 + x + outer, y1: at.y1 + y, x2: at.x2 + x + inner, y2: at.y2 + y, mid: at.mid + x + (outer + inner) / 2 });
+  const reach = ({ x1, y1, x2, y2 }) => ({ x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x1 - x2), h: Math.abs(y1 - y2) });
   const remove = ({ el, line, back }) => { el?.remove(); line?.remove(); back?.remove(); };
 
   function drawCard(card, last) {
@@ -138,7 +138,14 @@ export function createGraph({ model, nodes, edges, viewport }) {
 
   function drawCards(layout, put) {
     for (const p of layout.pluses) put(p.key, p.first, 'plus', '+', p, true);
-    for (const g of layout.groups) put(g.key, g.key.split('|')[0], 'group', '', g);
+    for (const { key, stacks: [{ main }], ...at } of layout.groups) {
+      const node = key.split('|')[0];
+      put(key, node, 'group', '', at);
+      if (main) continue;
+      const lit = wires.get(node)?.line.classList.contains('lit'); // then it has the color of the good that is pointed at, like the line
+      const el = put(`${node}|rim`, node, `rim ${node.split(':')[0]}`, '', at);
+      if (!lit) el.style.setProperty('--good', COLORS[carries(node, node)]);
+    }
     const { focus, rows: [root] } = layout.center;
     if (focus.kind === 'good') { // an outline around the recipe the page is about, its icon above
       put('center', 'center', 'main', '', layout.center);
@@ -149,10 +156,10 @@ export function createGraph({ model, nodes, edges, viewport }) {
       const { stack } = b;
       const node = stack.key.split('|')[0];
       if (b.part === 'header' && stack.main) put(`${node}|header`, node, 'header', titleHtml(stack), b);
-      else if (b.part === 'header') put(`${node}|header`, node, 'header', headerHtml(node, b), b).querySelector('button')?.setAttribute('aria-expanded', stack.type !== 'line'); // the same element before and after a click
+      else if (b.part === 'header') put(`${node}|header`, node, `header ${b.side}`, headerHtml(node, b), b).querySelector('button')?.setAttribute('aria-expanded', stack.type !== 'line'); // the same element before and after a click
       else if (b.part === 'head') put(`${stack.key}|head`, node, 'head', `<h3>${stack.verb}</h3>`, b);
       else if (b.part === 'makers') [...put(`${stack.key}|makers`, node, 'makers', makersHtml(stack), b).children].forEach((el, i) => el.setAttribute('aria-pressed', stack.makers[i] === stack.maker));
-      else put(`${stack.key}|${stack.boxes.indexOf(b.box)}`, node, `frame box${stack.main ? ' own' : ''}`, boxHtml(b.box, b.side), b);
+      else put(`${stack.key}|box`, node, 'frame box', boxHtml(b.box), b);
     }
     const center = cards.get('center').el;
     center.tabIndex = -1; // takes the focus when a page opens with the keyboard
@@ -172,14 +179,13 @@ export function createGraph({ model, nodes, edges, viewport }) {
     return `<header style="--s:42px">${icon(kind, id)}<h2 class="caps">${esc(subject.name)}</h2></header>${items.join('')}`;
   }
 
-  /** The bar at the top of a node, which collapses and expands it: the good, and small icons of what it is made of or used for. */
-  function headerHtml(node, { side, stack: { good, ways, header: { slots } } }) {
+  /** The bar at the top of a node, which collapses and expands it: the good and how much of it is needed, and small icons of what it is made of or used for. The large icon leads to the page of the good. */
+  function headerHtml(node, { side, stack: { good, ways, header: { slots, amount } } }) {
     const name = esc(model.goods.get(good).name);
     const minis = slots.map((rows) => `<span>${rows.map((r) => `<img src="${r.good ? src('good', r.good) : src('species', r.species)}" alt="" draggable="false">`).join('')}</span>`).join(side === 'up' ? '<i>+</i>' : '<i></i>');
-    const inside = `${icon('good', good)}<span class="name">${name}</span>${minis && `<span class="minis">${minis}</span>`}`;
     return `<div class="row" data-key="${esc(node)}/~" data-good="${good}"${color(good)}>${ways === 0
-      ? `<a href="${link('good', good)}" data-tip="good:${good}">${inside}</a>` // nothing more to show
-      : `<button type="button" data-fold="${esc(node)}" data-tip="good:${good}" aria-label="${side === 'up' ? 'How to get' : 'Uses of'} ${name}">${inside}</button>`}</div>`;
+      ? `<a href="${link('good', good)}" data-tip="good:${good}">${icon('good', good, amount)}<span class="name">${name}</span></a>` // nothing more to show
+      : `<button type="button" data-fold="${esc(node)}" data-tip="good:${good}" aria-label="${side === 'up' ? 'How to get' : 'Uses of'} ${name}"><span class="name">${name}</span><span class="minis">${minis}</span></button><a class="open" href="${link('good', good)}" data-tip="good:${good}" aria-label="${name}">${icon('good', good, amount)}</a>`}</div>`;
   }
 
   /** The same bar on the recipe the page is about, which is always open. Long names are smaller. */
@@ -192,8 +198,8 @@ export function createGraph({ model, nodes, edges, viewport }) {
     return stack.makers.map((m) => `<button type="button" class="maker" data-maker="${stack.good}:${m.building.id}" data-tip="maker:${stack.good}:${m.building.id}" aria-label="Show amounts for ${esc(m.building.name)}: ${m.amount} in ${clock(m.time)}"><img src="${src('building', m.building.id)}" alt="" draggable="false"><span>${esc(m.building.name)}</span><span class="yields">${m.amount} in ${clock(m.time)}</span>${stars(m.stars)}</button>`).join('');
   }
 
-  function boxHtml(box, side) {
-    return `${box.join ? `<div class="join">${box.join}</div>` : ''}${box.title ? `<h3 class="caps">${box.title}</h3>` : ''}${box.rows.map((row) => (row.place ? placeHtml(row) : row.building ? harvesterHtml(row) : rowHtml(row, side))).join('')}`;
+  function boxHtml(box) {
+    return `${box.title ? `<h3 class="caps">${box.title}</h3>` : ''}${box.rows.map((row) => (row.place ? placeHtml(row) : row.building ? harvesterHtml(row) : speciesHtml(row))).join('')}`;
   }
 
   /** A place to gather a good, with the icon of what you harvest there and the chance if it is not sure. */
@@ -212,24 +218,19 @@ export function createGraph({ model, nodes, edges, viewport }) {
     return `<div class="row${slim ? ' slim by' : ''}${split ? ' split' : ''}" data-key="${esc(key)}"><a href="${link('building', id)}" data-tip="building:${id}">${icon('building', id)}${text}</a></div>`;
   }
 
-  function rowHtml(row, side) {
-    const [kind, id] = row.good ? ['good', row.good] : ['species', row.species];
-    const subject = { good: model.goods, species: model.species }[kind].get(id);
-    let sub = '';
-    if (side === 'down' && row.good) sub = row.options === 1 ? '<span class="required">Always needed</span>' : `1 of ${row.options} options`;
-    return `<div class="row" data-key="${esc(row.key)}"${row.good ? ` data-good="${id}"${color(id)}` : ''}><a href="${link(kind, id)}" data-tip="${kind}:${id}">${icon(kind, id, row.amount)}<span><span class="name">${esc(subject.name)}</span>${sub && `<span class="label">${sub}</span>`}</span></a></div>`;
+  function speciesHtml({ key, species: id }) {
+    return `<div class="row" data-key="${esc(key)}"><a href="${link('species', id)}" data-tip="species:${id}">${icon('species', id)}<span class="name">${esc(model.species.get(id).name)}</span></a></div>`;
   }
 
   /** Lights the route from a hovered row back to the centre, each line in the color of the good that travels to that row. */
   function traceRow(el) {
     const { key, root, good } = el?.dataset ?? {};
     const passes = (k) => Boolean(key) && (key === k || key.startsWith(`${k}/`));
-    for (const { line, back } of wires.values()) {
+    for (const { line } of wires.values()) {
       const k = line.dataset.key;
       const lit = root ? k === `up:${root}` || k === `down:${root}` : passes(k);
       line.classList.toggle('lit', lit);
-      back.classList.toggle('lit', lit);
-      line.style.setProperty('--good', COLORS[carries(k, lit && !root ? key : k)]);
+      for (const el of [line, cards.get(`${k}|rim`)?.el]) el?.style.setProperty('--good', COLORS[carries(k, lit && !root ? key : k)]);
     }
     fronts.append(...fronts.querySelectorAll('.lit')); // the route on top
     for (const row of nodes.querySelectorAll('.row')) {
@@ -247,16 +248,12 @@ export function createGraph({ model, nodes, edges, viewport }) {
 
 // ---- line shapes ---------------------------------------------------------------------------------------
 
-/** The edge of the backdrop around a node, and from there to the row it belongs to. */
-function elbow({ side, x1, y1, x2, y2, mid, top, bottom }) {
+/** From the edge of a node to the one it belongs to. It starts a little inside, below the colored edge, so that no gap shows. */
+function elbow({ side, x1, y1, x2, y2, mid }) {
   const out = side === 'up' ? 1 : -1;
-  const x = x1 - out * 1.5; // the line is 3 wide and stays on the backdrop
-  const [a, b] = [top + 1.5, bottom - 1.5];
-  const [r1, bend] = [8.5, 2.5]; // follows the rounded corners half way
-  const sweep = side === 'up' ? 1 : 0;
-  const border = `M${x - out * bend} ${a + bend}A${r1} ${r1} 0 0 ${sweep} ${x} ${a + r1}V${b - r1}A${r1} ${r1} 0 0 ${sweep} ${x - out * bend} ${b - bend}`;
-  if (Math.abs(y1 - y2) < 1) return `${border}M${x} ${y1}H${x2}`;
+  const x = x1 - out * 2;
+  if (Math.abs(y1 - y2) < 1) return `M${x} ${y1}H${x2}`;
   const r = Math.min(9, Math.abs(y2 - y1) / 2);
   const s = Math.sign(y2 - y1);
-  return `${border}M${x} ${y1}H${mid - out * r}Q${mid} ${y1} ${mid} ${y1 + s * r}V${y2 - s * r}Q${mid} ${y2} ${mid + out * r} ${y2}H${x2}`;
+  return `M${x} ${y1}H${mid - out * r}Q${mid} ${y1} ${mid} ${y1 + s * r}V${y2 - s * r}Q${mid} ${y2} ${mid + out * r} ${y2}H${x2}`;
 }
