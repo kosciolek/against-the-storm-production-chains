@@ -34,7 +34,7 @@ export function createGraph({ model, nodes, edges, world }) {
     const { focus, rows: [root] } = layout.center;
     if (focus.kind === 'good') { // an outline around the recipe the page is about, its icon above, and the arrow for the uses
       put('center', 'main', '', layout.center, seen);
-      put('center|icon', 'badge', `<div class="frame wood" style="--s:${layout.badge.w}px">${icon('good', root.good)}</div>`, layout.badge, seen);
+      put('center|icon', 'frame window badge', `<div class="frame wood">${icon('good', root.good)}</div>`, layout.badge, seen);
       const { x, y, w, h } = layout.center;
       if (root.downExpandable) put('center|uses', 'main-arrow', toggle('down', root.downKey, root.down, root.good), { x: x + w - 16, y: y + h / 2 - 16, w: 32, h: 32 }, seen);
     }

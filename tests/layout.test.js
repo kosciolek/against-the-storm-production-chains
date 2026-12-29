@@ -117,7 +117,7 @@ test('the icon of the good is above its recipe, and only there', () => {
     if (!badge) continue;
     assert.ok(Math.abs(badge.x + badge.w / 2) < 0.01, `${id}: in the middle`);
     const gap = center.y - badge.y - badge.h;
-    assert.ok(gap >= 12 && gap <= 30, `${id}: ${gap} above the recipe`);
+    assert.ok(gap >= 30 && gap <= 44, `${id}: ${gap} above the recipe`);
     assert.ok(badge.y > bounds.y && badge.w >= 80, id);
     for (const b of [...boxes, ...groups]) assertNoOverlap([badge, b], id);
   }

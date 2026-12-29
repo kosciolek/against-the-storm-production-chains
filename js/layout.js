@@ -3,7 +3,7 @@
 export const SIZE = {
   row: 46, slim: 28, split: 11, boxPad: 9, title: 26, head: 26, headGap: 4, groupPad: 10, boxWidth: { up: 300, down: 224 }, maker: 25, join: 32, stackGap: 32, orGap: 44,
   arrow: { row: 22, center: 16 }, gap: 104, lane: 20, corner: 14, // how far arrows stick out, and room between columns, plus one lane for each line that has to bend
-  mainHead: 36, badge: { size: 88, gap: 20, frame: 8 }, centerRow: 66, centerWidth: 290, centerPad: { top: 64, bottom: 30 },
+  mainHead: 36, badge: { w: 212, h: 200, gap: 36, frame: 4 }, centerRow: 66, centerWidth: 290, centerPad: { top: 64, bottom: 30 },
 };
 const CATEGORIES = ['food', 'consumable', 'building', 'crafting', 'fuel', 'trade'];
 
@@ -248,7 +248,7 @@ export function layoutTree({ center }) {
     const [own] = behindAll('up', () => 0).sections;
     const w = SIZE.boxWidth.up;
     main = { x: -w / 2 - own.pad, y: own.top, w: w + 2 * own.pad, h: own.bottom - own.top };
-    badge = { x: -SIZE.badge.size / 2, y: main.y - SIZE.badge.gap - SIZE.badge.size, w: SIZE.badge.size, h: SIZE.badge.size };
+    badge = { x: -SIZE.badge.w / 2, y: main.y - SIZE.badge.gap - SIZE.badge.h, w: SIZE.badge.w, h: SIZE.badge.h };
     draw(own, w / 2, 0, 'up');
     spots.set(center.rows[0].downKey, main);
     connect(behindAll('down', () => 0), main.x + main.w, 0, 'down', (row) => row.downKey, SIZE.arrow.center);

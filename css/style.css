@@ -140,7 +140,7 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 /* the recipe a page is about */
 .main { z-index: -1; pointer-events: none; border-radius: 10px; background: rgb(0 0 0 / .3); box-shadow: 0 0 0 3px var(--good), 0 0 0 5px rgb(4 8 11 / .6), 0 0 26px 4px rgb(0 0 0 / .55); }
 .main:focus-visible { outline-offset: 7px; }
-.badge { pointer-events: none; }
+.badge { --s: 118px; display: grid; place-items: center; pointer-events: none; }
 .main-arrow { z-index: 2; }
 .main-arrow .toggle { position: relative; inset: 0; display: block; }
 .head.big { gap: 9px; font-size: 17px; }
