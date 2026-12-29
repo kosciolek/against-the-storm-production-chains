@@ -1,67 +1,166 @@
 // Draws the tree around a focus into #nodes and #edges.
 
 import { COLORS } from './colors.js';
-import { carries } from './layout.js';
+import { carries, nodeOf } from './layout.js';
+import { animate, during, mix } from './motion.js';
 import { chances, clock, esc, icon, link, range, src, stars } from './html.js';
 
 const color = (good) => (good ? ` style="--good:${COLORS[good]}"` : '');
 
-export function createGraph({ model, nodes, edges, world }) {
-  const elements = new Map(); // key -> element, so boxes glide to their new place instead of jumping
+const SLIDE = 28; // how far new nodes slide out from the node they belong to
+const SVG = 'http://www.w3.org/2000/svg';
 
-  let lines = []; // [{ line, back }]
+export function createGraph({ model, nodes, edges, viewport }) {
+  edges.innerHTML = '<g class="backs"></g><g></g>'; // the outlines go below all lines, as one shape, so that lines meet without seams
+  const [backs, fronts] = edges.children;
+  // What is drawn: key -> { node, at, alpha }, with the way it is going as { from, to, start, end }, and `gone` if it is on its way out.
+  const cards = new Map(); // also has `el`, and `cut` while the node it is in grows or shrinks around it
+  const wires = new Map(); // also has `line` and `back`
+  let places = new Map(); // node -> where its backdrop is right now
+  let motion;
 
-  const clear = () => { nodes.replaceChildren(); edges.replaceChildren(); elements.clear(); lines = []; };
+  /**
+   * Draws a tree. Everything moves from where it is to its new place, unless it is a `fresh` page.
+   * If a node collapses or expands, its backdrop changes its height and shows as much of the content as fits.
+   * What belongs to other new nodes comes out of the nearest node that was there before, and goes back the same way.
+   * Returns how far the node `hold` moves, so that the view can move against it.
+   */
+  function showTree(layout, { fresh = false, hold } = {}) {
+    motion?.stop();
+    if (fresh) {
+      for (const all of [cards, wires]) { for (const item of all.values()) remove(item); all.clear(); }
+      places = new Map();
+    }
+    const before = places;
+    const after = layout.places;
+    const shift = (node, from, to) => { // the way of the nearest node that is there both before and after
+      let at = node;
+      while (at !== 'center' && !(before.has(at) && after.has(at))) at = nodeOf(at);
+      const [a, b] = [from.get(at), to.get(at)];
+      return a && b ? { x: b.x - a.x, y: b.y - a.y } : { x: 0, y: 0 };
+    };
+    const slide = (node) => (fresh || (before.has(node) && after.has(node)) ? 0 : node.startsWith('up') ? SLIDE : -SLIDE);
+    const moved = (at, { x, y }, dx) => ({ ...at, x: at.x + x + dx, y: at.y + y });
 
-  function put(key, className, html, { x, y, w, h }, seen) {
-    let el = elements.get(key);
-    if (!el) {
-      el = document.createElement('div');
-      elements.set(key, el);
-      nodes.append(el);
-      el.className = `node enter ${className}`;
-    } else el.className = `node ${className}`;
-    if (el.source !== html) { el.innerHTML = html; el.source = html; }
-    el.style.cssText = `width:${w}px;height:${h}px;transform:translate(${x}px,${y}px)`;
-    seen.add(key);
-    return el;
+    const seen = new Set();
+    const put = (key, node, className, html, { x, y, w, h }, free = false) => { // `free`: not inside its node, but beside it
+      const to = { x, y, w, h };
+      let card = cards.get(key);
+      if (!card) {
+        const el = document.createElement('div');
+        nodes.append(el);
+        card = { el, at: moved(to, shift(node, after, before), slide(node)), alpha: 0, free, cut: !free && !fresh && before.has(node) };
+        cards.set(key, card);
+      }
+      const { el } = card;
+      el.className = `node ${className}`;
+      if (card.html !== html) { el.innerHTML = html; card.html = html; }
+      Object.assign(card, { node, to, end: 1, gone: false });
+      el.inert = false;
+      seen.add(key);
+      return el;
+    };
+    drawCards(layout, put);
+    for (const [key, card] of cards) {
+      if (seen.has(key)) continue;
+      const stays = !card.free && after.has(card.node);
+      Object.assign(card, { to: moved(card.at, shift(card.node, before, after), slide(card.node)), end: 0, gone: true, cut: stays });
+      card.el.inert = true;
+    }
+
+    const lines = new Set();
+    for (const { side, key, ...to } of layout.edges) {
+      lines.add(key);
+      let wire = wires.get(key);
+      if (!wire) {
+        const [back, line] = [backs, fronts].map((parent) => parent.appendChild(document.createElementNS(SVG, 'path')));
+        line.setAttribute('class', 'edge');
+        line.dataset.key = key;
+        line.style.setProperty('--good', COLORS[carries(key, key)]);
+        wire = { key, side, line, back, alpha: 0, at: bent(to, shift(key, after, before), slide(key), slide(nodeOf(key))) };
+        wires.set(key, wire);
+      }
+      Object.assign(wire, { to, end: 1, gone: false });
+    }
+    for (const [key, wire] of wires) if (!lines.has(key)) Object.assign(wire, { to: bent(wire.at, shift(key, before, after), slide(key), slide(nodeOf(key))), end: 0, gone: true });
+
+    for (const item of [...cards.values(), ...wires.values()]) Object.assign(item, { from: item.at, start: item.alpha });
+    const from = new Map([...after].map(([node, at]) => [node, before.get(node) ?? at]));
+    const held = hold && before.has(hold) && after.has(hold) ? { x: after.get(hold).x - before.get(hold).x, y: after.get(hold).y - before.get(hold).y } : null;
+    motion = animate((e, t) => {
+      places = new Map([...after].map(([node, at]) => [node, mix(from.get(node), at, e)]));
+      const fade = ({ start, end, gone, cut }) => start + (end - start) * (fresh ? t : gone ? (cut ? during(t, 0.5, 1) : during(t, 0, 0.45)) : cut ? during(t, 0, 0.3) : during(t, 0.2, 0.85));
+      const { x, y, w, h } = viewport.window;
+      const near = (at) => at.x < x + w + 60 && at.x + at.w > x - 60 && at.y < y + h + 60 && at.y + at.h > y - 60;
+      const last = t === 1;
+      for (const [key, card] of cards) {
+        if (last && card.gone) { remove(card); cards.delete(key); continue; }
+        card.at = mix(card.from, card.to, e);
+        card.alpha = fade(card);
+        if (last || !card.drawn || near(card.at) || near(card.drawn)) drawCard(card, last);
+      }
+      for (const [key, wire] of wires) {
+        if (last && wire.gone) { remove(wire); wires.delete(key); continue; }
+        wire.at = mix(wire.from, wire.to, e);
+        wire.alpha = fade(wire);
+        const box = reach(wire.at);
+        if (last || !wire.drawn || near(box) || near(wire.drawn)) { drawWire(wire); wire.drawn = box; }
+      }
+    });
+    return held;
   }
 
-  function showTree(layout, fresh) {
-    if (fresh) clear();
-    world.classList.toggle('moves', !fresh);
-    const seen = new Set();
-    for (const g of layout.groups) put(g.key, g.either ? 'group either' : `group${g.stacks[0].type === 'line' ? ' thin' : ''}`, '', g, seen);
-    for (const f of layout.folds) if (!f.line) put(`${f.key}|fold`, 'fold', foldHtml(f), f, seen);
+  /** A line whose outer end moves with the node it leads to, and whose inner end with the row it starts at. */
+  const bent = (at, { x, y }, outer, inner) => ({ x1: at.x1 + x + outer, y1: at.y1 + y, x2: at.x2 + x + inner, y2: at.y2 + y, end: at.end + x + inner, mid: at.mid + x + (outer + inner) / 2, top: at.top + y, bottom: at.bottom + y });
+  const reach = ({ x1, y1, x2, y2, top, bottom }) => ({ x: Math.min(x1, x2), y: Math.min(y1, y2, top), w: Math.abs(x1 - x2), h: Math.max(y1, y2, bottom) - Math.min(y1, y2, top) });
+  const remove = ({ el, line, back }) => { el?.remove(); line?.remove(); back?.remove(); };
+
+  function drawCard(card, last) {
+    const { el, at, alpha, node } = card;
+    el.style.transform = `translate(${at.x}px,${at.y}px)`;
+    if (card.drawn?.w !== at.w) el.style.width = `${at.w}px`;
+    if (card.drawn?.h !== at.h) el.style.height = `${at.h}px`;
+    el.style.opacity = alpha === 1 ? '' : alpha;
+    const place = !last && card.cut && places.get(node);
+    const below = place ? at.y + at.h - place.y - place.h : 0;
+    el.style.clipPath = below > 0 ? `inset(-120px -60px ${below}px)` : '';
+    if (last) card.cut = false;
+    card.drawn = at;
+  }
+
+  function drawWire({ side, at, alpha, line, back }) {
+    const d = elbow({ side, ...at });
+    for (const path of [line, back]) {
+      path.setAttribute('d', d);
+      path.style.opacity = alpha === 1 ? '' : alpha;
+    }
+  }
+
+  function drawCards(layout, put) {
+    for (const p of layout.pluses) put(p.key, p.first, 'plus', '+', p, true);
+    for (const g of layout.groups) put(g.key, g.key.split('|')[0], 'group', '', g);
     const { focus, rows: [root] } = layout.center;
     if (focus.kind === 'good') { // an outline around the recipe the page is about, its icon above, and the arrow for the uses
-      put('center', 'main', '', layout.center, seen);
-      put('center|icon', 'frame window badge', `<div class="frame wood">${icon('good', root.good)}</div>`, layout.badge, seen);
+      put('center', 'center', 'main', '', layout.center);
+      put('center|icon', 'center', 'frame window badge', `<div class="frame wood">${icon('good', root.good)}</div>`, layout.badge);
       const { x, y, w, h } = layout.center;
-      if (root.downExpandable) put('center|uses', 'main-arrow', toggle('down', root.downKey, root.down, root.good), { x: x + w - 16, y: y + h / 2 - 16, w: 32, h: 32 }, seen);
+      if (root.downExpandable) put('center|uses', 'center', 'main-arrow', toggle('down', root.downKey, root.down, root.good), { x: x + w - 16, y: y + h / 2 - 16, w: 32, h: 32 });
     }
     for (const b of layout.boxes) {
-      if (b.part === 'list') put('center', 'frame window center-list', listHtml(b), b, seen);
-      else if (b.part === 'line') put(`${b.stack.key}|one`, 'one-line', lineHtml(b.stack), b, seen);
-      else if (b.part === 'head') put(`${b.stack.key}|head`, `head${b.stack.main ? ' big' : ''}`, headHtml(b.stack), b, seen).dataset.fold = b.stack.main || !layout.folds.length ? '' : b.stack.key.split('|')[0];
-      else if (b.part === 'makers') {
-        const key = `${b.stack.key}|makers`;
-        put(key, 'makers', makersHtml(b.stack), b, seen);
-        [...elements.get(key).children].forEach((el, i) => el.setAttribute('aria-pressed', b.stack.makers[i] === b.stack.maker));
-      }
-      else put(`${b.stack.key}|${b.stack.boxes.indexOf(b.box)}`, `frame box${b.stack.main ? ' own' : ''}`, boxHtml(b.box, b.side), b, seen);
+      if (b.part === 'list') { put('center', 'center', 'frame window center-list', listHtml(b), b); continue; }
+      const { stack } = b;
+      const node = stack.key.split('|')[0];
+      if (b.part === 'header' && stack.main) put(`${node}|header`, node, 'header', titleHtml(stack), b);
+      else if (b.part === 'header') put(`${node}|header`, node, 'header', headerHtml(node, b), b).querySelector('button')?.setAttribute('aria-expanded', stack.type !== 'line'); // the same element before and after a click
+      else if (b.part === 'head') put(`${stack.key}|head`, node, 'head', `<h3>${stack.verb}</h3>`, b);
+      else if (b.part === 'makers') [...put(`${stack.key}|makers`, node, 'makers', makersHtml(stack), b).children].forEach((el, i) => el.setAttribute('aria-pressed', stack.makers[i] === stack.maker));
+      else put(`${stack.key}|${stack.boxes.indexOf(b.box)}`, node, `frame box${stack.main ? ' own' : ''}`, boxHtml(b.box, b.side), b);
     }
-    const center = elements.get('center');
+    const center = cards.get('center').el;
     center.tabIndex = -1; // takes the focus when a page opens with the keyboard
     center.setAttribute('role', 'group');
     center.setAttribute('aria-label', center.querySelector('h2')?.textContent ?? model.goods.get(root.good).name);
     if (focus.kind === 'good') { center.dataset.root = root.good; center.style.setProperty('--good', COLORS[root.good]); }
-    for (const [key, el] of elements) if (!seen.has(key)) { el.remove(); elements.delete(key); }
-    // The outlines go below all lines, as one shape, so that lines meet without seams.
-    const paths = layout.edges.map(elbow);
-    edges.innerHTML = `<g class="backs">${paths.map((d) => `<path d="${d}"/>`).join('')}</g>${layout.edges.map((e, i) => `<path class="edge" data-key="${esc(e.key)}"${color(carries(e.key, e.key))} d="${paths[i]}"/>`).join('')}`;
-    const backs = edges.querySelectorAll('.backs path');
-    lines = [...edges.querySelectorAll('.edge')].map((line, i) => ({ line, back: backs[i] }));
   }
 
   const toggle = (side, key, open, good) => {
@@ -82,33 +181,21 @@ export function createGraph({ model, nodes, edges, world }) {
     return `<header style="--s:42px">${icon(kind, id)}<h2 class="caps">${esc(subject.name)}</h2></header>${items.join('')}`;
   }
 
-  /** Collapses a node into one line. */
-  function foldHtml({ key, good, side }) {
-    const label = `Collapse ${side === 'up' ? 'how to get' : 'uses of'} ${esc(model.goods.get(good).name)} into one line`;
-    return `<button type="button" data-fold="${esc(key)}" aria-label="${label}" title="${label}"></button>`;
-  }
-
-  /** A collapsed node: the good, and depending on the variant how much is hidden behind it or its ingredients as small icons. */
-  function lineHtml({ key, good, side, variant, hidden, stacks, rows }) {
+  /** The bar at the top of a node, which collapses and expands it: the good, and on the right how many uses it has. */
+  function headerHtml(node, { side, stack: { good, ways }, rows }) {
     const name = esc(model.goods.get(good).name);
     const uses = rows.filter((row) => row.good).length;
-    const count = (n, one, more) => `${n} ${n === 1 ? one : more}`;
-    let more = '';
-    if (side === 'down' && rows.length) more = `<span class="more">${uses ? count(uses, 'use', 'uses') : `for ${rows.length} species`}</span>`;
-    else if (variant === 'a' && hidden) more = `<span class="more">+${hidden}</span>`;
-    else if (variant === 'c') {
-      const made = stacks.find((s) => s.type === 'ingredients');
-      const slots = made?.boxes.map((b) => `<span class="slot-icons">${b.rows.map((row) => `<img src="${src('good', row.good)}" alt="${esc(model.goods.get(row.good).name)}" draggable="false">`).join('')}</span>`).join('<i>+</i>');
-      more = `<span class="minis">${slots ?? '<span class="more">Gather</span>'}</span>`;
-    }
-    if (!stacks.length) return `<div class="row one" data-key="${esc(key)}/~" data-good="${good}"${color(good)}><a href="#/good/${good}" data-tip="good:${good}">${icon('good', good)}<span class="name">${name}</span></a></div>`; // nothing more to show
-    return `<div class="row one" data-key="${esc(key)}/~" data-good="${good}"${color(good)}><button type="button" data-unfold="${esc(key)}" data-tip="good:${good}" aria-expanded="false" aria-label="Show ${side === 'up' ? 'how to get' : 'uses of'} ${name}">${icon('good', good)}<span class="name">${name}</span>${more}</button></div>`;
+    const more = side === 'up' || !rows.length ? '' : `<span class="more">${uses ? `${uses} ${uses === 1 ? 'use' : 'uses'}` : `for ${rows.length} species`}</span>`;
+    const inside = `${icon('good', good)}<span class="name">${name}</span>${more}`;
+    return `<div class="row" data-key="${esc(node)}/~" data-good="${good}"${color(good)}>${ways === 0
+      ? `<a href="${link('good', good)}" data-tip="good:${good}">${inside}</a>` // nothing more to show
+      : `<button type="button" data-fold="${esc(node)}" data-tip="good:${good}" aria-label="${side === 'up' ? 'How to get' : 'Uses of'} ${name}">${inside}</button>`}</div>`;
   }
 
-  /** How a good is obtained. Only the main recipe says the name, smaller if it is long. Elsewhere the line leads to it. */
-  function headHtml({ verb, good, main }) {
+  /** The same bar on the recipe the page is about, which is always open. Long names are smaller. */
+  function titleHtml({ good }) {
     const name = esc(model.goods.get(good).name);
-    return `<span>${verb}</span><img src="${src('good', good)}" alt="${main ? '' : name}" draggable="false">${main ? `<h2 style="font-size:${Math.min(19, 360 / name.length).toFixed(1)}px">${name}</h2>` : ''}<span>in</span>`;
+    return `<h2 style="font-size:${Math.min(21, 420 / name.length).toFixed(1)}px">${name}</h2>`;
   }
 
   function makersHtml(stack) {
@@ -116,7 +203,7 @@ export function createGraph({ model, nodes, edges, world }) {
   }
 
   function boxHtml(box, side) {
-    return `${box.join ? `<div class="join ${box.join === 'OR' ? 'or' : ''}">${box.join}</div>` : ''}${box.title ? `<h3 class="caps">${box.title}</h3>` : ''}${box.rows.map((row) => (row.place ? placeHtml(row) : row.building ? harvesterHtml(row) : rowHtml(row, side))).join('')}`;
+    return `${box.join ? `<div class="join">${box.join}</div>` : ''}${box.title ? `<h3 class="caps">${box.title}</h3>` : ''}${box.rows.map((row) => (row.place ? placeHtml(row) : row.building ? harvesterHtml(row) : rowHtml(row, side))).join('')}`;
   }
 
   /** A place to gather a good, with the icon of what you harvest there and the chance if it is not sure. */
@@ -147,15 +234,14 @@ export function createGraph({ model, nodes, edges, world }) {
   function traceRow(el) {
     const { key, root, good } = el?.dataset ?? {};
     const passes = (k) => Boolean(key) && (key === k || key.startsWith(`${k}/`));
-    for (const { line, back } of lines) {
+    for (const { line, back } of wires.values()) {
       const k = line.dataset.key;
       const lit = root ? k === `up:${root}` || k === `down:${root}` : passes(k);
       line.classList.toggle('lit', lit);
       back.classList.toggle('lit', lit);
       line.style.setProperty('--good', COLORS[carries(k, lit && !root ? key : k)]);
     }
-    const isLit = ({ line }) => line.classList.contains('lit');
-    edges.append(...[...lines.filter((x) => !isLit(x)), ...lines.filter(isLit)].map((x) => x.line)); // the route on top
+    fronts.append(...fronts.querySelectorAll('.lit')); // the route on top
     for (const row of nodes.querySelectorAll('.row')) {
       const { key: k, root: r, good: g } = row.dataset;
       row.classList.toggle('lit', Boolean(el) && (row === el || (r ? passes(`up:${r}`) || passes(`down:${r}`) : passes(k))));
@@ -171,7 +257,7 @@ export function createGraph({ model, nodes, edges, world }) {
 
 // ---- line shapes ---------------------------------------------------------------------------------------
 
-/** The edge of the backdrop around a node or around a whole OR, and from there to the row it belongs to. */
+/** The edge of the backdrop around a node, and from there to the row it belongs to. */
 function elbow({ side, x1, y1, y2, end, mid, top, bottom }) {
   const out = side === 'up' ? 1 : -1;
   const x = x1 - out * 1.5; // the line is 3 wide and stays on the backdrop

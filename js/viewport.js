@@ -2,21 +2,41 @@
 
 const LIMITS = { min: 0.12, max: 1.8 };
 
+import { animate } from './motion.js';
+
 export function createViewport(stage, world, insets) {
-  let view = { x: 0, y: 0, k: 1 };
+  let view = { x: 0, y: 0, k: 1 }; // where the view is, or is on its way to
+  let gap = { x: 0, y: 0, k: 0 }; // how far it was from there when it set off
+  let left = 0; // and how much of that is left
+  let motion;
+  let size; // of the stage, which is as large as the window
+  const measure = () => { size = { w: stage.clientWidth, h: stage.clientHeight }; };
+  measure();
+  window.addEventListener('resize', measure);
   const pointers = new Map();
   let moved = 0;
   let touched = false; // whether the view was changed since the last fit
 
-  const apply = (glide) => {
-    world.classList.toggle('glide', Boolean(glide));
-    world.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.k})`;
+  const shown = () => ({ x: view.x + gap.x * left, y: view.y + gap.y * left, k: view.k + gap.k * left });
+  const paint = () => { const { x, y, k } = shown(); world.style.transform = `translate(${x}px, ${y}px) scale(${k})`; };
+  const go = (to, glide) => {
+    const from = shown();
+    motion?.stop();
+    view = to;
+    gap = { x: from.x - to.x, y: from.y - to.y, k: from.k - to.k };
+    left = 0;
+    if (glide) motion = animate((e) => { left = 1 - e; paint(); });
+    else paint();
   };
   const zoomAt = (px, py, factor, glide) => {
     const k = Math.min(LIMITS.max, Math.max(Math.min(LIMITS.min, view.k), view.k * factor)); // a very big tree may start below the limit
-    view = { k, x: px - ((px - view.x) * k) / view.k, y: py - ((py - view.y) * k) / view.k };
+    const by = k / view.k;
+    const to = { k, x: px - (px - view.x) * by, y: py - (py - view.y) * by };
     touched = true;
-    apply(glide);
+    if (glide) { go(to, true); return; }
+    view = to; // a view that still glides goes on doing so
+    gap = { x: gap.x * by, y: gap.y * by, k: gap.k * by };
+    paint();
   };
   const area = () => {
     const i = insets();
@@ -47,7 +67,7 @@ export function createViewport(stage, world, insets) {
     pointers.set(e.pointerId, now);
     touched = true;
     if (moved > 5) stage.classList.add('dragging');
-    apply();
+    paint();
   });
   const release = (e) => { pointers.delete(e.pointerId); if (!pointers.size) stage.classList.remove('dragging'); };
   window.addEventListener('pointerup', release);
@@ -60,9 +80,8 @@ export function createViewport(stage, world, insets) {
     /** Whether the stage is held. */
     get dragging() { return pointers.size > 0; },
     get touched() { return touched; },
-    get now() { return { ...view, touched }; },
-    /** Goes back to what `now` was. */
-    restore({ touched: before, ...then }) { view = then; touched = before; apply(true); },
+    /** The part of the tree that is on the screen right now. */
+    get window() { const { x, y, k } = shown(); return { x: -x / k, y: -y / k, w: size.w / k, h: size.h / k }; },
     /** Where an element is in the tree, even while the view still glides. */
     spot(el) {
       const [r, origin] = [el.getBoundingClientRect(), world.getBoundingClientRect()];
@@ -78,25 +97,24 @@ export function createViewport(stage, world, insets) {
       const a = area();
       const whole = Math.min(a.w / box.w, a.h / box.h);
       const k = Math.min(ceiling, whole >= least ? whole : floor);
-      view = { k, x: a.x + a.w / 2 - (box.x + box.w / 2) * k, y: a.y + a.h / 2 - (box.y + box.h / 2) * k };
       touched = false;
-      apply(glide);
+      go({ k, x: a.x + a.w / 2 - (box.x + box.w / 2) * k, y: a.y + a.h / 2 - (box.y + box.h / 2) * k }, glide);
     },
-    /** Keeps a part of the tree that moved from `from` to `to` where it was on the screen. Then moves as little as possible to show `box`, but never so far that `to` leaves the view. */
-    follow(from, to, box) {
+    /** Keeps what moves by `x` and `y` in the tree at its place on the screen, in every frame. */
+    hold({ x, y }) {
+      const at = shown(); // not `view`: a click may come while everything still moves
+      touched = true;
+      go({ k: at.k, x: at.x - x * at.k, y: at.y - y * at.k }, true);
+    },
+    /** Moves as little as possible to show `box`. */
+    reveal(box) {
       const a = area();
       const nudge = (start, size, first, length) => { // the smallest move that shows all of it, or fills the view with it
         const [one, two] = [start - first, start + size - first - length];
         return Math.min(Math.max(one, two), Math.max(Math.min(one, two), 0));
       };
-      view.x += (from.x - to.x) * view.k;
-      view.y += (from.y - to.y) * view.k;
-      for (const b of [box, to]) {
-        view.x += nudge(a.x, a.w, view.x + b.x * view.k, b.w * view.k);
-        view.y += nudge(a.y, a.h, view.y + b.y * view.k, b.h * view.k);
-      }
       touched = true;
-      apply(true);
+      go({ ...view, x: view.x + nudge(a.x, a.w, view.x + box.x * view.k, box.w * view.k), y: view.y + nudge(a.y, a.h, view.y + box.y * view.k, box.h * view.k) }, true);
     },
     zoom(factor) { const a = area(); zoomAt(a.x + a.w / 2, a.y + a.h / 2, factor, true); },
   };
