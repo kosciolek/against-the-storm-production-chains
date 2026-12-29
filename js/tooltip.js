@@ -2,13 +2,14 @@
 
 import { CATEGORY, KIND, chances, clock, esc, makersLabel, percent, range, src, stars } from './html.js';
 
-export function createTooltip({ model, el, viewport }) {
+export function createTooltip({ model, el, viewport, preview }) {
   let target = null;
   let quiet = null; // where the mouse was when the tree moved below it: no popup until it moves away
   const line = (kind, id, text, after = '') => `<li><img src="${src(kind, id)}" alt=""><span>${text}</span>${after}</li>`;
   const goodName = (id) => esc(model.goods.get(id).name);
 
   const content = {
+    node: (...key) => preview(key.join(':')), // keys contain colons
     good(id) {
       const good = model.goods.get(id);
       const recipe = model.recipe(id);
@@ -60,9 +61,12 @@ export function createTooltip({ model, el, viewport }) {
   const show = (next) => {
     if (next === target) return;
     if (!next || viewport.dragging) return hide();
-    target = next;
     const [kind, ...args] = next.dataset.tip.split(':');
-    el.innerHTML = content[kind](...args);
+    const html = content[kind](...args);
+    if (!html) return hide();
+    target = next;
+    el.innerHTML = html;
+    el.classList.toggle('preview', kind === 'node');
     el.hidden = false;
     place(next.getBoundingClientRect());
   };

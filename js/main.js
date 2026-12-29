@@ -42,7 +42,7 @@ async function start() {
   const graph = createGraph({ model, nodes: $('#nodes'), edges: $('#edges'), viewport });
   const codex = createCodex({ model, tabs: $('#tabs'), list: $('#list'), input: $('#search input') });
   const panel = createDetails({ model, body: $('#details-body') });
-  const tooltip = createTooltip({ model, el: $('#tooltip'), viewport });
+  const tooltip = createTooltip({ model, el: $('#tooltip'), viewport, preview: graph.preview });
 
   /** Draws the tree. The node `hold` stays where it is on the screen, and everything else moves around it. */
   function draw({ all, ...how } = {}) {
@@ -71,9 +71,9 @@ async function start() {
       const across = Math.max(-all.x, all.x + all.w);
       const reach = Math.max(top + own.h / 2 - all.y, all.y + all.h - top - own.h / 2);
       const { x: from, w: width } = around(beside.filter((b) => b.side === (up.some((s) => s.type === 'ingredients') ? 'up' : 'down')));
-      const least = Math.min(0.54, viewport.scaleFor(own) - 0.001); // if the recipe is that small anyway, what is beside it costs nothing
+      const least = Math.min(0.42, viewport.scaleFor(own) - 0.001); // if the recipe is that small anyway, what is beside it costs nothing
       const views = narrow.matches ? [] : [
-        { least: 0.66, x: -across, y: top + own.h / 2 - reach, w: 2 * across, h: 2 * reach }, // with the recipe in the middle
+        { least: 0.62, x: -across, y: top + own.h / 2 - reach, w: 2 * across, h: 2 * reach }, // with the recipe in the middle
         { least: 0.6, ...all }, // smaller names are hard to read
         { ...own, least: 0.6, x: -across, w: 2 * across },
         { ...own, least: 0.6, x: all.x, w: all.w },
@@ -89,7 +89,7 @@ async function start() {
     const beside = Math.max(SIZE.boxWidth.up + SIZE.gap, ...first.flatMap((b) => [x - b.x, b.x + b.w - x - w])) - spare;
     const wide = { x: x - beside, y, w: w + 2 * beside, h };
     const left = { ...wide, w: w + beside };
-    if (!narrow.matches && viewport.scaleFor(wide) < zoom.least && viewport.scaleFor(left) >= zoom.least) { // no room for both sides
+    if (!narrow.matches && viewport.scaleFor(wide) < zoom.least && viewport.scaleFor(left) >= 0.5) { // no room for both sides
       viewport.fit(left, { ceiling: zoom.floor, glide });
       return;
     }
@@ -142,7 +142,7 @@ async function start() {
 
   /** Collapses nodes and forgets what was expanded behind them, or expands them if all are collapsed. The node `hold` stays in place. */
   function toggle(keys, hold = keys[0]) {
-    if (keys.some((key) => state.open.has(key))) state.open = new Set([...state.open].filter((k) => !keys.some((key) => k === key || k.startsWith(`${key}/`))));
+    if (keys.some((key) => state.open.has(key))) state.open = new Set([...state.open].filter((k) => !keys.some((key) => k === key || k === `${key}|all` || k.startsWith(`${key}/`))));
     else for (const key of keys) state.open.add(key);
     draw({ hold });
     remember();
@@ -161,7 +161,9 @@ async function start() {
   $('#nodes').addEventListener('click', (e) => {
     const maker = e.target.closest('[data-maker]');
     const header = e.target.closest('[data-fold]');
+    const more = e.target.closest('[data-more]')?.dataset.more;
     if (header) toggle([header.dataset.fold]);
+    else if (more) toggle([more], more.replace('|all', '')); // its node stays in place
     else if (e.shiftKey && !maker) {
       const row = e.target.closest('.row');
       if (!row) return;

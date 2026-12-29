@@ -17,6 +17,7 @@ export function createGraph({ model, nodes, edges, viewport }) {
   const cards = new Map(); // also has `el`, and `cut` while the node it is in grows or shrinks around it
   const wires = new Map(); // also has `line` and `back`
   let places = new Map(); // node -> where its backdrop is right now
+  let shown = new Map(); // node -> its stacks
   let motion;
 
   /**
@@ -27,6 +28,7 @@ export function createGraph({ model, nodes, edges, viewport }) {
    */
   function showTree(layout, { fresh = false, hold } = {}) {
     motion?.stop();
+    shown = new Map(layout.groups.map(({ key, stacks }) => [key.split('|')[0], stacks]));
     if (fresh) {
       for (const all of [cards, wires]) { for (const item of all.values()) remove(item); all.clear(); }
       places = new Map();
@@ -157,7 +159,7 @@ export function createGraph({ model, nodes, edges, viewport }) {
       const node = stack.key.split('|')[0];
       if (b.part === 'header' && stack.main) put(`${node}|header`, node, 'header', titleHtml(stack), b);
       else if (b.part === 'header') put(`${node}|header`, node, `header ${b.side}`, headerHtml(node, b), b).querySelector('button')?.setAttribute('aria-expanded', stack.type !== 'line'); // the same element before and after a click
-      else if (b.part === 'head') put(`${stack.key}|head`, node, 'head', `<h3>${stack.verb}</h3>`, b);
+      else if (b.part === 'head') put(`${stack.key}|head`, node, 'head', headHtml(node, stack), b).querySelector('button')?.setAttribute('aria-expanded', stack.more.full);
       else if (b.part === 'makers') [...put(`${stack.key}|makers`, node, 'makers', makersHtml(stack), b).children].forEach((el, i) => el.setAttribute('aria-pressed', stack.makers[i] === stack.maker));
       else put(`${stack.key}|box`, node, 'frame box', boxHtml(b.box), b);
     }
@@ -179,13 +181,14 @@ export function createGraph({ model, nodes, edges, viewport }) {
     return `<header style="--s:42px">${icon(kind, id)}<h2 class="caps">${esc(subject.name)}</h2></header>${items.join('')}`;
   }
 
-  /** The bar at the top of a node, which collapses and expands it: the good and how much of it is needed, and small icons of what it is made of or used for. The large icon leads to the page of the good. */
+  /** The bar at the top of a node, which collapses and expands it: how much of which good is needed, and small icons of what it is made of or used for. The large icon leads to the page of the good. */
   function headerHtml(node, { side, stack: { good, ways, header: { slots, amount } } }) {
     const name = esc(model.goods.get(good).name);
     const minis = slots.map((rows) => `<span>${rows.map((r) => `<img src="${r.good ? src('good', r.good) : src('species', r.species)}" alt="" draggable="false">`).join('')}</span>`).join(side === 'up' ? '<i>+</i>' : '<i></i>');
-    return `<div class="row" data-key="${esc(node)}/~" data-good="${good}"${color(good)}>${ways === 0
-      ? `<a href="${link('good', good)}" data-tip="good:${good}">${icon('good', good, amount)}<span class="name">${name}</span></a>` // nothing more to show
-      : `<button type="button" data-fold="${esc(node)}" data-tip="good:${good}" aria-label="${side === 'up' ? 'How to get' : 'Uses of'} ${name}"><span class="name">${name}</span><span class="minis">${minis}</span></button><a class="open" href="${link('good', good)}" data-tip="good:${good}" aria-label="${name}">${icon('good', good, amount)}</a>`}</div>`;
+    const count = amount ? `<span class="count">${amount}</span>` : '';
+    return `<div class="row${count && ' counted'}" data-key="${esc(node)}/~" data-good="${good}" data-tip="${ways === 0 ? `good:${good}` : `node:${esc(node)}`}"${color(good)}>${ways === 0
+      ? `<a href="${link('good', good)}">${count}${icon('good', good)}<span class="name">${name}</span></a>` // nothing more to show
+      : `<button type="button" data-fold="${esc(node)}" aria-label="${side === 'up' ? 'How to get' : 'Uses of'} ${name}">${count}<span class="name">${name}</span><span class="minis">${minis}</span></button><a class="open" href="${link('good', good)}" aria-label="${amount ? `${amount} ` : ''}${name}">${icon('good', good)}</a>`}</div>`;
   }
 
   /** The same bar on the recipe the page is about, which is always open. Long names are smaller. */
@@ -194,13 +197,36 @@ export function createGraph({ model, nodes, edges, viewport }) {
     return `<h2 style="font-size:${Math.min(21, 420 / name.length).toFixed(1)}px">${name}</h2>`;
   }
 
+  /** The title of a section. If it lists only the best place, the others are here as a pile of icons: a button that lists them all, or only the best again. */
+  function headHtml(node, { verb, good, more }) {
+    return `<h3>${verb}</h3>${more ? `<button type="button" class="more" data-more="${esc(node)}|all" aria-label="All ways to gather ${esc(model.goods.get(good).name)}">${moreHtml(more)}<span class="less">Less</span></button>` : ''}`;
+  }
+  const moreHtml = ({ count, icons }) => `<span class="pile">${icons.map(([kind, id]) => `<img src="${src(kind, id)}" alt="" draggable="false">`).join('')}</span><span class="count">${count} more</span>`;
+
   function makersHtml(stack) {
-    return stack.makers.map((m) => `<button type="button" class="maker" data-maker="${stack.good}:${m.building.id}" data-tip="maker:${stack.good}:${m.building.id}" aria-label="Show amounts for ${esc(m.building.name)}: ${m.amount} in ${clock(m.time)}"><img src="${src('building', m.building.id)}" alt="" draggable="false"><span>${esc(m.building.name)}</span><span class="yields">${m.amount} in ${clock(m.time)}</span>${stars(m.stars)}</button>`).join('');
+    return stack.makers.map((m) => `<button type="button" class="maker" data-maker="${stack.good}:${m.building.id}" data-tip="maker:${stack.good}:${m.building.id}" aria-label="Show amounts for ${esc(m.building.name)}: ${m.amount} in ${clock(m.time)}">${makerHtml(m)}</button>`).join('');
+  }
+  const makerHtml = (m) => `<img src="${src('building', m.building.id)}" alt="" draggable="false"><span>${esc(m.building.name)}</span><span class="yields">${m.amount} in ${clock(m.time)}</span>${stars(m.stars)}`;
+
+  /** What the collapsed node `node` would show, for its popup: the same sections, but the goods as a short list. Nothing if it is expanded. */
+  function preview(node) {
+    const [{ type, inside }] = shown.get(node);
+    if (type !== 'line') return null;
+    const head = (text, more) => `<div class="head"><h3>${text}</h3>${more ? `<span class="more">${moreHtml(more)}</span>` : ''}</div>`;
+    const list = (items) => `<div class="alts">${items.map(([kind, { id, name }, amount]) => `<span class="alt${name.length > 16 ? ' long' : ''}">${amount ? `<b>${amount}</b>` : ''}<img src="${src(kind, id)}" alt="">${esc(name)}</span>`).join('')}</div>`;
+    return `<div inert>${inside.map(({ verb, slots, maker, makers, box, more }) => {
+      const goods = slots.map((slot) => list(slot.map((row) => ['good', model.goods.get(row.good), row.amount]))).join('<div class="and">+</div>');
+      const by = makers.map((m) => `<div class="maker" aria-pressed="${m === maker}">${makerHtml(m)}</div>`).join('');
+      if (verb) return head(verb, more) + goods + `<div class="makers">${by || box.rows.map(gatherHtml).join('')}</div>`;
+      return (goods && head('Used in') + goods) + (box ? head(box.title) + list(box.rows.map((row) => ['species', model.species.get(row.species)])) : '');
+    }).join('')}</div>`;
   }
 
   function boxHtml(box) {
-    return `${box.title ? `<h3 class="caps">${box.title}</h3>` : ''}${box.rows.map((row) => (row.place ? placeHtml(row) : row.building ? harvesterHtml(row) : speciesHtml(row))).join('')}`;
+    return `<div>${box.title ? `<h3 class="caps">${box.title}</h3>` : ''}${box.rows.map((row) => (row.species ? speciesHtml(row) : gatherHtml(row))).join('')}</div>`;
   }
+
+  const gatherHtml = (row) => (row.place ? placeHtml(row) : harvesterHtml(row));
 
   /** A place to gather a good, with the icon of what you harvest there and the chance if it is not sure. */
   function placeHtml({ key, place, split }) {
@@ -242,6 +268,7 @@ export function createGraph({ model, nodes, edges, viewport }) {
 
   return {
     showTree,
+    preview,
     trace: (target) => traceRow(target?.closest('.row')),
   };
 }
